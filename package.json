@@ -1,0 +1,18 @@
+{
+  "name": "deen-islami",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "esbuild src/main.tsx --bundle --minify --format=iife --target=es2019 --define:process.env.NODE_ENV='\"production\"' --outfile=main.js --log-level=warning",
+    "build:css": "esbuild src/style.css --minify --outfile=main.css --log-level=warning"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.30.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5"
+  }
+}
