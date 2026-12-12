@@ -1,5 +1,5 @@
-const CACHE = 'deen-islami-v5';
-const SHELL = ['./', './index.html', './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'deen-islami-v6';
+const SHELL = ['./', './index.html', './main.js', './main.css', './mushaf.woff2', './tajweed.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
