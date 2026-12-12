@@ -1,0 +1,676 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link } from '../shim';
+import { Card, CardTitle, Note, RouteTabs, QURAN_TABS } from '../components/ui';
+import { ar } from '../lib/format';
+import { SURAHS, surahByNumber, surahLabel } from '../data';
+import { RECITERS, reciterById } from '../data/reciters';
+import { loadAyah } from '../lib/quranAudio';
+import { useMushaf } from '../lib/store';
+import pageStarts from '../data/quranPages.json';
+
+const normalize = (text: string) =>
+    text
+        .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '')
+        .replace(/[ٱأإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .trim();
+
+export function MushafList() {
+    const { value } = useMushaf();
+    const [query, setQuery] = useState('');
+    const spot = surahByNumber(value.surah);
+    const needle = normalize(query);
+    const matches = needle
+        ? SURAHS.filter((surah) => normalize(surahLabel(surah.name)).includes(needle) || String(surah.n) === needle)
+        : SURAHS;
+
+    return (
+        <>
+            <RouteTabs items={QURAN_TABS} />
+
+            <Card className="deen-resume">
+                <p className="deen-next-label">متابعة القراءة</p>
+                <p className="deen-resume-line">
+                    سورة {surahLabel(spot.name)} · الآية {ar(Math.min(value.ayah, spot.count))}
+                </p>
+                <Link to="/quran/mushaf/read" className="deen-button">
+                    تابع من حيث توقفت
+                </Link>
+            </Card>
+
+            <Card>
+                <CardTitle hint={`${ar(matches.length)} سورة`}>السور</CardTitle>
+                <input
+                    className="deen-search"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="ابحث باسم السورة أو رقمها"
+                    aria-label="ابحث باسم السورة أو رقمها"
+                />
+                <ul className="deen-surah-list">
+                    {matches.map((surah) => (
+                        <li key={surah.n}>
+                            <Link
+                                to="/quran/mushaf/read"
+                                className={`deen-surah ${surah.n === value.surah ? 'is-current' : ''}`}
+                                onClick={() => {
+                                    if (surah.n === value.surah) return;
+                                    try {
+                                        window.sessionStorage.setItem('deen-open-surah', String(surah.n));
+                                    } catch {
+                                        /* no session storage: the reader keeps its own select */
+                                    }
+                                }}
+                            >
+                                <span className="deen-surah-number">{ar(surah.n)}</span>
+                                <span className="deen-surah-name">سورة {surahLabel(surah.name)}</span>
+                                <span className="deen-surah-count">{ar(surah.count)} آية</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                {matches.length === 0 ? <Note>لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.</Note> : null}
+            </Card>
+        </>
+    );
+}
+
+const PAGE_STARTS = pageStarts as [number, number][];
+const TOTAL_PAGES = PAGE_STARTS.length;
+const LAST_VERSE: [number, number] = [114, 7];
+
+const arabicDigits = (value: number | string) =>
+    String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+
+const JUZ_NAMES = [
+    'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
+    'التاسع عشر', 'العشرون', 'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون',
+    'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون',
+];
+
+const juzOfPage = (page: number) => Math.min(30, Math.floor((page - 1) / 20) + 1);
+const hizbOfPage = (page: number) => Math.min(60, Math.floor((page - 1) / 10) + 1);
+const pageOfJuz = (juz: number) => (juz - 1) * 20 + 1;
+
+const pageOfVerse = (surah: number, ayah: number) => {
+    let low = 0;
+    let high = TOTAL_PAGES - 1;
+    let found = 0;
+    while (low <= high) {
+        const mid = (low + high) >> 1;
+        const [s, a] = PAGE_STARTS[mid];
+        if (s < surah || (s === surah && a <= ayah)) {
+            found = mid;
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return found + 1;
+};
+
+type LeafVerse = { s: number; a: number };
+
+const versesOfPage = (page: number): LeafVerse[] => {
+    const [s0, a0] = PAGE_STARTS[page - 1];
+    const [s1, a1] = page < TOTAL_PAGES ? PAGE_STARTS[page] : LAST_VERSE;
+    const out: LeafVerse[] = [];
+    let s = s0;
+    let a = a0;
+    let guard = 0;
+    while ((s < s1 || (s === s1 && a < a1)) && guard < 400) {
+        out.push({ s, a });
+        const count = surahByNumber(s).count;
+        if (a >= count) {
+            s += 1;
+            a = 1;
+        } else {
+            a += 1;
+        }
+        guard += 1;
+    }
+    return out;
+};
+
+const plainVerse = (s: number, a: number) => {
+    const surah = surahByNumber(s);
+    const raw = surah.ayahs[a - 1] ?? '';
+    if (a === 1 && surah.basmala) return raw.slice(surah.basmala.length).trim();
+    return raw;
+};
+
+const nextVerse = (s: number, a: number): [number, number] | null => {
+    const surah = surahByNumber(s);
+    if (a < surah.count) return [s, a + 1];
+    if (s < 114) return [s + 1, 1];
+    return null;
+};
+
+const BOOKMARK_KEY = 'deen.mushaf.bookmark.v1';
+const LIGHT_KEY = 'deen.mushaf.light.v1';
+
+const readBookmark = (): number | null => {
+    try {
+        const raw = window.localStorage.getItem(BOOKMARK_KEY);
+        const page = raw ? Number(raw) : NaN;
+        return Number.isFinite(page) && page >= 1 && page <= TOTAL_PAGES ? page : null;
+    } catch {
+        return null;
+    }
+};
+
+const BandOrnament = () => (
+    <svg viewBox="0 0 40 24" aria-hidden="true">
+        <g fill="none" stroke="#5a3f16" strokeWidth="1.15" strokeLinecap="round">
+            <path d="M2.6 21.6c0-10.4 8-18.4 18.6-19.4" />
+            <path d="M7.4 21.6c0-7.4 5.6-13 13.2-14" />
+            <path d="M3.2 21.6c3.4-0.8 5.8-2.2 7.2-4.4" />
+            <circle cx="11.6" cy="15.2" r="2.3" fill="#5a3f16" fillOpacity="0.12" />
+            <circle cx="19.6" cy="9.2" r="1.55" fill="#5a3f16" fillOpacity="0.12" />
+            <circle cx="27.2" cy="5" r="1" fill="#5a3f16" fillOpacity="0.12" />
+            <path d="M13.9 15.8c2.6 0.5 4.6 0 6-1.6" />
+        </g>
+    </svg>
+);
+
+export function MushafRead() {
+    const { value, update } = useMushaf();
+    const [page, setPage] = useState(() => {
+        try {
+            const pending = window.sessionStorage.getItem('deen-open-surah');
+            if (pending) {
+                window.sessionStorage.removeItem('deen-open-surah');
+                return pageOfVerse(Number(pending) || value.surah, 1);
+            }
+        } catch {
+            /* session storage is optional here */
+        }
+        return pageOfVerse(value.surah, value.ayah);
+    });
+    const [spot, setSpot] = useState<LeafVerse>(() => ({ s: value.surah, a: value.ayah }));
+    const [playing, setPlaying] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [sheet, setSheet] = useState<null | 'actions' | 'reciters' | 'juz' | 'pages'>(null);
+    const [tajweed, setTajweed] = useState<string[][] | null>(null);
+    const [bookmark, setBookmark] = useState<number | null>(() => readBookmark());
+    const [light, setLight] = useState<number>(() => {
+        try {
+            const raw = window.localStorage.getItem(LIGHT_KEY);
+            const n = raw ? Number(raw) : 100;
+            return Number.isFinite(n) && n >= 35 && n <= 100 ? n : 100;
+        } catch {
+            return 100;
+        }
+    });
+    const [pageInput, setPageInput] = useState('');
+    const audio = useRef<HTMLAudioElement | null>(null);
+    const playingRef = useRef(false);
+    const frame = useRef<HTMLDivElement | null>(null);
+    const body = useRef<HTMLDivElement | null>(null);
+    const gesture = useRef<{ x: number; y: number; t: number } | null>(null);
+
+    const reciter = reciterById(value.reciter);
+    const verses = useMemo(() => versesOfPage(page), [page]);
+    const firstVerse = verses[0] ?? { s: 1, a: 1 };
+    const surahNow = surahByNumber(spot.s);
+    const juz = juzOfPage(page);
+
+    useEffect(() => {
+        document.body.classList.add('deen-reading');
+        return () => document.body.classList.remove('deen-reading');
+    }, []);
+
+    useEffect(() => {
+        let alive = true;
+        fetch('./tajweed.json')
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data) => {
+                if (alive && Array.isArray(data)) setTajweed(data as string[][]);
+            })
+            .catch(() => {});
+        return () => {
+            alive = false;
+        };
+    }, []);
+
+    const stop = () => {
+        playingRef.current = false;
+        setPlaying(false);
+        audio.current?.pause();
+    };
+
+    useEffect(
+        () => () => {
+            playingRef.current = false;
+            audio.current?.pause();
+        },
+        [],
+    );
+
+    useEffect(() => {
+        const start = verses[0];
+        if (!start) return;
+        if (value.surah !== start.s || value.ayah !== start.a) update({ surah: start.s, ayah: start.a });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [page]);
+
+    useEffect(() => {
+        if (!playing) return;
+        const target = pageOfVerse(spot.s, spot.a);
+        if (target !== page) setPage(target);
+    }, [playing, spot, page]);
+
+    useLayoutEffect(() => {
+        const leaf = frame.current;
+        const text = body.current;
+        if (!leaf || !text) return;
+        let alive = true;
+        const fit = () => {
+            if (!alive || !leaf.isConnected) return;
+            const box = getComputedStyle(text);
+            const padY = parseFloat(box.paddingTop) + parseFloat(box.paddingBottom);
+            const avail = text.clientHeight - padY;
+            if (avail < 60) return;
+            text.style.lineHeight = '';
+            text.style.fontSize = '';
+            const overflows = () => text.scrollHeight > text.clientHeight + 1;
+            let lo = 12;
+            let hi = 44;
+            for (let i = 0; i < 16; i += 1) {
+                const mid = (lo + hi) / 2;
+                text.style.fontSize = `${mid}px`;
+                if (overflows()) hi = mid;
+                else lo = mid;
+            }
+            const size = Math.floor(lo * 4) / 4;
+            text.style.fontSize = `${size}px`;
+            // spread the height a page does not need across its own lines so the
+            // last line always lands just above the bottom bar, never mid-page
+            const kids = Array.from(text.children) as HTMLElement[];
+            if (!kids.length) return;
+            const bodyTop = text.getBoundingClientRect().top + parseFloat(box.paddingTop);
+            const contentH = kids[kids.length - 1].getBoundingClientRect().bottom - bodyTop;
+            let fixed = 0;
+            kids.forEach((el) => {
+                if (!el.classList.contains('deen-band') && !el.classList.contains('deen-leaf-basmala')) return;
+                const kcs = getComputedStyle(el);
+                fixed += el.getBoundingClientRect().height + parseFloat(kcs.marginTop || '0') + parseFloat(kcs.marginBottom || '0');
+            });
+            const lh = parseFloat(getComputedStyle(text).lineHeight) || size * 1.9;
+            const lines = Math.max(1, Math.round((contentH - fixed) / lh));
+            const slack = avail - contentH;
+            let target = lh;
+            if (slack > 1) {
+                target = Math.min(lh * 1.35, lh + slack / lines);
+                text.style.lineHeight = `${target}px`;
+                let guard = 0;
+                while (overflows() && guard < 80) {
+                    guard += 1;
+                    target -= 0.25;
+                    text.style.lineHeight = `${target}px`;
+                }
+            }
+            (window as unknown as { __leafFit?: unknown }).__leafFit = {
+                size,
+                avail,
+                contentH,
+                lines,
+                lh,
+                target: parseFloat(getComputedStyle(text).lineHeight),
+                slack,
+            };
+        };
+        fit();
+        const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+        if (fonts?.ready) void fonts.ready.then(fit);
+        return () => {
+            alive = false;
+        };
+    }, [page, verses.length, tajweed]);
+
+    const goToPage = (target: number) => {
+        if (target < 1 || target > TOTAL_PAGES) return;
+        setPage(target);
+    };
+
+    const playVerse = async (s: number, a: number, reciterId: string) => {
+        if (!playingRef.current) return;
+        setSpot({ s, a });
+        update({ surah: s, ayah: a, reciter: reciterId });
+        try {
+            const url = await loadAyah(reciterById(reciterId).folder, s, a);
+            if (!playingRef.current) return;
+            if (!audio.current) audio.current = new Audio();
+            const element = audio.current;
+            element.src = url;
+            element.onended = () => {
+                if (!playingRef.current) return;
+                const following = nextVerse(s, a);
+                if (following) void playVerse(following[0], following[1], reciterId);
+                else {
+                    playingRef.current = false;
+                    setPlaying(false);
+                }
+            };
+            await element.play();
+            const following = nextVerse(s, a);
+            if (following) {
+                void loadAyah(reciterById(reciterId).folder, following[0], following[1]).catch(() => {});
+            }
+        } catch {
+            playingRef.current = false;
+            setPlaying(false);
+            setError('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.');
+        }
+    };
+
+    const startPlaying = (reciterId: string = reciter.id) => {
+        setError(null);
+        setSheet(null);
+        playingRef.current = true;
+        setPlaying(true);
+        const onThisPage = verses.some((verse) => verse.s === spot.s && verse.a === spot.a);
+        const from = onThisPage ? spot : firstVerse;
+        void playVerse(from.s, from.a, reciterId);
+    };
+
+    const saveBookmark = () => {
+        try {
+            window.localStorage.setItem(BOOKMARK_KEY, String(page));
+        } catch {
+            /* private mode */
+        }
+        setBookmark(page);
+        setSheet(null);
+    };
+
+    const setLightAndStore = (next: number) => {
+        const clamped = Math.min(100, Math.max(35, Math.round(next)));
+        setLight(clamped);
+        try {
+            window.localStorage.setItem(LIGHT_KEY, String(clamped));
+        } catch {
+            /* private mode */
+        }
+    };
+
+    const sharePage = () => {
+        const url = `${window.location.origin}${window.location.pathname}#/quran/mushaf/p${page}`;
+        const data = { title: 'دينك اسلامي', text: `صفحة ${page} من المصحف`, url };
+        if (navigator.share) {
+            void navigator.share(data).catch(() => {});
+            return;
+        }
+        try {
+            void navigator.clipboard.writeText(url);
+        } catch {
+            /* ignore */
+        }
+    };
+
+    const onPointerDown = (event: React.PointerEvent) => {
+        gesture.current = { x: event.clientX, y: event.clientY, t: Date.now() };
+    };
+
+    const onPointerUp = (event: React.PointerEvent) => {
+        const start = gesture.current;
+        gesture.current = null;
+        if (!start) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        const elapsed = Date.now() - start.t;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            goToPage(dx < 0 ? page + 1 : page - 1);
+            return;
+        }
+        if (elapsed > 600 || Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
+        const box = frame.current?.getBoundingClientRect();
+        if (!box) return;
+        const where = (event.clientX - box.left) / box.width;
+        if (where > 0.66) goToPage(page + 1);
+        else if (where < 0.34) goToPage(page - 1);
+        else setSheet('actions');
+    };
+
+    const verseHtml = (s: number, a: number) => {
+        const fromTajweed = tajweed?.[s - 1]?.[a - 1];
+        if (fromTajweed) return fromTajweed;
+        return plainVerse(s, a);
+    };
+
+    const leafItems: React.ReactNode[] = [];
+    let shownSurah = 0;
+    verses.forEach(({ s, a }) => {
+        const surah = surahByNumber(s);
+        if (s !== shownSurah && a === 1) {
+            leafItems.push(
+                <div className="deen-band" key={`band-${s}`}>
+                    <span className="deen-band-orn" aria-hidden="true">
+                        <BandOrnament />
+                    </span>
+                    <span className="deen-band-side">
+                        <span className="deen-band-med">{`الحزب ${arabicDigits(hizbOfPage(page))}`}</span>
+                    </span>
+                    <span className="deen-band-name">{`سُورَةُ ${surahLabel(surah.name)}`}</span>
+                    <span className="deen-band-side">
+                        <span className="deen-band-med">{`${arabicDigits(surah.count)} آية`}</span>
+                    </span>
+                    <span className="deen-band-orn deen-band-orn-flip" aria-hidden="true">
+                        <BandOrnament />
+                    </span>
+                </div>,
+            );
+            if (surah.basmala && s !== 1) {
+                leafItems.push(
+                    <p className="deen-leaf-basmala" key={`b-${s}`}>
+                        {surah.basmala}
+                    </p>,
+                );
+            }
+        }
+        shownSurah = s;
+        const isCurrent = spot.s === s && spot.a === a;
+        leafItems.push(
+            <React.Fragment key={`v-${s}-${a}`}>
+                <span
+                    data-verse={`${s}:${a}`}
+                    className={`deen-leaf-ayah${isCurrent ? ' is-current' : ''}`}
+                    dangerouslySetInnerHTML={{ __html: verseHtml(s, a) }}
+                />{' '}
+                <span className="deen-ayah-rosette">{arabicDigits(a)}</span>{' '}
+            </React.Fragment>,
+        );
+    });
+
+    const tools: { label: string; icon: string; onClick: () => void }[] = [
+        { label: 'بحث', icon: 'search', onClick: () => window.location.assign('#/quran/mushaf') },
+        { label: 'حفظ علامة', icon: 'bookmark', onClick: saveBookmark },
+        {
+            label: 'انتقال إلى العلامة',
+            icon: 'bookmarkOpen',
+            onClick: () => {
+                if (bookmark) goToPage(bookmark);
+                setSheet(null);
+            },
+        },
+        { label: 'الفهرس', icon: 'list', onClick: () => window.location.assign('#/quran/mushaf') },
+        { label: 'الأجزاء', icon: 'grid', onClick: () => setSheet('juz') },
+        { label: 'الصفحات', icon: 'pages', onClick: () => setSheet('pages') },
+        { label: 'مشاركة', icon: 'share', onClick: sharePage },
+    ];
+
+    return (
+        <div className="deen-reader">
+            <div className="deen-top">
+                <span className="deen-top-juz">{`الجزء ${JUZ_NAMES[juz - 1]}`}</span>
+                <span className="deen-top-page">{arabicDigits(page)}</span>
+                <span className="deen-top-surah">{`سورة ${surahLabel(surahNow.name)}`}</span>
+            </div>
+
+            <div
+                className="deen-leaf"
+                ref={frame}
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                role="group"
+                aria-label={`صفحة ${page} من ${TOTAL_PAGES}`}
+                style={{ filter: `brightness(${light}%)` }}
+            >
+                <div className="deen-leaf-body" ref={body}>
+                    {leafItems}
+                </div>
+            </div>
+
+            {error ? <Note>{error}</Note> : null}
+
+            <div className="deen-bottom">
+                <div className="deen-tools">
+                    {tools.map((tool) => (
+                        <button key={tool.label} type="button" className="deen-tool" onClick={tool.onClick}>
+                            <ToolIcon name={tool.icon} />
+                            <span>{tool.label}</span>
+                        </button>
+                    ))}
+                    <label className="deen-tool deen-tool-light">
+                        <ToolIcon name="sun" />
+                        <input
+                            type="range"
+                            min={35}
+                            max={100}
+                            value={light}
+                            onChange={(event) => setLightAndStore(Number(event.target.value))}
+                            aria-label="سطوع الصفحة"
+                        />
+                    </label>
+                </div>
+            </div>
+
+            {sheet ? (
+                <div className="deen-sheet-backdrop" onClick={() => setSheet(null)}>
+                    <div className="deen-sheet" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
+                        {sheet === 'actions' ? (
+                            <>
+                                <p className="deen-sheet-title">{`سورة ${surahLabel(surahNow.name)} · الآية ${ar(spot.a)}`}</p>
+                                <p className="deen-sheet-sub">{reciter.name}</p>
+                                <div className="deen-sheet-actions">
+                                    <button
+                                        type="button"
+                                        className="deen-button"
+                                        onClick={() => {
+                                            if (playing) {
+                                                stop();
+                                                setSheet(null);
+                                            } else {
+                                                startPlaying();
+                                            }
+                                        }}
+                                    >
+                                        {playing ? 'إيقاف' : 'اسمع'}
+                                    </button>
+                                    <button type="button" className="deen-button deen-button-ghost" onClick={() => setSheet('reciters')}>
+                                        شغل
+                                    </button>
+                                </div>
+                            </>
+                        ) : null}
+
+                        {sheet === 'reciters' ? (
+                            <>
+                                <p className="deen-sheet-title">اختر القارئ</p>
+                                <p className="deen-sheet-sub">{`التشغيل من الآية ${ar(spot.a)}`}</p>
+                                <div className="deen-reciter-list">
+                                    {RECITERS.map((item) => (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            className={`deen-reciter-item${item.id === reciter.id ? ' is-current' : ''}`}
+                                            onClick={() => {
+                                                update({ reciter: item.id });
+                                                startPlaying(item.id);
+                                            }}
+                                        >
+                                            <span>{item.name}</span>
+                                            {item.id === reciter.id ? <span className="deen-reciter-flag">الحالي</span> : null}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        ) : null}
+
+                        {sheet === 'juz' ? (
+                            <>
+                                <p className="deen-sheet-title">الأجزاء</p>
+                                <div className="deen-juz-grid">
+                                    {JUZ_NAMES.map((name, index) => (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            className={`deen-juz${juz === index + 1 ? ' is-current' : ''}`}
+                                            onClick={() => {
+                                                goToPage(pageOfJuz(index + 1));
+                                                setSheet(null);
+                                            }}
+                                        >
+                                            {arabicDigits(index + 1)}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        ) : null}
+
+                        {sheet === 'pages' ? (
+                            <>
+                                <p className="deen-sheet-title">الصفحات</p>
+                                <p className="deen-sheet-sub">{`من ${arabicDigits(1)} إلى ${arabicDigits(TOTAL_PAGES)}`}</p>
+                                <form
+                                    className="deen-page-form"
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        const target = Number(pageInput.replace(/[^0-9٠-٩]/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+                                        if (target) goToPage(target);
+                                        setSheet(null);
+                                    }}
+                                >
+                                    <input
+                                        type="text"
+                                        inputMode="numeric"
+                                        value={pageInput}
+                                        onChange={(event) => setPageInput(event.target.value)}
+                                        placeholder="رقم الصفحة"
+                                        aria-label="رقم الصفحة"
+                                    />
+                                    <button type="submit" className="deen-button">
+                                        انتقال
+                                    </button>
+                                </form>
+                            </>
+                        ) : null}
+                    </div>
+                </div>
+            ) : null}
+        </div>
+    );
+}
+
+function ToolIcon({ name }: { name: string }) {
+    const paths: Record<string, React.ReactNode> = {
+        search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+        bookmark: <path d="M7 4h10v16l-5-4-5 4z" />,
+        bookmarkOpen: <path d="M7 4h10v16l-5-4-5 4z" strokeDasharray="2 2" />,
+        list: <><path d="M4 6h16M4 12h16M4 18h10" /></>,
+        grid: <><rect x="4" y="4" width="6" height="6" /><rect x="14" y="4" width="6" height="6" /><rect x="4" y="14" width="6" height="6" /><rect x="14" y="14" width="6" height="6" /></>,
+        pages: <><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M9 8h6M9 12h6" /></>,
+        share: <><circle cx="7" cy="12" r="2.4" /><circle cx="17" cy="6" r="2.4" /><circle cx="17" cy="18" r="2.4" /><path d="M9 11l6-4M9 13l6 4" /></>,
+        sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>,
+    };
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                {paths[name] ?? null}
+            </g>
+        </svg>
+    );
+}
