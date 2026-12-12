@@ -1,4 +1,4 @@
-const CACHE = 'deen-islami-v2';
+const CACHE = 'deen-islami-v3';
 const SHELL = ['./', './index.html', './main.js', './main.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
