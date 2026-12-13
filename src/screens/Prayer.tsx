@@ -3,13 +3,31 @@ import { Link } from '../shim';
 import { Card, CardTitle, Field, Note } from '../components/ui';
 import { ar, clockText, durationText } from '../lib/format';
 import { qiblaBearing } from '../lib/qibla';
-import { METHODS, PRAYER_NAMES, PRAYER_ORDER, nextPrayer, prayerHours } from '../lib/prayer';
+import { FIVE, METHODS, PRAYER_NAMES, PRAYER_ORDER, nextPrayer, prayerHours } from '../lib/prayer';
 import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 import { useNow } from '../lib/useNow';
+import { ADHAN_SRC, DUA_SRC, askNotificationPermission, readPrayerAudio, writePrayerAudio } from '../lib/prayerAudio';
 
 export default function Prayer() {
+    const [audio, setAudio] = React.useState(() => readPrayerAudio());
+    const saveAudio = (next: typeof audio) => {
+        setAudio(next);
+        writePrayerAudio(next);
+    };
+    const updateAudio = saveAudio;
+    const testAudio = async (volume: number) => {
+        const element = new Audio(ADHAN_SRC);
+        element.volume = volume;
+        try {
+            await element.play();
+        } catch {
+            return;
+        }
+        window.setTimeout(() => element.pause(), 8000);
+        void DUA_SRC;
+    };
     const now = useNow();
     const { settings, update } = useSettings();
     const tz = settingsZone(settings);
@@ -104,6 +122,59 @@ export default function Prayer() {
                     </select>
                 </Field>
                 <Note>الحساب فلكي على جهازك بدون إنترنت، والفارق عن مسجدك قد يكون دقيقة أو دقيقتين.</Note>
+            </Card>
+
+            <Card>
+                <CardTitle hint="لكل صلاة">صوت الصلاة</CardTitle>
+                <div className="deen-audio-head">
+                    <span>الصوت</span>
+                    <input
+                        className="deen-audio-volume"
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        value={Math.round(audio.volume * 100)}
+                        onChange={(event) => updateAudio({ ...audio, volume: Number(event.target.value) / 100 })}
+                        aria-label="مستوى الصوت"
+                    />
+                    <span className="deen-audio-pct">{`${ar(Math.round(audio.volume * 100))}%`}</span>
+                </div>
+                <div className="deen-audio-table" role="group" aria-label="أصوات الصلوات">
+                    <span className="deen-audio-col" />
+                    <span className="deen-audio-col">تذكير</span>
+                    <span className="deen-audio-col">أذان</span>
+                    <span className="deen-audio-col">دعاء</span>
+                    {FIVE.map((key) => (
+                        <React.Fragment key={key}>
+                            <span className="deen-audio-name">{PRAYER_NAMES[key]}</span>
+                            {(['remind', 'adhan', 'dua'] as const).map((kind) => (
+                                <button
+                                    key={kind}
+                                    type="button"
+                                    className={`deen-audio-toggle${audio[kind][key] ? ' is-on' : ''}`}
+                                    aria-pressed={Boolean(audio[kind][key])}
+                                    aria-label={`${kind === 'remind' ? 'تذكير' : kind === 'adhan' ? 'أذان' : 'دعاء'} ${PRAYER_NAMES[key]}`}
+                                    onClick={() => updateAudio({ ...audio, [kind]: { ...audio[kind], [key]: !audio[kind][key] } })}
+                                >
+                                    {audio[kind][key] ? '✓' : '—'}
+                                </button>
+                            ))}
+                        </React.Fragment>
+                    ))}
+                </div>
+                <div className="deen-audio-actions">
+                    <button type="button" className="deen-audio-btn" onClick={askNotificationPermission}>
+                        تفعيل الإشعارات
+                    </button>
+                    <button type="button" className="deen-audio-btn is-quiet" onClick={() => void testAudio(audio.volume)}>
+                        تجربة الصوت
+                    </button>
+                </div>
+                <Note>
+                    التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في
+                    الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.
+                </Note>
             </Card>
 
             <Link to="/qibla" className="deen-tool deen-tool-wide">

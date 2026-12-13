@@ -2633,3 +2633,83 @@ body.deen-reading .deen-update {
 .deen-dl-sheikh-btn.is-danger {
     background: #a3372a;
 }
+
+/* prayer audio settings */
+.deen-audio-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-audio-volume {
+    flex: 1 1 auto;
+    accent-color: var(--deen-accent);
+}
+
+.deen-audio-pct {
+    min-width: 40px;
+    text-align: left;
+    color: var(--ds-ink-3);
+    direction: ltr;
+}
+
+.deen-audio-table {
+    display: grid;
+    grid-template-columns: 1fr 52px 52px 52px;
+    align-items: center;
+    gap: 6px 4px;
+}
+
+.deen-audio-col {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ds-ink-3);
+}
+
+.deen-audio-name {
+    font-size: 14px;
+}
+
+.deen-audio-toggle {
+    min-height: 34px;
+    border: 1px solid var(--deen-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ds-ink-4);
+    font: inherit;
+    font-size: 14px;
+}
+
+.deen-audio-toggle.is-on {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent-soft);
+    color: var(--deen-accent);
+    font-weight: 700;
+}
+
+.deen-audio-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.deen-audio-btn {
+    flex: 1 1 0;
+    min-height: 38px;
+    border: 1px solid var(--deen-accent);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--deen-accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.deen-audio-btn.is-quiet {
+    border-color: var(--deen-line);
+    color: var(--ds-ink-2);
+    font-weight: 400;
+}

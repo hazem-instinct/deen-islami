@@ -4,6 +4,7 @@ import { SettingsProvider } from './lib/settings';
 import { gregorianText, hijriText } from './lib/format';
 import { useNow } from './lib/useNow';
 import { APP_VERSION, useAppUpdate } from './lib/updates';
+import { usePrayerAudioEngine } from './lib/prayerAudio';
 import Home from './screens/Home';
 import Prayer from './screens/Prayer';
 import Qibla from './screens/Qibla';
@@ -24,6 +25,11 @@ const TABS = [
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
 ];
+
+function PrayerAudioEngine() {
+    usePrayerAudioEngine();
+    return null;
+}
 
 export function App() {
     const now = useNow(60000);
@@ -52,6 +58,7 @@ export function App() {
 
                 <main className="deen-main">
                     <SettingsProvider>
+                        <PrayerAudioEngine />
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/salah" element={<Prayer />} />
