@@ -7,7 +7,7 @@ import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
 import { useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
-import { checkRecitation, tokenize, useListen, type CheckResult } from '../lib/recite';
+import { checkRecitation, tokenize, useListen, wordsMatch, type CheckResult } from '../lib/recite';
 
 const normalize = (text: string) =>
     text
@@ -210,6 +210,7 @@ export function MushafRead() {
     const [hifz, setHifz] = useState<null | { phase: 'hidden' } | { phase: 'listening' } | { phase: 'result'; result: CheckResult }>(null);
     const [hifzNote, setHifzNote] = useState<string | null>(null);
     const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
+    const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
     const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
@@ -345,7 +346,9 @@ export function MushafRead() {
 
     const goToPage = (target: number) => {
         if (target < 1 || target > TOTAL_PAGES) return;
+        setTurn(target > page ? 'next' : 'prev');
         setPage(target);
+        window.setTimeout(() => setTurn(null), 460);
     };
 
     const playVerse = async (s: number, a: number, reciterId: string) => {
@@ -455,15 +458,15 @@ export function MushafRead() {
         const dy = event.clientY - start.y;
         const elapsed = Date.now() - start.t;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            goToPage(dx < 0 ? page + 1 : page - 1);
+            goToPage(dx > 0 ? page + 1 : page - 1);
             return;
         }
         if (elapsed > 600 || Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
         const box = frame.current?.getBoundingClientRect();
         if (!box) return;
         const where = (event.clientX - box.left) / box.width;
-        if (where > 0.66) goToPage(page + 1);
-        else if (where < 0.34) goToPage(page - 1);
+        if (where < 0.34) goToPage(page + 1);
+        else if (where > 0.66) goToPage(page - 1);
         else setSheet('actions');
     };
 
@@ -523,11 +526,11 @@ export function MushafRead() {
         let expected = 0;
         let said = 0;
         while (expected < flat.length && said < spoken.length) {
-            if (spoken[said] === flat[expected].key) {
+            if (wordsMatch(flat[expected].key, spoken[said])) {
                 states[expected] = 'ok';
                 expected += 1;
                 said += 1;
-            } else if (expected + 1 < flat.length && spoken[said] === flat[expected + 1].key) {
+            } else if (expected + 1 < flat.length && wordsMatch(flat[expected + 1].key, spoken[said])) {
                 states[expected] = 'missed';
                 expected += 1;
             } else {
@@ -669,7 +672,7 @@ export function MushafRead() {
                 aria-label={`صفحة ${page} من ${TOTAL_PAGES}`}
                 style={{ filter: `brightness(${light}%)` }}
             >
-                <div className="deen-leaf-body" ref={body}>
+                <div className={`deen-leaf-body${turn ? ` is-turn-${turn}` : ''}`} data-turn={turn ?? 'none'} ref={body} key={page}>
                     {hifz && hifz.phase !== 'result' && rules ? (
                         <div
                             className="deen-leaf-rules"

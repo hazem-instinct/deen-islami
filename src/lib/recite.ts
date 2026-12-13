@@ -35,10 +35,51 @@ export function normalizeArabic(input: string): string {
         // a standalone hamza carries no sound of its own here, and the Uthmani text
         // writes some alef forms with one (ءامنوا) that a transcript never has
         .replace(/\u0621/g, '')
+        .replace(/[\u06CC\u0649]/g, '\u064A')
         .replace(/[\u200B-\u200F\uFEFF]/g, '')
         .replace(PUNCTUATION, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+}
+
+
+/** Edit distance, stopping early once it passes `cap`. */
+export function editDistance(a: string, b: string, cap = 3): number {
+    if (a === b) return 0;
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > cap) return cap + 1;
+    let prev: number[] = [];
+    for (let j = 0; j <= lb; j += 1) prev[j] = j;
+    for (let i = 1; i <= la; i += 1) {
+        const row: number[] = [i];
+        let best = i;
+        for (let j = 1; j <= lb; j += 1) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+            if (row[j] < best) best = row[j];
+        }
+        if (best > cap) return cap + 1;
+        prev = row;
+    }
+    return prev[lb];
+}
+
+/**
+ * Whether two normalised words are the same word for the purpose of a recitation check.
+ * Recognition writes a letter or two differently often enough that an exact match marks a
+ * correct recitation wrong, so a near miss is accepted: one letter in a short word, two in
+ * a long one. Anything further apart stays a different word.
+ */
+export function wordsMatch(a: string, b: string): boolean {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    // a different first letter is a different word: يعلمون and تعلمون are not a spelling slip
+    if (a[0] !== b[0]) return false;
+    const shortest = Math.min(a.length, b.length);
+    if (shortest < 3) return false;
+    const cap = shortest >= 8 ? 2 : 1;
+    return editDistance(a, b, cap) <= cap;
 }
 
 type Token = { text: string; key: string };
@@ -65,7 +106,7 @@ export function checkRecitation(verse: string, transcript: string): CheckResult 
     const table: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
     for (let i = n - 1; i >= 0; i -= 1) {
         for (let j = m - 1; j >= 0; j -= 1) {
-            table[i][j] = target[i].key === said[j].key ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+            table[i][j] = wordsMatch(target[i].key, said[j].key) ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
         }
     }
 
@@ -76,7 +117,7 @@ export function checkRecitation(verse: string, transcript: string): CheckResult 
     let j = 0;
     let correct = 0;
     while (i < n && j < m) {
-        if (target[i].key === said[j].key) {
+        if (wordsMatch(target[i].key, said[j].key)) {
             marks[i].state = 'ok';
             correct += 1;
             i += 1;
