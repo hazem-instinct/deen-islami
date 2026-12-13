@@ -32,6 +32,10 @@ export function normalizeArabic(input: string): string {
         .replace(/\u0624/g, '\u0648')
         .replace(/[\u0626\u0649\u064A]/g, '\u064A')
         .replace(/\u0629/g, '\u0647')
+        // a standalone hamza carries no sound of its own here, and the Uthmani text
+        // writes some alef forms with one (ءامنوا) that a transcript never has
+        .replace(/\u0621/g, '')
+        .replace(/[\u200B-\u200F\uFEFF]/g, '')
         .replace(PUNCTUATION, ' ')
         .replace(/\s+/g, ' ')
         .trim();
@@ -259,6 +263,115 @@ export function useRecitation(verse: string) {
             setState({ status: 'failed', message: 'مقدرتش أبدأ التعرف على الكلام. جرّب تاني.' });
         }
     }, [finish, stop]);
+
+    return { state, start, stop };
+}
+
+export type ListenState =
+    | { status: 'idle' }
+    | { status: 'listening'; interim: string; heard: string }
+    | { status: 'denied' }
+    | { status: 'failed'; message: string }
+    | { status: 'heard'; transcript: string }
+    | { status: 'empty' };
+
+/** One listening session, with the transcript handed back rather than compared. */
+export function useListen() {
+    const [state, setState] = useState<ListenState>({ status: 'idle' });
+    const recognition = useRef<Recognition | null>(null);
+    const heard = useRef('');
+    const timer = useRef<number | null>(null);
+
+    const clearTimer = () => {
+        if (timer.current !== null) {
+            window.clearTimeout(timer.current);
+            timer.current = null;
+        }
+    };
+
+    const stop = useCallback(() => {
+        clearTimer();
+        const text = heard.current.trim();
+        try {
+            recognition.current?.stop();
+        } catch {
+            setState(text ? { status: 'heard', transcript: text } : { status: 'empty' });
+        }
+    }, []);
+
+    useEffect(
+        () => () => {
+            clearTimer();
+            try {
+                recognition.current?.abort();
+            } catch {
+                /* already gone */
+            }
+        },
+        [],
+    );
+
+    const start = useCallback(() => {
+        const Ctor = recognitionCtor();
+        if (!Ctor) {
+            setState({ status: 'failed', message: 'المتصفح ده مش بيدعم تحويل الكلام لنص، فالتصحيح مش متاح عليه.' });
+            return;
+        }
+        heard.current = '';
+        const next = new Ctor();
+        next.lang = 'ar-EG';
+        next.continuous = true;
+        next.interimResults = true;
+        next.maxAlternatives = 1;
+        let closed = false;
+        const close = (text: string) => {
+            if (closed) return;
+            closed = true;
+            clearTimer();
+            const clean = text.trim();
+            setState(clean ? { status: 'heard', transcript: clean } : { status: 'empty' });
+        };
+        next.onresult = (event) => {
+            let interim = '';
+            for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                const result = event.results[index];
+                const text = result[0]?.transcript ?? '';
+                if (result.isFinal) heard.current = `${heard.current} ${text}`;
+                else interim = `${interim} ${text}`;
+            }
+            setState({ status: 'listening', interim: interim.trim(), heard: heard.current.trim() });
+        };
+        next.onerror = (event) => {
+            const code = event.error;
+            if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') {
+                closed = true;
+                clearTimer();
+                setState({ status: 'denied' });
+                return;
+            }
+            if (code === 'no-speech') {
+                close('');
+                return;
+            }
+            if (code === 'aborted') {
+                close(heard.current);
+                return;
+            }
+            closed = true;
+            clearTimer();
+            setState({ status: 'failed', message: 'التعرف على الكلام وقف. جرّب تاني.' });
+        };
+        next.onend = () => close(heard.current);
+        recognition.current = next;
+        try {
+            next.start();
+            setState({ status: 'listening', interim: '', heard: '' });
+            clearTimer();
+            timer.current = window.setTimeout(() => stop(), LISTEN_LIMIT_MS);
+        } catch {
+            setState({ status: 'failed', message: 'مقدرتش أبدأ التعرف على الكلام. جرّب تاني.' });
+        }
+    }, [stop]);
 
     return { state, start, stop };
 }

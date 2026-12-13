@@ -1598,6 +1598,44 @@ body.deen-reading .deen-shell {
     color: #8d8a80;
 }
 
+.deen-hifz-score {
+    flex: 0 0 auto;
+    background: #26231d;
+    border-top: 1px solid #3a352b;
+    padding: 7px 12px 5px;
+    text-align: center;
+}
+
+.deen-hifz-count {
+    margin: 0;
+    color: #f0e6cf;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.deen-hifz-sub {
+    margin: 2px 0 0;
+    color: #a89d84;
+    font-size: 11.5px;
+}
+
+.deen-leaf.is-hifz .deen-leaf-ayah {
+    visibility: hidden;
+}
+
+.deen-leaf.is-hifz-mode .deen-ayah-rosette {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.deen-leaf.is-hifz-mode .deen-ayah-rosette:active {
+    transform: scale(0.94);
+}
+
+.deen-leaf.is-hifz-mode .deen-ayah-rosette.is-current {
+    box-shadow: inset 0 0 0 1px #8a6a1f, inset 0 0 0 3px #f6ecd2, inset 0 0 0 5px #c9a961, 0 0 0 3px rgba(201, 169, 97, 0.35);
+}
+
 .deen-ayah-rosette {
     display: inline-flex;
     align-items: center;

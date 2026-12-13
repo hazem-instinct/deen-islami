@@ -7,6 +7,7 @@ import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
 import { useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
+import { checkRecitation, tokenize, useListen, type CheckResult, type WordMark } from '../lib/recite';
 
 const normalize = (text: string) =>
     text
@@ -206,6 +207,9 @@ export function MushafRead() {
         }
     });
     const [pageInput, setPageInput] = useState('');
+    const [hifz, setHifz] = useState<null | { phase: 'hidden' } | { phase: 'listening' } | { phase: 'result'; result: CheckResult }>(null);
+    const [hifzNote, setHifzNote] = useState<string | null>(null);
+    const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
     const frame = useRef<HTMLDivElement | null>(null);
@@ -329,7 +333,7 @@ export function MushafRead() {
         return () => {
             alive = false;
         };
-    }, [page, verses.length, tajweed]);
+    }, [page, verses.length, tajweed, hifz?.phase]);
 
     const goToPage = (target: number) => {
         if (target < 1 || target > TOTAL_PAGES) return;
@@ -362,6 +366,26 @@ export function MushafRead() {
             }
         } catch {
             playingRef.current = false;
+            setPlaying(false);
+            setError('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.');
+        }
+    };
+
+    // a rosette tap in تسميع mode plays that one ayah, without starting the page
+    const playOne = async (s: number, a: number) => {
+        setError(null);
+        playingRef.current = false;
+        audio.current?.pause();
+        setSpot({ s, a });
+        try {
+            const url = await loadAyah(reciter.folder, s, a);
+            if (!audio.current) audio.current = new Audio();
+            const element = audio.current;
+            element.src = url;
+            element.onended = () => setPlaying(false);
+            await element.play();
+            setPlaying(true);
+        } catch {
             setPlaying(false);
             setError('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.');
         }
@@ -441,9 +465,46 @@ export function MushafRead() {
         return plainVerse(s, a);
     };
 
+    // the listening session ends: compare what he recited with the ayat on this page
+    useEffect(() => {
+        if (!hifz || hifz.phase !== 'listening') return;
+        const state = listen.state;
+        if (state.status === 'heard') {
+            const text = verses.map((verse) => plainVerse(verse.s, verse.a)).join(' ');
+            setHifz({ phase: 'result', result: checkRecitation(text, state.transcript) });
+            setHifzNote(null);
+            return;
+        }
+        if (state.status === 'empty') {
+            setHifz({ phase: 'hidden' });
+            setHifzNote('مسمعتش حاجة. اضغط «ابدأ التسميع» واقرأ بصوت أعلى.');
+            return;
+        }
+        if (state.status === 'denied') {
+            setHifz({ phase: 'hidden' });
+            setHifzNote('المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح.');
+            return;
+        }
+        if (state.status === 'failed') {
+            setHifz({ phase: 'hidden' });
+            setHifzNote(state.message);
+        }
+    }, [listen.state, hifz, verses]);
+
+    const marksByVerse = useMemo(() => {
+        if (!hifz || hifz.phase !== 'result') return null;
+        let index = 0;
+        return verses.map((verse) => {
+            const count = tokenize(plainVerse(verse.s, verse.a)).length;
+            const slice = hifz.result.marks.slice(index, index + count);
+            index += count;
+            return slice;
+        });
+    }, [hifz, verses]);
+
     const leafItems: React.ReactNode[] = [];
     let shownSurah = 0;
-    verses.forEach(({ s, a }) => {
+    verses.forEach(({ s, a }, verseIndex) => {
         const surah = surahByNumber(s);
         if (s !== shownSurah && a === 1) {
             leafItems.push(
@@ -473,14 +534,34 @@ export function MushafRead() {
         }
         shownSurah = s;
         const isCurrent = spot.s === s && spot.a === a;
+        const marks: WordMark[] | undefined = marksByVerse?.[verseIndex];
         leafItems.push(
             <React.Fragment key={`v-${s}-${a}`}>
+                {marks ? (
+                    <span data-verse={`${s}:${a}`} className="deen-leaf-ayah is-checked">
+                        {marks.map((word, index) => (
+                            <span key={`${word.text}-${index}`} className={`deen-word is-${word.state}`}>
+                                {word.text}{' '}
+                            </span>
+                        ))}
+                    </span>
+                ) : (
+                    <span
+                        data-verse={`${s}:${a}`}
+                        className={`deen-leaf-ayah${isCurrent ? ' is-current' : ''}`}
+                        dangerouslySetInnerHTML={{ __html: verseHtml(s, a) }}
+                    />
+                )}{' '}
                 <span
-                    data-verse={`${s}:${a}`}
-                    className={`deen-leaf-ayah${isCurrent ? ' is-current' : ''}`}
-                    dangerouslySetInnerHTML={{ __html: verseHtml(s, a) }}
-                />{' '}
-                <span className="deen-ayah-rosette">{arabicDigits(a)}</span>{' '}
+                    className={`deen-ayah-rosette${hifz && isCurrent ? ' is-current' : ''}`}
+                    onClick={hifz ? () => void playOne(s, a) : undefined}
+                    onPointerDown={hifz ? (event) => event.stopPropagation() : undefined}
+                    onPointerUp={hifz ? (event) => event.stopPropagation() : undefined}
+                    role={hifz ? 'button' : undefined}
+                    aria-label={hifz ? `اسمع الآية ${ar(a)}` : undefined}
+                >
+                    {arabicDigits(a)}
+                </span>{' '}
             </React.Fragment>,
         );
     });
@@ -501,6 +582,36 @@ export function MushafRead() {
         { label: 'الصفحات', icon: 'pages', onClick: () => setSheet('pages') },
         { label: 'مشاركة', icon: 'share', onClick: sharePage },
     ];
+    if (!hifz) {
+        tools.push({
+            label: 'تسميع',
+            icon: 'hifz',
+            onClick: () => {
+                setHifz({ phase: 'hidden' });
+                setHifzNote(null);
+                setSheet(null);
+                stop();
+            },
+        });
+    }
+    if (hifz) {
+        const keep = tools.filter((tool) => tool.label !== 'الفهرس' && tool.label !== 'مشاركة');
+        keep.push({ label: 'رجّع الكلام', icon: 'hifz', onClick: () => { setHifz(null); setHifzNote(null); setSheet(null); } });
+        keep.push({
+            label: hifz.phase === 'listening' ? 'خلصت، صحّح' : hifz.phase === 'result' ? 'صحّح تاني' : 'ابدأ التسميع',
+            icon: 'mic',
+            onClick: () => {
+                setHifzNote(null);
+                if (hifz.phase === 'listening') listen.stop();
+                else {
+                    setHifz({ phase: 'listening' });
+                    listen.start();
+                }
+            },
+        });
+        tools.length = 0;
+        tools.push(...keep);
+    }
 
     return (
         <div className="deen-reader">
@@ -511,7 +622,7 @@ export function MushafRead() {
             </div>
 
             <div
-                className="deen-leaf"
+                className={`deen-leaf${hifz ? ' is-hifz-mode' : ''}${hifz && hifz.phase !== 'result' ? ' is-hifz' : ''}`}
                 ref={frame}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
@@ -524,6 +635,17 @@ export function MushafRead() {
                 </div>
             </div>
 
+            {hifz && hifz.phase === 'result' ? (
+                <div className="deen-hifz-score" role="status">
+                    <p className="deen-hifz-count">
+                        {ar(hifz.result.correct)} من {ar(hifz.result.total)} كلمة صح · {ar(hifz.result.score)}٪
+                        {hifz.result.wrong ? ` · ${ar(hifz.result.wrong)} غلط` : ''}
+                        {hifz.result.missed ? ` · ${ar(hifz.result.missed)} ناقص` : ''}
+                    </p>
+                    <p className="deen-hifz-sub">تصحيح كلمات، مش تجويد ولا مخارج.</p>
+                </div>
+            ) : null}
+            {hifzNote ? <Note>{hifzNote}</Note> : null}
             {error ? <Note>{error}</Note> : null}
 
             <div className="deen-bottom">
@@ -665,6 +787,8 @@ function ToolIcon({ name }: { name: string }) {
         pages: <><rect x="6" y="3" width="12" height="18" rx="2" /><path d="M9 8h6M9 12h6" /></>,
         share: <><circle cx="7" cy="12" r="2.4" /><circle cx="17" cy="6" r="2.4" /><circle cx="17" cy="18" r="2.4" /><path d="M9 11l6-4M9 13l6 4" /></>,
         sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>,
+        hifz: <><path d="M4 6h16M4 12h10M4 18h7" /><path d="M17 13v6M17 13l3 1.5-3 1.5" /></>,
+        mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" /></>,
     };
     return (
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
