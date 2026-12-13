@@ -8,16 +8,16 @@ export type Muezzin = { id: string; name: string; note: string; url: string };
 /** The Cairo adhan recordings, one per muezzin, from the «أذان القاهرة» set on archive.org. */
 export const ADHANS: Muezzin[] = [
     {
-        id: 'rifat',
-        name: 'محمد رفعت',
-        note: 'أذان القاهرة · 3:24',
-        url: 'https://archive.org/download/Athan_Mawsoa_mp3/026.mp3',
-    },
-    {
         id: 'basit',
         name: 'عبد الباسط عبد الصمد',
         note: 'أذان القاهرة · 3:21',
         url: 'https://archive.org/download/Athan_Mawsoa_mp3/025.mp3',
+    },
+    {
+        id: 'rifat',
+        name: 'محمد رفعت',
+        note: 'أذان القاهرة · 3:24',
+        url: 'https://archive.org/download/Athan_Mawsoa_mp3/026.mp3',
     },
     {
         id: 'husary',
@@ -50,7 +50,7 @@ export type PrayerAudio = {
 const KEY = 'deen.prayerAudio.v1';
 
 export const PRAYER_AUDIO_DEFAULTS: PrayerAudio = {
-    muezzin: 'rifat',
+    muezzin: 'basit',
     remind: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     adhan: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dua: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
