@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from '../shim';
 import { Card, CardTitle, Field, Note } from '../components/ui';
 import { ar, clockText, durationText } from '../lib/format';
@@ -6,37 +6,35 @@ import { qiblaBearing } from '../lib/qibla';
 import { METHODS, PRAYER_NAMES, PRAYER_ORDER, nextPrayer, prayerHours } from '../lib/prayer';
 import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
+import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 import { useNow } from '../lib/useNow';
 
 export default function Prayer() {
     const now = useNow();
     const { settings, update } = useSettings();
-    const [geo, setGeo] = useState<'idle' | 'asking' | 'ok' | 'denied'>('idle');
     const tz = settingsZone(settings);
     const times = prayerHours(now, settings, settings.method, settings.asr, tz);
     const next = nextPrayer(now, settings, settings.method, settings.asr, tz);
-
-    const locate = () => {
-        if (!navigator.geolocation) {
-            setGeo('denied');
-            return;
-        }
-        setGeo('asking');
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                update({
-                    lat: position.coords.latitude,
-                    lon: position.coords.longitude,
-                    label: 'موقعي الحالي',
-                    cityId: 'current',
-                    tz: deviceTimeZone(),
-                });
-                setGeo('ok');
-            },
-            () => setGeo('denied'),
-            { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
-        );
-    };
+    const { state: geo, locate, env } = useLocate((fix) => {
+        update({
+            lat: fix.lat,
+            lon: fix.lon,
+            label: 'موقعي الحالي',
+            cityId: 'current',
+            tz: deviceTimeZone(),
+        });
+    });
+    const asking = geo.status === 'asking' || geo.status === 'slow' || geo.status === 'retrying';
+    const message = geoMessage(geo, env);
+    const locateLabel = asking
+        ? geo.status === 'retrying'
+            ? 'بحاول تاني…'
+            : 'جارٍ تحديد موقعك…'
+        : geo.status === 'idle'
+          ? 'استخدم موقعي الحالي'
+          : geo.status === 'ok'
+            ? 'حدّد موقعي'
+            : 'حاول تاني';
 
     return (
         <>
@@ -75,11 +73,17 @@ export default function Prayer() {
                         ))}
                     </select>
                 </Field>
-                <button type="button" className="deen-button is-quiet" onClick={locate} disabled={geo === 'asking'}>
-                    {geo === 'asking' ? 'جارٍ تحديد موقعك…' : 'استخدم موقعي الحالي'}
+                <button type="button" className="deen-button is-quiet" onClick={locate} disabled={asking}>
+                    {locateLabel}
                 </button>
-                {geo === 'ok' ? <Note>تم تحديد موقعك، وتم تحديث المواعيد.</Note> : null}
-                {geo === 'denied' ? <Note>المتصفح لم يسمح بالوصول للموقع. اختر مدينتك من القائمة لتُحسب المواعيد عليها.</Note> : null}
+                <div aria-live="polite">{message ? <Note>{message.text}</Note> : null}</div>
+                {message && message.browser ? (
+                    <div className="deen-loc-actions">
+                        <a className="deen-loc-link" href={openInBrowserHref(env)}>
+                            افتح في المتصفح
+                        </a>
+                    </div>
+                ) : null}
             </Card>
 
             <Card>

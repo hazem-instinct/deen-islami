@@ -404,6 +404,27 @@ body {
     color: var(--ds-ink-2);
 }
 
+.deen-loc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.deen-loc-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--deen-line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--deen-accent);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
 .deen-foot {
     margin-top: 22px;
     padding-top: 14px;
