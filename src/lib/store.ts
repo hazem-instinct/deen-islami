@@ -42,3 +42,13 @@ export function useMushaf() {
     const update = (patch: Partial<MushafSpot>) => setStored({ ...value, ...patch });
     return { value, update, saved: saved ?? {} };
 }
+
+export type ListenSpot = { surah: number; ayah: number };
+export const LISTEN_DEFAULTS: ListenSpot = { surah: 1, ayah: 1 };
+
+export function useListenSpot() {
+    const [stored, setStored, saved] = useLocalState<Partial<ListenSpot>>('deen.listen.v1', LISTEN_DEFAULTS);
+    const value: ListenSpot = { ...LISTEN_DEFAULTS, ...(stored ?? {}) };
+    const update = (patch: Partial<ListenSpot>) => setStored({ ...value, ...patch });
+    return { value, update, saved: saved ?? {} };
+}

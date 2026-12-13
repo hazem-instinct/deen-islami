@@ -1,6 +1,6 @@
 const cache = new Map<string, string>();
 
-function audioUrl(folder: string, surah: number, ayah: number) {
+export function audioUrl(folder: string, surah: number, ayah: number) {
     const pad = (value: number) => String(value).padStart(3, '0');
     return `https://everyayah.com/data/${folder}/${pad(surah)}${pad(ayah)}.mp3`;
 }

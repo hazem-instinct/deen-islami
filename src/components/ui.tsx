@@ -54,6 +54,7 @@ export function Chips<T extends string | number>({
 export const QURAN_TABS = [
     { to: '/quran', label: 'الخاتمة', end: true },
     { to: '/quran/mushaf', label: 'المصحف' },
+    { to: '/quran/listen', label: 'الاستماع' },
     { to: '/quran/hifz', label: 'التحفيظ' },
     { to: '/quran/quiz', label: 'أسئلة قرآن' },
 ];

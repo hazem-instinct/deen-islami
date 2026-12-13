@@ -58,6 +58,10 @@ export default function Home() {
                     <span className="deen-tool-name">الخاتمة</span>
                     <span className="deen-tool-value">{percentText(khatma.value.pages, TOTAL_PAGES)} من المصحف</span>
                 </Link>
+                <Link to="/quran/listen" className="deen-tool">
+                    <span className="deen-tool-name">الاستماع</span>
+                    <span className="deen-tool-value">اختر الشيخ والسورة</span>
+                </Link>
                 <Link to="/quran/hifz" className="deen-tool">
                     <span className="deen-tool-name">التحفيظ</span>
                     <span className="deen-tool-value">اسمع الآية وسجّل صوتك</span>

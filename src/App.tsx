@@ -11,6 +11,7 @@ import Khatma from './screens/Khatma';
 import Memorise from './screens/Memorise';
 import Quiz from './screens/Quiz';
 import { MushafList, MushafRead } from './screens/Mushaf';
+import Listen from './screens/Listen';
 import Adhkar from './screens/Adhkar';
 import Duas from './screens/Duas';
 
@@ -56,6 +57,7 @@ export function App() {
                             <Route path="/quran" element={<Khatma />} />
                             <Route path="/quran/mushaf" element={<MushafList />} />
                             <Route path="/quran/mushaf/read" element={<MushafRead />} />
+                            <Route path="/quran/listen" element={<Listen />} />
                             <Route path="/quran/hifz" element={<Memorise />} />
                             <Route path="/quran/quiz" element={<Quiz />} />
                             <Route path="/adhkar" element={<Adhkar />} />
