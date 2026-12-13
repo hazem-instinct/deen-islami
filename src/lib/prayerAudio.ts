@@ -1,5 +1,5 @@
 /** Prayer-time audio: the fifteen-minute reminder, the adhan, and the dua after it. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FIVE, PRAYER_NAMES, prayerHours, type PrayerKey } from './prayer';
 import { settingsZone, useSettings } from './settings';
 
@@ -106,6 +106,57 @@ function markFired(key: string) {
     }
 }
 
+/* One preview element for the whole app, so a tap can never stack a second adhan on top. */
+let preview: HTMLAudioElement | null = null;
+
+export function stopPreview() {
+    if (!preview) return;
+    preview.pause();
+    preview.currentTime = 0;
+}
+
+/** Plays the preview, or stops it if it is already playing. Returns whether it is now playing. */
+export function togglePreview(url: string, volume: number): boolean {
+    if (!preview) preview = new Audio();
+    const element = preview;
+    if (!element.paused) {
+        element.pause();
+        element.currentTime = 0;
+        return false;
+    }
+    if (element.src !== url) element.src = url;
+    element.volume = volume;
+    element.currentTime = 0;
+    void element.play().catch(() => undefined);
+    return true;
+}
+
+export function useAudioPreview() {
+    const [playing, setPlaying] = useState(false);
+    useEffect(() => {
+        const element = preview;
+        if (!element) return undefined;
+        const onEnd = () => setPlaying(false);
+        const onPause = () => setPlaying(false);
+        const onPlay = () => setPlaying(true);
+        element.addEventListener('ended', onEnd);
+        element.addEventListener('pause', onPause);
+        element.addEventListener('play', onPlay);
+        return () => {
+            element.removeEventListener('ended', onEnd);
+            element.removeEventListener('pause', onPause);
+            element.removeEventListener('play', onPlay);
+        };
+    }, []);
+    return {
+        playing,
+        toggle: (url: string, volume: number) => {
+            const now = togglePreview(url, volume);
+            setPlaying(now);
+        },
+    };
+}
+
 /** Speaks the reminder in Arabic, naming the prayer. */
 function speakReminder(prayer: PrayerKey, volume: number) {
     if (typeof speechSynthesis === 'undefined') return false;
@@ -191,6 +242,7 @@ export function usePrayerAudioEngine() {
                     markFired(adhanKey);
                     const element = audio.current;
                     if (element) {
+                        stopPreview();
                         element.dataset.prayer = prayer;
                         queue.current = 'adhan';
                         element.src = adhanById(config.muezzin).url;

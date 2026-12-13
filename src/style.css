@@ -2755,3 +2755,10 @@ body.deen-reading .deen-update {
 .deen-muezzin-item.is-current .deen-muezzin-note {
     color: var(--deen-accent);
 }
+
+.deen-audio-btn.is-playing {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent-soft);
+    color: var(--deen-accent);
+    font-weight: 600;
+}

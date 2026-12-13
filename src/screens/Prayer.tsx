@@ -8,7 +8,7 @@ import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 import { useNow } from '../lib/useNow';
-import { ADHANS, DUA_SRC, adhanById, askNotificationPermission, readPrayerAudio, writePrayerAudio } from '../lib/prayerAudio';
+import { ADHANS, adhanById, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
 
 export default function Prayer() {
     const [audio, setAudio] = React.useState(() => readPrayerAudio());
@@ -17,16 +17,9 @@ export default function Prayer() {
         writePrayerAudio(next);
     };
     const updateAudio = saveAudio;
-    const testAudio = async (volume: number) => {
-        const element = new Audio(adhanById(audio.muezzin).url);
-        element.volume = volume;
-        try {
-            await element.play();
-        } catch {
-            return;
-        }
-        window.setTimeout(() => element.pause(), 8000);
-        void DUA_SRC;
+    const preview = useAudioPreview();
+    const testAudio = (volume: number) => {
+        preview.toggle(adhanById(audio.muezzin).url, volume);
     };
     const now = useNow();
     const { settings, update } = useSettings();
@@ -181,8 +174,8 @@ export default function Prayer() {
                     <button type="button" className="deen-audio-btn" onClick={askNotificationPermission}>
                         تفعيل الإشعارات
                     </button>
-                    <button type="button" className="deen-audio-btn is-quiet" onClick={() => void testAudio(audio.volume)}>
-                        تجربة الصوت
+                    <button type="button" className={`deen-audio-btn is-quiet${preview.playing ? ' is-playing' : ''}`} onClick={() => testAudio(audio.volume)}>
+                        {preview.playing ? 'إيقاف' : 'تجربة الصوت'}
                     </button>
                 </div>
                 <Note>
