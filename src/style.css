@@ -404,6 +404,36 @@ body {
     color: var(--ds-ink-2);
 }
 
+.deen-listening {
+    margin: 10px 2px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--deen-accent);
+}
+
+.deen-marked {
+    margin-top: 4px;
+}
+
+.deen-word.is-wrong {
+    color: #b3261e;
+    text-decoration: underline wavy #b3261e;
+    text-underline-offset: 4px;
+}
+
+.deen-word.is-missed {
+    background: #fdf1d2;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px #fdf1d2;
+}
+
+.deen-score {
+    margin: 12px 2px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--deen-accent);
+}
+
 .deen-loc-actions {
     display: flex;
     flex-wrap: wrap;

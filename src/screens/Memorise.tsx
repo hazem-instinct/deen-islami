@@ -5,6 +5,7 @@ import { SURAHS, surahByNumber, surahLabel } from '../data';
 import { useMemorise } from '../lib/store';
 import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
+import { useRecitation } from '../lib/recite';
 
 export default function Memorise() {
     const { value, update } = useMemorise();
@@ -20,6 +21,8 @@ export default function Memorise() {
     const recorder = useRef<MediaRecorder | null>(null);
     const chunks = useRef<Blob[]>([]);
     const stream = useRef<MediaStream | null>(null);
+    const recite = useRecitation(surah.ayahs[ayah - 1]);
+    const hearing = recite.state.status === 'listening';
 
     useEffect(
         () => () => {
@@ -197,6 +200,56 @@ export default function Memorise() {
                 ) : null}
             </Card>
 
+
+            <Card>
+                <CardTitle hint="كلمة بكلمة">صحّح تلاوتي</CardTitle>
+                {recite.state.status === 'unsupported' ? (
+                    <Note>المتصفح اللي فاتح بيه التطبيق مش بيدعم تحويل الكلام لنص، فالتصحيح الآلي مش متاح عليه. استخدم «سجّل صوتك» واسمع نفسك وقارن بالتلاوة.</Note>
+                ) : (
+                    <Note>اضغط «صحّح تلاوتي» واقرأ الآية بصوت واضح. التطبيق يحوّل كلامك لنص ويقارنه بكلمات الآية.</Note>
+                )}
+                {recite.state.status === 'denied' ? (
+                    <Note>المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح، أو استخدم «سجّل صوتك» واسمع نفسك.</Note>
+                ) : null}
+                {recite.state.status === 'failed' ? <Note>{recite.state.message}</Note> : null}
+                {recite.state.status === 'empty' ? <Note>مسمعتش حاجة. قرّب الميكروفون واقرأ بصوت أعلى، وجرّب تاني.</Note> : null}
+                {hearing ? (
+                    <p className="deen-listening">
+                        بيسمعك… {recite.state.status === 'listening' ? recite.state.interim || 'اقرأ الآية' : ''}
+                    </p>
+                ) : null}
+                {recite.state.status === 'result' ? (
+                    <>
+                        <p className="deen-ayah-text deen-marked">
+                            {recite.state.result.marks.map((word, index) => (
+                                <span key={`${word.text}-${index}`} className={`deen-word is-${word.state}`}>
+                                    {word.text}{' '}
+                                </span>
+                            ))}
+                        </p>
+                        <p className="deen-score">
+                            {ar(recite.state.result.correct)} من {ar(recite.state.result.total)} كلمة صح · {ar(recite.state.result.score)}٪
+                            {recite.state.result.wrong ? ` · ${ar(recite.state.result.wrong)} غلط` : ''}
+                            {recite.state.result.missed ? ` · ${ar(recite.state.result.missed)} ناقص` : ''}
+                        </p>
+                        {recite.state.result.extra.length ? (
+                            <Note>وزوّدت كلمات مش من الآية: {recite.state.result.extra.join(' ')}</Note>
+                        ) : null}
+                        <Note>ده بيقارن الكلمات اللي اتقالت بالآية، مش التجويد ولا المخارج، والتحويل من الكلام لنص ممكن يغلط لوحده.</Note>
+                    </>
+                ) : null}
+                <div className="deen-row-actions">
+                    {hearing ? (
+                        <button type="button" className="deen-button" onClick={recite.stop}>
+                            أوقف واعرض النتيجة
+                        </button>
+                    ) : (
+                        <button type="button" className="deen-button" onClick={recite.start} disabled={recite.state.status === 'unsupported'}>
+                            {recite.state.status === 'result' || recite.state.status === 'empty' ? 'صحّح تاني' : 'صحّح تلاوتي'}
+                        </button>
+                    )}
+                </div>
+            </Card>
             <Card>
                 <div className="deen-row-actions deen-between">
                     <button type="button" className="deen-button is-quiet" onClick={() => go(-1)}>
