@@ -3,10 +3,44 @@ import { useEffect, useRef } from 'react';
 import { FIVE, PRAYER_NAMES, prayerHours, type PrayerKey } from './prayer';
 import { settingsZone, useSettings } from './settings';
 
-export const ADHAN_SRC = 'https://archive.org/download/Athan_Mawsoa_mp3/155-4.mp3';
+export type Muezzin = { id: string; name: string; note: string; url: string };
+
+/** The Cairo adhan recordings, one per muezzin, from the «أذان القاهرة» set on archive.org. */
+export const ADHANS: Muezzin[] = [
+    {
+        id: 'rifat',
+        name: 'محمد رفعت',
+        note: 'أذان القاهرة · 3:24',
+        url: 'https://archive.org/download/Athan_Mawsoa_mp3/026.mp3',
+    },
+    {
+        id: 'basit',
+        name: 'عبد الباسط عبد الصمد',
+        note: 'أذان القاهرة · 3:21',
+        url: 'https://archive.org/download/Athan_Mawsoa_mp3/025.mp3',
+    },
+    {
+        id: 'husary',
+        name: 'محمود خليل الحصري',
+        note: 'أذان القاهرة · 2:08',
+        url: 'https://archive.org/download/Athan_Mawsoa_mp3/028.mp3',
+    },
+    {
+        id: 'banna',
+        name: 'محمد علي البنا',
+        note: 'أذان القاهرة · 2:46',
+        url: 'https://archive.org/download/Athan_Mawsoa_mp3/027.mp3',
+    },
+];
+
 export const DUA_SRC = 'https://archive.org/download/by_hassan_cha3raoui/sharawy_doaa_24.mp3';
 
+export function adhanById(id: string): Muezzin {
+    return ADHANS.find((item) => item.id === id) ?? ADHANS[0];
+}
+
 export type PrayerAudio = {
+    muezzin: string;
     remind: Record<string, boolean>;
     adhan: Record<string, boolean>;
     dua: Record<string, boolean>;
@@ -16,6 +50,7 @@ export type PrayerAudio = {
 const KEY = 'deen.prayerAudio.v1';
 
 export const PRAYER_AUDIO_DEFAULTS: PrayerAudio = {
+    muezzin: 'rifat',
     remind: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     adhan: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dua: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
@@ -28,6 +63,7 @@ export function readPrayerAudio(): PrayerAudio {
         if (!raw) return PRAYER_AUDIO_DEFAULTS;
         const parsed = JSON.parse(raw) as Partial<PrayerAudio>;
         return {
+            muezzin: typeof parsed.muezzin === 'string' ? parsed.muezzin : PRAYER_AUDIO_DEFAULTS.muezzin,
             remind: { ...PRAYER_AUDIO_DEFAULTS.remind, ...(parsed.remind ?? {}) },
             adhan: { ...PRAYER_AUDIO_DEFAULTS.adhan, ...(parsed.adhan ?? {}) },
             dua: { ...PRAYER_AUDIO_DEFAULTS.dua, ...(parsed.dua ?? {}) },
@@ -157,7 +193,7 @@ export function usePrayerAudioEngine() {
                     if (element) {
                         element.dataset.prayer = prayer;
                         queue.current = 'adhan';
-                        element.src = ADHAN_SRC;
+                        element.src = adhanById(config.muezzin).url;
                         element.volume = config.volume;
                         void element.play().catch(() => {
                             notify(`حان الآن وقت صلاة ${PRAYER_NAMES[prayer]}`, 'افتح التطبيق لتسمع الأذان والدعاء.');

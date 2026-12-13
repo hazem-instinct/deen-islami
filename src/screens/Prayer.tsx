@@ -8,7 +8,7 @@ import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 import { useNow } from '../lib/useNow';
-import { ADHAN_SRC, DUA_SRC, askNotificationPermission, readPrayerAudio, writePrayerAudio } from '../lib/prayerAudio';
+import { ADHANS, DUA_SRC, adhanById, askNotificationPermission, readPrayerAudio, writePrayerAudio } from '../lib/prayerAudio';
 
 export default function Prayer() {
     const [audio, setAudio] = React.useState(() => readPrayerAudio());
@@ -18,7 +18,7 @@ export default function Prayer() {
     };
     const updateAudio = saveAudio;
     const testAudio = async (volume: number) => {
-        const element = new Audio(ADHAN_SRC);
+        const element = new Audio(adhanById(audio.muezzin).url);
         element.volume = volume;
         try {
             await element.play();
@@ -126,6 +126,20 @@ export default function Prayer() {
 
             <Card>
                 <CardTitle hint="لكل صلاة">صوت الصلاة</CardTitle>
+                <div className="deen-muezzin" role="group" aria-label="اختيار المؤذن">
+                    {ADHANS.map((item) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            className={`deen-muezzin-item${audio.muezzin === item.id ? ' is-current' : ''}`}
+                            aria-pressed={audio.muezzin === item.id}
+                            onClick={() => updateAudio({ ...audio, muezzin: item.id })}
+                        >
+                            <span className="deen-muezzin-name">{item.name}</span>
+                            <span className="deen-muezzin-note">{item.note}</span>
+                        </button>
+                    ))}
+                </div>
                 <div className="deen-audio-head">
                     <span>الصوت</span>
                     <input

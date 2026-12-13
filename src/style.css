@@ -2713,3 +2713,45 @@ body.deen-reading .deen-update {
     color: var(--ds-ink-2);
     font-weight: 400;
 }
+
+/* the muezzin picker */
+.deen-muezzin {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.deen-muezzin-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--deen-line);
+    border-radius: 12px;
+    background: #faf9f7;
+    color: var(--ds-ink);
+    font: inherit;
+    font-size: 15px;
+    text-align: right;
+}
+
+.deen-muezzin-item.is-current {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent-soft);
+    color: var(--deen-accent);
+    font-weight: 600;
+}
+
+.deen-muezzin-note {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--ds-ink-3);
+    direction: rtl;
+}
+
+.deen-muezzin-item.is-current .deen-muezzin-note {
+    color: var(--deen-accent);
+}
