@@ -211,6 +211,7 @@ export function MushafRead() {
     const [hifzNote, setHifzNote] = useState<string | null>(null);
     const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
     const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
+    const [marker, setMarker] = useState(false);
     const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
@@ -223,6 +224,8 @@ export function MushafRead() {
     const firstVerse = verses[0] ?? { s: 1, a: 1 };
     const surahNow = surahByNumber(spot.s);
     const juz = juzOfPage(page);
+    const hizb = hizbOfPage(page);
+    const side: 'right' | 'left' = page % 2 === 1 ? 'right' : 'left';
 
     useEffect(() => {
         document.body.classList.add('deen-reading');
@@ -462,12 +465,16 @@ export function MushafRead() {
             return;
         }
         if (elapsed > 600 || Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
+        if (marker) {
+            setMarker(false);
+            return;
+        }
         const box = frame.current?.getBoundingClientRect();
         if (!box) return;
         const where = (event.clientX - box.left) / box.width;
         if (where > 0.66) goToPage(page + 1);
         else if (where < 0.34) goToPage(page - 1);
-        else setSheet('actions');
+        else setMarker(true);
     };
 
     const verseHtml = (s: number, a: number) => {
@@ -684,6 +691,31 @@ export function MushafRead() {
                         />
                     ) : null}
                     {leafItems}
+                    {marker ? (
+                        <div className="deen-marker" role="status">
+                            <p className="deen-marker-top">{`الجزء ${JUZ_NAMES[juz - 1]} · الحزب ${arabicDigits(hizb)}`}</p>
+                            <p className="deen-marker-page">{`صفحة ${arabicDigits(page)}`}</p>
+                            <div className="deen-spread" aria-hidden="true">
+                                <span className={`deen-spread-leaf${side === 'right' ? ' is-lit' : ''}`} />
+                                <span className="deen-spread-spine" />
+                                <span className={`deen-spread-leaf${side === 'left' ? ' is-lit' : ''}`} />
+                            </div>
+                            <p className="deen-marker-side">{side === 'right' ? 'الصفحة على اليمين' : 'الصفحة على الشمال'}</p>
+                            <button
+                                type="button"
+                                className="deen-marker-play"
+                                onPointerDown={(event) => event.stopPropagation()}
+                                onPointerUp={(event) => event.stopPropagation()}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    setMarker(false);
+                                    setSheet('actions');
+                                }}
+                            >
+                                اسمع التلاوة
+                            </button>
+                        </div>
+                    ) : null}
                 </div>
             </div>
 

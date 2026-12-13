@@ -1591,6 +1591,7 @@ body.deen-reading .deen-shell {
 
 /* the page itself: a soft shadow along the spine on the right, and a paper edge all round */
 .deen-reader .deen-leaf::after {
+    z-index: 1;
     content: '';
     position: absolute;
     inset: 0;
@@ -1722,6 +1723,96 @@ body.deen-reading .deen-shell {
     margin: 2px 0 0;
     color: #a89d84;
     font-size: 11.5px;
+}
+
+.deen-marker {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    min-width: 186px;
+    padding: 13px 18px 12px;
+    border: 1px solid #c9a961;
+    border-radius: 16px;
+    background: rgba(246, 239, 219, 0.97);
+    box-shadow:
+        0 12px 34px rgba(18, 13, 4, 0.4),
+        inset 0 0 0 3px rgba(201, 169, 97, 0.22);
+    color: #4a3a1c;
+    text-align: center;
+    pointer-events: none;
+}
+
+.deen-marker p {
+    display: block;
+}
+
+.deen-marker-top {
+    margin: 0;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6f5219;
+}
+
+.deen-marker-page {
+    margin: 2px 0 9px;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #2f2410;
+}
+
+.deen-spread {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 3px;
+    margin: 0 auto 7px;
+    width: 128px;
+    height: 46px;
+}
+
+.deen-spread-leaf {
+    flex: 1;
+    border: 1px solid #b5944a;
+    border-radius: 3px;
+    background: #6b5528;
+    opacity: 0.35;
+}
+
+.deen-spread-leaf.is-lit {
+    background: #ffffff;
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+}
+
+.deen-spread-spine {
+    width: 2px;
+    background: #b5944a;
+    opacity: 0.7;
+}
+
+.deen-marker-side {
+    margin: 0;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 12px;
+    color: #6f5219;
+}
+
+.deen-marker-play {
+    display: block;
+    margin: 11px auto 0;
+    padding: 6px 14px;
+    border: 1px solid #c9a961;
+    border-radius: 999px;
+    background: #fbf4de;
+    color: #6f5219;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: auto;
 }
 
 .deen-leaf-rules {
