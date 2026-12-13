@@ -2461,3 +2461,175 @@ body.deen-reading .deen-update {
     color: var(--ds-ink-3);
     font-size: 11px;
 }
+
+/* a surah row: play it, or keep it on the device */
+.deen-listen-row {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: #faf9f7;
+}
+
+.deen-listen-row.is-current {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent-soft);
+}
+
+.deen-listen-row .deen-listen-item {
+    flex: 1 1 auto;
+    background: transparent;
+    border-color: transparent;
+}
+
+.deen-listen-row .deen-listen-item.is-current {
+    background: transparent;
+    border-color: transparent;
+}
+
+.deen-listen-dl {
+    flex: 0 0 auto;
+    align-self: center;
+    min-width: 38px;
+    height: 38px;
+    margin-left: 4px;
+    border: 1px solid var(--deen-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ds-ink-2);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.deen-listen-dl.is-stored {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent);
+    color: #fff;
+}
+
+.deen-listen-dl.is-working {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: var(--deen-accent);
+    background: transparent;
+    color: var(--deen-accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.deen-listen-dl.is-danger {
+    border-color: #a3372a;
+    color: #a3372a;
+}
+
+.deen-listen-dl-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+}
+
+.deen-listen-confirm {
+    position: absolute;
+    inset-inline: 6px;
+    bottom: -6px;
+    transform: translateY(100%);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--deen-accent);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(37, 31, 33, 0.16);
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-listen-confirm-yes {
+    margin-inline-start: auto;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.deen-listen-confirm-no {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--deen-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ds-ink-2);
+    font: inherit;
+    font-size: 13px;
+}
+
+/* the whole-sheikh download, beside his name */
+.deen-dl-sheikh {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--deen-line);
+    border-radius: 12px;
+    background: var(--deen-paper);
+}
+
+.deen-dl-sheikh.is-working {
+    border-color: var(--deen-accent);
+    background: var(--deen-accent-soft);
+}
+
+.deen-dl-sheikh-text {
+    flex: 1 1 100%;
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-dl-all {
+    flex: 1 1 auto;
+    min-height: 38px;
+    border: 1px solid var(--deen-accent);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--deen-accent);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.deen-dl-sheikh-btn {
+    min-height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.deen-dl-sheikh-btn.is-quiet {
+    border: 1px solid var(--deen-line);
+    background: #fff;
+    color: var(--ds-ink-2);
+    font-weight: 400;
+}
+
+.deen-dl-sheikh-btn.is-danger {
+    background: #a3372a;
+}

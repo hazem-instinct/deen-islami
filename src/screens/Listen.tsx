@@ -2,7 +2,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Card, CardTitle, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { SURAHS, surahByNumber, surahLabel } from '../data';
 import { RECITERS, reciterById } from '../data/reciters';
-import { audioUrl } from '../lib/quranAudio';
+import { folderBitrate, loadAyah, readSurahTimes, rememberBitrate, writeSurahTimes } from '../lib/quranAudio';
+import {
+    cancelReciterDownload,
+    deleteReciter,
+    deleteSurah,
+    pauseReciterDownload,
+    reciterJob,
+    reciterSize,
+    startReciterDownload,
+    downloadSurah,
+    downloadedBytes,
+    formatSize,
+    jobFor,
+    manifest,
+    offlineKey,
+    refreshStored,
+    subscribeOffline,
+    surahSize,
+} from '../lib/offline';
 import { useListenSpot, useMushaf } from '../lib/store';
 import { ar } from '../lib/format';
 
@@ -15,51 +33,6 @@ const clock = (seconds: number) => {
     if (hours > 0) return `${ar(hours)}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
     return `${ar(minutes)}:${String(rest).padStart(2, '0')}`;
 };
-
-const BITRATE_KEY = 'deen.audioBitrate.v1';
-const timesKey = (folder: string, surah: number) => `deen.surahTimes.v1:${folder}:${surah}`;
-
-/** The bitrate these files were encoded at, learned from a real duration once one is known. */
-function folderBitrate(folder: string) {
-    try {
-        const stored = JSON.parse(localStorage.getItem(BITRATE_KEY) ?? '{}') as Record<string, number>;
-        if (stored[folder]) return stored[folder];
-    } catch {
-        /* ignore a broken cache */
-    }
-    const named = folder.match(/(\d+)\s*kbps/i);
-    return named ? Number(named[1]) * 1000 : 128000;
-}
-
-function rememberBitrate(folder: string, bitrate: number) {
-    try {
-        const stored = JSON.parse(localStorage.getItem(BITRATE_KEY) ?? '{}') as Record<string, number>;
-        stored[folder] = bitrate;
-        localStorage.setItem(BITRATE_KEY, JSON.stringify(stored));
-    } catch {
-        /* storage blocked: the estimate still holds for this session */
-    }
-}
-
-function readSurahTimes(folder: string, surah: number, count: number): number[] | null {
-    try {
-        const raw = localStorage.getItem(timesKey(folder, surah));
-        if (!raw) return null;
-        const parsed = JSON.parse(raw) as number[];
-        if (!Array.isArray(parsed) || parsed.length !== count) return null;
-        return parsed.map((value) => (Number.isFinite(value) && value > 0 ? value : 0));
-    } catch {
-        return null;
-    }
-}
-
-function writeSurahTimes(folder: string, surah: number, times: number[]) {
-    try {
-        localStorage.setItem(timesKey(folder, surah), JSON.stringify(times));
-    } catch {
-        /* storage full: the bar still works for this session */
-    }
-}
 
 /** Each ayah's length from its file size, so the whole surah has a bar before anything plays. */
 async function measureSurah(folder: string, surah: number, count: number): Promise<number[]> {
@@ -116,6 +89,12 @@ export default function Listen() {
     const [time, setTime] = useState(0);
     const [duration, setDuration] = useState(0);
     const [times, setTimes] = useState<number[] | null>(null);
+    const [stored, setStored] = useState(() => manifest());
+    const [, setTick] = useState(0);
+    const [ask, setAsk] = useState<null | { surah: number; bytes: number | null; busy: boolean }>(null);
+    const [removing, setRemoving] = useState<number | null>(null);
+    const [allAsk, setAllAsk] = useState<null | { busy: boolean; bytes: number | null; ratio: number }>(null);
+    const [askDeleteAll, setAskDeleteAll] = useState(false);
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
     playingRef.current = playing;
@@ -148,6 +127,18 @@ export default function Listen() {
         setPlaying(true);
         goTo(next, 1);
     };
+
+    // downloads keep running outside this screen, so watch them through a small store
+    useEffect(() => {
+        const stop = subscribeOffline(() => {
+            setTick((value) => value + 1);
+            setStored(manifest());
+        });
+        const counts: Record<number, number> = {};
+        for (const item of SURAHS) counts[item.n] = item.count;
+        void refreshStored(reciter.folder, counts).then((next) => setStored({ ...next }));
+        return stop;
+    }, [reciter.folder]);
 
     // one audio element for the life of the screen
     useEffect(() => {
@@ -231,20 +222,34 @@ export default function Listen() {
         }
     }, [duration, spot.ayah, spot.surah, reciter.folder]);
 
-    // a new ayah or a new sheikh loads a new source
+    // a new ayah or a new sheikh loads a new source, from the device when it is stored there
     useEffect(() => {
         const element = audio.current;
         if (!element) return;
-        element.src = audioUrl(reciter.folder, spot.surah, spot.ayah);
+        let alive = true;
         setTime(0);
         setDuration(0);
         setStatus('loading');
-        if (playingRef.current) {
-            void element.play().catch(() => {
-                setStatus('error');
-                setPlaying(false);
+        void loadAyah(reciter.folder, spot.surah, spot.ayah)
+            .then((source) => {
+                if (!alive) return;
+                element.src = source;
+                if (playingRef.current) {
+                    void element.play().catch(() => {
+                        setStatus('error');
+                        setPlaying(false);
+                    });
+                }
+            })
+            .catch(() => {
+                if (alive) {
+                    setStatus('error');
+                    setPlaying(false);
+                }
             });
-        }
+        return () => {
+            alive = false;
+        };
     }, [spot.surah, spot.ayah, reciter.folder]);
 
     // the ayah ended: carry on with the next one, and with the next surah at the end
@@ -315,6 +320,30 @@ export default function Listen() {
         setTime(within);
     };
 
+    const askSize = async (surahNo: number, count: number) => {
+        setAsk({ surah: surahNo, bytes: null, busy: true });
+        const bytes = await surahSize(reciter.folder, surahNo, count);
+        setAsk((current) => (current && current.surah === surahNo ? { surah: surahNo, bytes, busy: false } : current));
+    };
+
+    const counts = (() => {
+        const map: Record<number, number> = {};
+        for (const item of SURAHS) map[item.n] = item.count;
+        return map;
+    })();
+
+    const askAll = async () => {
+        setAllAsk({ busy: true, bytes: null, ratio: 0 });
+        const bytes = await reciterSize(reciter.folder, counts);
+        setAllAsk({ busy: false, bytes, ratio: 1 });
+    };
+
+    const removeSurah = async (surahNo: number, count: number) => {
+        setRemoving(null);
+        await deleteSurah(reciter.folder, surahNo, count);
+        setStored(manifest());
+    };
+
     const canBack = !(spot.surah === 1 && spot.ayah === 1);
     const canForward = !(spot.surah === SURAHS.length && spot.ayah === surah.count);
 
@@ -372,6 +401,97 @@ export default function Listen() {
 
             <Card>
                 <CardTitle hint={reciter.name}>الشيخ</CardTitle>
+                {(() => {
+                    const job = reciterJob();
+                    const mine = job && job.folder === reciter.folder ? job : null;
+                    const kept = downloadedBytes();
+                    if (mine && mine.state === 'working') {
+                        return (
+                            <div className="deen-dl-sheikh is-working">
+                                <span className="deen-dl-sheikh-text">
+                                    {`جارٍ التنزيل · سورة ${surahLabel(surahByNumber(mine.surah).name)} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}`}
+                                </span>
+                                <button type="button" className="deen-dl-sheikh-btn" onClick={pauseReciterDownload}>
+                                    إيقاف
+                                </button>
+                                <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={cancelReciterDownload}>
+                                    إلغاء
+                                </button>
+                            </div>
+                        );
+                    }
+                    if (mine) {
+                        return (
+                            <div className="deen-dl-sheikh">
+                                <span className="deen-dl-sheikh-text">
+                                    {`${mine.state === 'failed' ? 'تعذر إكمال التنزيل' : 'التنزيل متوقف'} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}`}
+                                </span>
+                                <button type="button" className="deen-dl-sheikh-btn" onClick={() => void startReciterDownload(reciter.folder, counts)}>
+                                    متابعة
+                                </button>
+                                <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={cancelReciterDownload}>
+                                    إلغاء
+                                </button>
+                            </div>
+                        );
+                    }
+                    if (allAsk) {
+                        return (
+                            <div className="deen-dl-sheikh">
+                                {allAsk.busy ? (
+                                    <span className="deen-dl-sheikh-text">{`بحسب الحجم… ${ar(Math.round(allAsk.ratio * 100))}%`}</span>
+                                ) : (
+                                    <>
+                                        <span className="deen-dl-sheikh-text">{`كل قراية ${reciter.name} ≈ ${formatSize(allAsk.bytes ?? 0)}`}</span>
+                                        <button
+                                            type="button"
+                                            className="deen-dl-sheikh-btn"
+                                            onClick={() => {
+                                                setAllAsk(null);
+                                                void startReciterDownload(reciter.folder, counts);
+                                            }}
+                                        >
+                                            تنزيل
+                                        </button>
+                                        <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAllAsk(null)}>
+                                            إلغاء
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        );
+                    }
+                    return (
+                        <div className="deen-dl-sheikh">
+                            <button type="button" className="deen-dl-all" onClick={() => void askAll()}>
+                                تنزيل قراية الشيخ كاملة
+                            </button>
+                            {kept > 0 ? (
+                                askDeleteAll ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="deen-dl-sheikh-btn is-danger"
+                                            onClick={() => {
+                                                setAskDeleteAll(false);
+                                                void deleteReciter(reciter.folder, counts).then(() => setStored(manifest()));
+                                            }}
+                                        >
+                                            {`حذف ${formatSize(kept)}`}
+                                        </button>
+                                        <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAskDeleteAll(false)}>
+                                            إلغاء
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAskDeleteAll(true)}>
+                                        {`حذف صوت الشيخ (${formatSize(kept)})`}
+                                    </button>
+                                )
+                            ) : null}
+                        </div>
+                    );
+                })()}
                 <div className="deen-listen-list" role="group" aria-label="اختيار الشيخ">
                     {RECITERS.map((item) => (
                         <button
@@ -388,20 +508,81 @@ export default function Listen() {
             </Card>
 
             <Card>
-                <CardTitle hint={`${ar(SURAHS.length)} سورة`}>السورة</CardTitle>
+                <CardTitle hint={downloadedBytes() ? `المحفوظ ${formatSize(downloadedBytes())}` : `${ar(SURAHS.length)} سورة`}>السورة</CardTitle>
                 <div className="deen-listen-list deen-listen-surahs" role="group" aria-label="اختيار السورة">
-                    {SURAHS.map((item) => (
-                        <button
-                            key={item.n}
-                            type="button"
-                            className={`deen-listen-item deen-listen-surah${item.n === spot.surah ? ' is-current' : ''}`}
-                            aria-pressed={item.n === spot.surah}
-                            onClick={() => pickSurah(item.n)}
-                        >
-                            <span className="deen-listen-surah-name">{`سورة ${surahLabel(item.name)}`}</span>
-                            <span className="deen-listen-surah-count">{`${ar(item.count)} آية`}</span>
-                        </button>
-                    ))}
+                    {SURAHS.map((item) => {
+                        const key = offlineKey(reciter.folder, item.n);
+                        const job = jobFor(reciter.folder, item.n);
+                        const isStored = Boolean(stored[key]);
+                        const asking = ask && ask.surah === item.n ? ask : null;
+                        return (
+                            <div key={item.n} className={`deen-listen-row${item.n === spot.surah ? ' is-current' : ''}`}>
+                                <button
+                                    type="button"
+                                    className="deen-listen-item deen-listen-surah"
+                                    aria-pressed={item.n === spot.surah}
+                                    onClick={() => pickSurah(item.n)}
+                                >
+                                    <span className="deen-listen-surah-name">{`سورة ${surahLabel(item.name)}`}</span>
+                                    <span className="deen-listen-surah-count">{`${ar(item.count)} آية`}</span>
+                                </button>
+                                {job && job.state === 'working' ? (
+                                    <span className="deen-listen-dl is-working">{`${ar(Math.round((job.done / job.count) * 100))}%`}</span>
+                                ) : removing === item.n ? (
+                                    <span className="deen-listen-dl-ask">
+                                        <button type="button" className="deen-listen-dl is-danger" onClick={() => void removeSurah(item.n, item.count)}>
+                                            حذف
+                                        </button>
+                                        <button type="button" className="deen-listen-dl" onClick={() => setRemoving(null)}>
+                                            إلغاء
+                                        </button>
+                                    </span>
+                                ) : isStored ? (
+                                    <button
+                                        type="button"
+                                        className="deen-listen-dl is-stored"
+                                        aria-label={`سورة ${surahLabel(item.name)} محفوظة على الجهاز، اضغط للحذف`}
+                                        onClick={() => setRemoving(item.n)}
+                                    >
+                                        ✓
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="deen-listen-dl"
+                                        aria-label={`تنزيل سورة ${surahLabel(item.name)}`}
+                                        onClick={() => void askSize(item.n, item.count)}
+                                    >
+                                        ↓
+                                    </button>
+                                )}
+                                {asking ? (
+                                    <div className="deen-listen-confirm">
+                                        {asking.busy ? (
+                                            <span>جارٍ حساب الحجم…</span>
+                                        ) : (
+                                            <>
+                                                <span>{`سورة ${surahLabel(item.name)} · ${formatSize(asking.bytes ?? 0)}`}</span>
+                                                <button
+                                                    type="button"
+                                                    className="deen-listen-confirm-yes"
+                                                    onClick={() => {
+                                                        setAsk(null);
+                                                        void downloadSurah(reciter.folder, item.n, item.count);
+                                                    }}
+                                                >
+                                                    تنزيل
+                                                </button>
+                                                <button type="button" className="deen-listen-confirm-no" onClick={() => setAsk(null)}>
+                                                    إلغاء
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                ) : null}
+                            </div>
+                        );
+                    })}
                 </div>
             </Card>
 
