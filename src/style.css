@@ -92,7 +92,7 @@ body {
 .deen-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
     padding: 8px 0;
     border-bottom: 1px solid var(--deen-line);
 }
@@ -102,11 +102,11 @@ body {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 10px;
+    padding: 0 8px;
     border-radius: 999px;
     color: var(--ds-ink-2);
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13.5px;
     white-space: nowrap;
 }
 
@@ -2372,4 +2372,46 @@ body.deen-reading .deen-shell {
 
 .deen-listen-surah.is-current .deen-listen-surah-count {
     color: var(--deen-accent);
+}
+
+/* the listening page, offered at the top of the home screen */
+.deen-listen-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--deen-accent);
+    border-radius: 18px;
+    background: var(--deen-accent-soft);
+    color: var(--deen-accent);
+    text-decoration: none;
+}
+
+.deen-listen-entry-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.deen-listen-entry-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.deen-listen-entry-sub {
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-listen-entry-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--deen-accent);
+    color: #fff;
 }

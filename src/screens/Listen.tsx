@@ -8,10 +8,80 @@ import { ar } from '../lib/format';
 
 const clock = (seconds: number) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
-    const minutes = Math.floor(seconds / 60);
-    const rest = Math.floor(seconds % 60);
+    const total = Math.floor(seconds);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const rest = total % 60;
+    if (hours > 0) return `${ar(hours)}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
     return `${ar(minutes)}:${String(rest).padStart(2, '0')}`;
 };
+
+const BITRATE_KEY = 'deen.audioBitrate.v1';
+const timesKey = (folder: string, surah: number) => `deen.surahTimes.v1:${folder}:${surah}`;
+
+/** The bitrate these files were encoded at, learned from a real duration once one is known. */
+function folderBitrate(folder: string) {
+    try {
+        const stored = JSON.parse(localStorage.getItem(BITRATE_KEY) ?? '{}') as Record<string, number>;
+        if (stored[folder]) return stored[folder];
+    } catch {
+        /* ignore a broken cache */
+    }
+    const named = folder.match(/(\d+)\s*kbps/i);
+    return named ? Number(named[1]) * 1000 : 128000;
+}
+
+function rememberBitrate(folder: string, bitrate: number) {
+    try {
+        const stored = JSON.parse(localStorage.getItem(BITRATE_KEY) ?? '{}') as Record<string, number>;
+        stored[folder] = bitrate;
+        localStorage.setItem(BITRATE_KEY, JSON.stringify(stored));
+    } catch {
+        /* storage blocked: the estimate still holds for this session */
+    }
+}
+
+function readSurahTimes(folder: string, surah: number, count: number): number[] | null {
+    try {
+        const raw = localStorage.getItem(timesKey(folder, surah));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as number[];
+        if (!Array.isArray(parsed) || parsed.length !== count) return null;
+        return parsed.map((value) => (Number.isFinite(value) && value > 0 ? value : 0));
+    } catch {
+        return null;
+    }
+}
+
+function writeSurahTimes(folder: string, surah: number, times: number[]) {
+    try {
+        localStorage.setItem(timesKey(folder, surah), JSON.stringify(times));
+    } catch {
+        /* storage full: the bar still works for this session */
+    }
+}
+
+/** Each ayah's length from its file size, so the whole surah has a bar before anything plays. */
+async function measureSurah(folder: string, surah: number, count: number): Promise<number[]> {
+    const bitrate = folderBitrate(folder);
+    const durations = new Array<number>(count).fill(0);
+    let next = 0;
+    const worker = async () => {
+        while (next < count) {
+            const index = next;
+            next += 1;
+            try {
+                const response = await fetch(audioUrl(folder, surah, index + 1), { method: 'HEAD' });
+                const size = Number(response.headers.get('content-length') ?? 0);
+                durations[index] = size > 0 ? (size * 8) / bitrate : 0;
+            } catch {
+                durations[index] = 0;
+            }
+        }
+    };
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+    return durations;
+}
 
 const PlayIcon = () => (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
@@ -40,36 +110,36 @@ export default function Listen() {
     const surah = surahByNumber(spot.surah);
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
+    const pendingSeek = useRef<number | null>(null);
+    const lastWrite = useRef(0);
     const [playing, setPlaying] = useState(false);
     const [time, setTime] = useState(0);
     const [duration, setDuration] = useState(0);
+    const [times, setTimes] = useState<number[] | null>(null);
     const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
     playingRef.current = playing;
 
     const goTo = (surahNo: number, ayahNo: number) => {
-        const target = surahByNumber(surahNo);
         const safeSurah = Math.min(Math.max(surahNo, 1), SURAHS.length);
+        const target = surahByNumber(safeSurah);
         const safeAyah = Math.min(Math.max(ayahNo, 1), target.count);
         updateSpot({ surah: safeSurah, ayah: safeAyah });
     };
 
-    const step = (delta: number, autoplay = false) => {
-        const current = spot;
-        const here = surahByNumber(current.surah);
-        let nextSurah = current.surah;
-        let nextAyah = current.ayah + delta;
+    const step = (delta: number) => {
+        const here = surahByNumber(spot.surah);
+        let nextSurah = spot.surah;
+        let nextAyah = spot.ayah + delta;
         if (nextAyah > here.count) {
-            nextSurah = current.surah + 1;
+            nextSurah = spot.surah + 1;
             nextAyah = 1;
         } else if (nextAyah < 1) {
-            nextSurah = current.surah - 1;
+            nextSurah = spot.surah - 1;
             nextAyah = surahByNumber(nextSurah).count;
         }
-        if (nextSurah < 1 || nextSurah > SURAHS.length) return false;
-        if (autoplay) setPlaying(true);
+        if (nextSurah < 1 || nextSurah > SURAHS.length) return;
         goTo(nextSurah, nextAyah);
-        return true;
     };
 
     const jumpSurah = (delta: number) => {
@@ -85,11 +155,17 @@ export default function Listen() {
         element.preload = 'auto';
         audio.current = element;
         const onTime = () => setTime(element.currentTime);
-        const onMeta = () => setDuration(Number.isFinite(element.duration) ? element.duration : 0);
-        const onReady = () => {
-            setStatus('idle');
-            onMeta();
+        const onMeta = () => {
+            const real = Number.isFinite(element.duration) ? element.duration : 0;
+            setDuration(real);
+            if (pendingSeek.current !== null && real > 0) {
+                const target = Math.min(pendingSeek.current, Math.max(0, real - 0.25));
+                element.currentTime = target;
+                setTime(target);
+                pendingSeek.current = null;
+            }
         };
+        const onReady = () => setStatus('idle');
         const onError = () => {
             setStatus('error');
             setPlaying(false);
@@ -109,6 +185,51 @@ export default function Listen() {
             audio.current = null;
         };
     }, []);
+
+    // the whole surah's timeline, so the bar runs over the surah and not the ayah
+    useEffect(() => {
+        let alive = true;
+        const cached = readSurahTimes(reciter.folder, spot.surah, surah.count);
+        if (cached) {
+            setTimes(cached);
+            return () => {
+                alive = false;
+            };
+        }
+        setTimes(null);
+        void measureSurah(reciter.folder, spot.surah, surah.count)
+            .then((measured) => {
+                if (!alive) return;
+                setTimes(measured);
+                writeSurahTimes(reciter.folder, spot.surah, measured);
+            })
+            .catch(() => {
+                if (alive) setTimes(null);
+            });
+        return () => {
+            alive = false;
+        };
+    }, [reciter.folder, spot.surah, surah.count]);
+
+    // the ayah's real length replaces the estimate, and teaches the folder's bitrate
+    useEffect(() => {
+        if (!duration || !times) return;
+        const index = spot.ayah - 1;
+        const estimate = times[index] ?? 0;
+        if (Math.abs(estimate - duration) < 0.2) return;
+        const next = [...times];
+        next[index] = duration;
+        setTimes(next);
+        if (estimate > 0) {
+            const bitrate = Math.round((estimate * folderBitrate(reciter.folder)) / duration);
+            if (Number.isFinite(bitrate) && bitrate > 0) rememberBitrate(reciter.folder, bitrate);
+        }
+        const now = Date.now();
+        if (now - lastWrite.current > 2000) {
+            lastWrite.current = now;
+            writeSurahTimes(reciter.folder, spot.surah, next);
+        }
+    }, [duration, spot.ayah, spot.surah, reciter.folder]);
 
     // a new ayah or a new sheikh loads a new source
     useEffect(() => {
@@ -165,15 +286,37 @@ export default function Listen() {
         updateSpot({ surah: number, ayah: 1 });
     };
 
-    const seek = (value: number) => {
+    const before = times ? times.slice(0, spot.ayah - 1).reduce((sum, value) => sum + value, 0) : 0;
+    const surahTotal = times ? times.reduce((sum, value) => sum + value, 0) : 0;
+    const total = surahTotal || duration;
+    const elapsed = surahTotal ? before + time : time;
+
+    const seekTo = (value: number) => {
         const element = audio.current;
         if (!element) return;
-        element.currentTime = value;
-        setTime(value);
+        if (!surahTotal || !times) {
+            element.currentTime = value;
+            setTime(value);
+            return;
+        }
+        let start = 0;
+        let index = 0;
+        while (index < times.length - 1 && value >= start + times[index]) {
+            start += times[index];
+            index += 1;
+        }
+        const within = Math.max(0, value - start);
+        if (index + 1 !== spot.ayah) {
+            pendingSeek.current = within;
+            updateSpot({ surah: spot.surah, ayah: index + 1 });
+            return;
+        }
+        element.currentTime = within;
+        setTime(within);
     };
 
     const canBack = !(spot.surah === 1 && spot.ayah === 1);
-    const canForward = !(spot.surah === SURAHS.length && spot.ayah === surahByNumber(SURAHS.length).count);
+    const canForward = !(spot.surah === SURAHS.length && spot.ayah === surah.count);
 
     return (
         <>
@@ -184,19 +327,19 @@ export default function Listen() {
                 <p className="deen-listen-meta">{`${reciter.name} · الآية ${ar(spot.ayah)} من ${ar(surah.count)}`}</p>
                 <input
                     className="deen-listen-seek"
-                    style={{ '--p': `${duration ? Math.min(100, (time / duration) * 100) : 0}%` } as React.CSSProperties}
+                    style={{ '--p': `${total ? Math.min(100, (elapsed / total) * 100) : 0}%` } as React.CSSProperties}
                     type="range"
                     min={0}
-                    max={duration || 0}
-                    step={0.5}
-                    value={Math.min(time, duration || 0)}
-                    onChange={(event) => seek(Number(event.target.value))}
-                    aria-label="موضع التلاوة"
-                    disabled={!duration}
+                    max={total || 0}
+                    step={1}
+                    value={Math.min(elapsed, total || 0)}
+                    onChange={(event) => seekTo(Number(event.target.value))}
+                    aria-label="موضع التلاوة في السورة"
+                    disabled={!total}
                 />
                 <div className="deen-listen-times">
-                    <span>{clock(time)}</span>
-                    <span>{duration ? clock(duration) : status === 'loading' ? 'جارٍ التحميل…' : '0:00'}</span>
+                    <span>{clock(elapsed)}</span>
+                    <span>{total ? clock(total) : status === 'loading' ? 'جارٍ التحميل…' : '0:00'}</span>
                 </div>
                 <div className="deen-listen-controls">
                     <button type="button" className="deen-listen-skip" onClick={() => step(-1)} disabled={!canBack} aria-label="الآية السابقة">
@@ -262,7 +405,7 @@ export default function Listen() {
                 </div>
             </Card>
 
-            <Note>التلاوة تُسمع من تسجيلات كل قارئ، والاختيار محفوظ على جهازك مع آخر سورة وآية وصلت لها.</Note>
+            <Note>شريط التقديم يمشي على السورة كلها. التلاوة تُسمع من تسجيلات كل قارئ، والاختيار محفوظ على جهازك مع آخر سورة وآية وصلت لها.</Note>
         </>
     );
 }

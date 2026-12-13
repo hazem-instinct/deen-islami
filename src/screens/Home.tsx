@@ -32,6 +32,18 @@ export default function Home() {
                 <p className="deen-next-where">{settings.label} · {settings.cityId === 'current' ? 'بتوقيت جهازك' : 'بتوقيت المدينة'}</p>
             </Card>
 
+            <Link to="/quran/listen" className="deen-listen-entry">
+                <span className="deen-listen-entry-text">
+                    <span className="deen-listen-entry-title">الاستماع للقرآن</span>
+                    <span className="deen-listen-entry-sub">اختر الشيخ والسورة</span>
+                </span>
+                <span className="deen-listen-entry-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+                        <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
+                    </svg>
+                </span>
+            </Link>
+
             <Card>
                 <CardTitle hint="اليوم">مواعيد الصلاة</CardTitle>
                 <ul className="deen-times">
@@ -57,10 +69,6 @@ export default function Home() {
                 <Link to="/quran" className="deen-tool">
                     <span className="deen-tool-name">الخاتمة</span>
                     <span className="deen-tool-value">{percentText(khatma.value.pages, TOTAL_PAGES)} من المصحف</span>
-                </Link>
-                <Link to="/quran/listen" className="deen-tool">
-                    <span className="deen-tool-name">الاستماع</span>
-                    <span className="deen-tool-value">اختر الشيخ والسورة</span>
                 </Link>
                 <Link to="/quran/hifz" className="deen-tool">
                     <span className="deen-tool-name">التحفيظ</span>
