@@ -209,6 +209,7 @@ export function MushafRead() {
     const [pageInput, setPageInput] = useState('');
     const [hifz, setHifz] = useState<null | { phase: 'hidden' } | { phase: 'listening' } | { phase: 'result'; result: CheckResult }>(null);
     const [hifzNote, setHifzNote] = useState<string | null>(null);
+    const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
     const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
@@ -316,6 +317,13 @@ export function MushafRead() {
                     target -= 0.25;
                     text.style.lineHeight = `${target}px`;
                 }
+            }
+            const firstAyah = text.querySelector('.deen-leaf-ayah') as HTMLElement | null;
+            const lineHeightNow = parseFloat(getComputedStyle(text).lineHeight);
+            if (firstAyah && lineHeightNow > 0) {
+                setRules({ h: Math.round(lineHeightNow * 4) / 4, y: Math.max(0, Math.round(firstAyah.getBoundingClientRect().top - bodyTop)) });
+            } else {
+                setRules(null);
             }
             (window as unknown as { __leafFit?: unknown }).__leafFit = {
                 size,
@@ -595,7 +603,8 @@ export function MushafRead() {
         });
     }
     if (hifz) {
-        const keep = tools.filter((tool) => tool.label !== 'الفهرس' && tool.label !== 'مشاركة');
+        // one tool swapped for two keeps the bar at the same height, so the page never shifts
+        const keep = tools.filter((tool) => tool.label !== 'مشاركة');
         keep.push({ label: 'رجّع الكلام', icon: 'hifz', onClick: () => { setHifz(null); setHifzNote(null); setSheet(null); } });
         keep.push({
             label: hifz.phase === 'listening' ? 'خلصت، صحّح' : hifz.phase === 'result' ? 'صحّح تاني' : 'ابدأ التسميع',
@@ -631,6 +640,16 @@ export function MushafRead() {
                 style={{ filter: `brightness(${light}%)` }}
             >
                 <div className="deen-leaf-body" ref={body}>
+                    {hifz && hifz.phase !== 'result' && rules ? (
+                        <div
+                            className="deen-leaf-rules"
+                            aria-hidden="true"
+                            style={{
+                                top: `${rules.y}px`,
+                                backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent ${rules.h - 1}px, rgba(90, 63, 22, 0.17) ${rules.h - 1}px, rgba(90, 63, 22, 0.17) ${rules.h}px)`,
+                            }}
+                        />
+                    ) : null}
                     {leafItems}
                 </div>
             </div>
@@ -642,7 +661,7 @@ export function MushafRead() {
                         {hifz.result.wrong ? ` · ${ar(hifz.result.wrong)} غلط` : ''}
                         {hifz.result.missed ? ` · ${ar(hifz.result.missed)} ناقص` : ''}
                     </p>
-                    <p className="deen-hifz-sub">تصحيح كلمات، مش تجويد ولا مخارج.</p>
+                    <p className="deen-hifz-sub">المقارنة على الكلمات اللي اتعرّف عليها من كلامك، مش على نطقك ولا تجويدك.</p>
                 </div>
             ) : null}
             {hifzNote ? <Note>{hifzNote}</Note> : null}
@@ -658,14 +677,18 @@ export function MushafRead() {
                     ))}
                     <label className="deen-tool deen-tool-light">
                         <ToolIcon name="sun" />
-                        <input
-                            type="range"
-                            min={35}
-                            max={100}
-                            value={light}
-                            onChange={(event) => setLightAndStore(Number(event.target.value))}
-                            aria-label="سطوع الصفحة"
-                        />
+                        {hifz && hifz.phase !== 'result' ? (
+                            <span className="deen-hifz-hint">الصوت بيتبعت لخدمة التعرف على الكلام في المتصفح.</span>
+                        ) : (
+                            <input
+                                type="range"
+                                min={35}
+                                max={100}
+                                value={light}
+                                onChange={(event) => setLightAndStore(Number(event.target.value))}
+                                aria-label="سطوع الصفحة"
+                            />
+                        )}
                     </label>
                 </div>
             </div>

@@ -1598,6 +1598,16 @@ body.deen-reading .deen-shell {
     color: #8d8a80;
 }
 
+.deen-hifz-hint {
+    display: block;
+    flex: 1;
+    min-height: 20px;
+    color: #c9bda1;
+    font-size: 10px;
+    line-height: 20px;
+    text-align: center;
+}
+
 .deen-hifz-score {
     flex: 0 0 auto;
     background: #26231d;
@@ -1617,6 +1627,16 @@ body.deen-reading .deen-shell {
     margin: 2px 0 0;
     color: #a89d84;
     font-size: 11.5px;
+}
+
+.deen-leaf-rules {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    background-repeat: repeat-y;
+    background-size: 100% auto;
 }
 
 .deen-leaf.is-hifz .deen-leaf-ayah {
