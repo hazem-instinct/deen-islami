@@ -5,6 +5,7 @@ import { ar } from '../lib/format';
 import { SURAHS, surahByNumber, surahLabel } from '../data';
 import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
+import { loadTafsir } from '../lib/tafsir';
 import { useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
 import { checkRecitation, tokenize, useListen, wordsMatch, type CheckResult } from '../lib/recite';
@@ -213,6 +214,7 @@ export function MushafRead() {
     const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
     const [marker, setMarker] = useState(false);
     const [menu, setMenu] = useState<null | { s: number; a: number; x: number; y: number; w: number; h: number; step: 'listen' | 'reciters' }>(null);
+    const [tafsir, setTafsir] = useState<null | { s: number; a: number; status: 'loading' | 'ready' | 'error'; text?: string; span?: string }>(null);
     const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
@@ -450,6 +452,22 @@ export function MushafRead() {
         }
     };
 
+    const openTafsir = (s: number, a: number) => {
+        setMenu(null);
+        setTafsir({ s, a, status: 'loading' });
+        void loadTafsir(s, a)
+            .then((result) => {
+                setTafsir((current) =>
+                    current && current.s === s && current.a === a
+                        ? { ...current, status: 'ready', text: result.text, span: result.span }
+                        : current,
+                );
+            })
+            .catch(() => {
+                setTafsir((current) => (current && current.s === s && current.a === a ? { ...current, status: 'error' } : current));
+            });
+    };
+
     const onPointerDown = (event: React.PointerEvent) => {
         const box = frame.current?.getBoundingClientRect();
         const target = event.target as HTMLElement | null;
@@ -495,11 +513,16 @@ export function MushafRead() {
         const dy = event.clientY - start.y;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
             setMenu(null);
+            setTafsir(null);
             goToPage(dx < 0 ? page + 1 : page - 1);
             return;
         }
         if (Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
-        // a tap never turns the page: it takes the menu away, then the marker, or marks the ayah
+        // a tap never turns the page: it takes the tafsir away, then the menu, then the marker, or marks the ayah
+        if (tafsir) {
+            setTafsir(null);
+            return;
+        }
         if (menu) {
             setMenu(null);
             return;
@@ -731,7 +754,7 @@ export function MushafRead() {
                         <div
                             className={`deen-ayah-menu is-${menu.step}`}
                             style={{
-                                left: `${Math.max(6, Math.min(menu.x - (menu.step === 'listen' ? 46 : 109), Math.max(6, menu.w - (menu.step === 'listen' ? 92 : 218) - 6)))}px`,
+                                left: `${Math.max(6, Math.min(menu.x - (menu.step === 'listen' ? 88 : 109), Math.max(6, menu.w - (menu.step === 'listen' ? 176 : 218) - 6)))}px`,
                                 top: `${Math.max(
                                     6,
                                     Math.min(
@@ -745,9 +768,14 @@ export function MushafRead() {
                             onPointerUp={(event) => event.stopPropagation()}
                         >
                             {menu.step === 'listen' ? (
-                                <button type="button" className="deen-ayah-menu-listen" onClick={() => setMenu({ ...menu, step: 'reciters' })}>
-                                    اسمع
-                                </button>
+                                <div className="deen-ayah-menu-row">
+                                    <button type="button" className="deen-ayah-menu-listen" onClick={() => setMenu({ ...menu, step: 'reciters' })}>
+                                        اسمع
+                                    </button>
+                                    <button type="button" className="deen-ayah-menu-tafsir" onClick={() => openTafsir(menu.s, menu.a)}>
+                                        التفسير
+                                    </button>
+                                </div>
                             ) : (
                                 <>
                                     <p className="deen-ayah-menu-title">{`آية ${arabicDigits(menu.a)} · اختر القارئ`}</p>
@@ -769,6 +797,32 @@ export function MushafRead() {
                                     </div>
                                 </>
                             )}
+                        </div>
+                    ) : null}
+                    {tafsir ? (
+                        <div
+                            className="deen-tafsir"
+                            role="dialog"
+                            aria-label="التفسير"
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onPointerMove={(event) => event.stopPropagation()}
+                            onPointerUp={(event) => event.stopPropagation()}
+                        >
+                            <p className="deen-tafsir-head">
+                                {`سورة ${surahLabel(surahByNumber(tafsir.s).name)} · ${
+                                    tafsir.span && tafsir.span.includes('-')
+                                        ? `الآيات ${arabicDigits(tafsir.span.split('-')[0])}-${arabicDigits(tafsir.span.split('-')[1])}`
+                                        : `الآية ${arabicDigits(tafsir.a)}`
+                                }`}
+                            </p>
+                            <div className="deen-tafsir-scroll">
+                                {tafsir.status === 'loading' ? <p className="deen-tafsir-body is-muted">جارٍ جلب التفسير…</p> : null}
+                                {tafsir.status === 'error' ? (
+                                    <p className="deen-tafsir-body is-error">تعذر جلب التفسير الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.</p>
+                                ) : null}
+                                {tafsir.status === 'ready' ? <p className="deen-tafsir-body">{tafsir.text}</p> : null}
+                            </div>
+                            <p className="deen-tafsir-src">التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عبر Quran.com</p>
                         </div>
                     ) : null}
                     {marker ? (
