@@ -1,4 +1,4 @@
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE = `deen-islami-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -51,7 +51,8 @@ self.addEventListener('fetch', (event) => {
 
     if (fresh) {
         event.respondWith(
-            fetch(request)
+            // no-cache revalidates with the server: an unchanged file costs a 304, a new one arrives at once
+            fetch(request, { cache: 'no-cache' })
                 .then((response) => {
                     if (response && response.ok) {
                         const copy = response.clone();
