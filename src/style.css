@@ -415,6 +415,10 @@ body {
     margin-top: 4px;
 }
 
+.deen-word.is-pending {
+    visibility: hidden;
+}
+
 .deen-word.is-wrong {
     color: #b3261e;
     text-decoration: underline wavy #b3261e;

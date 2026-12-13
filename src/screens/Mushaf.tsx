@@ -7,7 +7,7 @@ import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
 import { useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
-import { checkRecitation, tokenize, useListen, type CheckResult, type WordMark } from '../lib/recite';
+import { checkRecitation, tokenize, useListen, type CheckResult } from '../lib/recite';
 
 const normalize = (text: string) =>
     text
@@ -510,6 +510,36 @@ export function MushafRead() {
         });
     }, [hifz, verses]);
 
+    // words written onto the page as he recites: matched in order, one word at a time, and the
+    // page's own words are what is drawn, so the layout never jumps while the text fills in
+    const liveByVerse = useMemo(() => {
+        if (!hifz || hifz.phase !== 'listening') return null;
+        const state = listen.state;
+        const text = state.status === 'listening' ? `${state.heard} ${state.interim}`.trim() : '';
+        const spoken = tokenize(text).map((word) => word.key);
+        const perVerse = verses.map((verse) => tokenize(plainVerse(verse.s, verse.a)));
+        const flat = perVerse.reduce<{ text: string; key: string }[]>((all, words) => all.concat(words), []);
+        const states: ('ok' | 'wrong' | 'missed' | 'pending')[] = flat.map(() => 'pending');
+        let expected = 0;
+        let said = 0;
+        while (expected < flat.length && said < spoken.length) {
+            if (spoken[said] === flat[expected].key) {
+                states[expected] = 'ok';
+                expected += 1;
+                said += 1;
+            } else if (expected + 1 < flat.length && spoken[said] === flat[expected + 1].key) {
+                states[expected] = 'missed';
+                expected += 1;
+            } else {
+                states[expected] = 'wrong';
+                expected += 1;
+                said += 1;
+            }
+        }
+        let cursor = 0;
+        return perVerse.map((words) => words.map((word) => ({ text: word.text, state: states[cursor++] })));
+    }, [hifz, verses, listen.state]);
+
     const leafItems: React.ReactNode[] = [];
     let shownSurah = 0;
     verses.forEach(({ s, a }, verseIndex) => {
@@ -542,7 +572,7 @@ export function MushafRead() {
         }
         shownSurah = s;
         const isCurrent = spot.s === s && spot.a === a;
-        const marks: WordMark[] | undefined = marksByVerse?.[verseIndex];
+        const marks: { text: string; state: string }[] | undefined = marksByVerse?.[verseIndex] ?? liveByVerse?.[verseIndex];
         leafItems.push(
             <React.Fragment key={`v-${s}-${a}`}>
                 {marks ? (
@@ -631,7 +661,7 @@ export function MushafRead() {
             </div>
 
             <div
-                className={`deen-leaf${hifz ? ' is-hifz-mode' : ''}${hifz && hifz.phase !== 'result' ? ' is-hifz' : ''}`}
+                className={`deen-leaf${hifz ? ' is-hifz-mode' : ''}${hifz && hifz.phase === 'hidden' ? ' is-hifz' : ''}`}
                 ref={frame}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
