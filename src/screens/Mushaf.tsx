@@ -458,15 +458,15 @@ export function MushafRead() {
         const dy = event.clientY - start.y;
         const elapsed = Date.now() - start.t;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            goToPage(dx > 0 ? page + 1 : page - 1);
+            goToPage(dx < 0 ? page + 1 : page - 1);
             return;
         }
         if (elapsed > 600 || Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
         const box = frame.current?.getBoundingClientRect();
         if (!box) return;
         const where = (event.clientX - box.left) / box.width;
-        if (where < 0.34) goToPage(page + 1);
-        else if (where > 0.66) goToPage(page - 1);
+        if (where > 0.66) goToPage(page + 1);
+        else if (where < 0.34) goToPage(page - 1);
         else setSheet('actions');
     };
 

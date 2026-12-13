@@ -1603,7 +1603,7 @@ body.deen-reading .deen-shell {
 
 @keyframes deen-leaf-turn-next {
     from {
-        transform: perspective(1600px) rotateY(10deg) translateX(-5%);
+        transform: perspective(1600px) rotateY(-10deg) translateX(5%);
         opacity: 0.25;
     }
     55% {
@@ -1617,7 +1617,7 @@ body.deen-reading .deen-shell {
 
 @keyframes deen-leaf-turn-prev {
     from {
-        transform: perspective(1600px) rotateY(-10deg) translateX(5%);
+        transform: perspective(1600px) rotateY(10deg) translateX(-5%);
         opacity: 0.25;
     }
     55% {
@@ -1632,22 +1632,22 @@ body.deen-reading .deen-shell {
 @keyframes deen-leaf-shade-next {
     from {
         opacity: 0.85;
-        transform: translateX(-42%);
+        transform: translateX(42%);
     }
     to {
         opacity: 0;
-        transform: translateX(6%);
+        transform: translateX(-6%);
     }
 }
 
 @keyframes deen-leaf-shade-prev {
     from {
         opacity: 0.85;
-        transform: translateX(42%);
+        transform: translateX(-42%);
     }
     to {
         opacity: 0;
-        transform: translateX(-6%);
+        transform: translateX(6%);
     }
 }
 
@@ -1668,7 +1668,7 @@ body.deen-reading .deen-shell {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(to right, rgba(74, 52, 18, 0.26), rgba(74, 52, 18, 0.05) 34%, rgba(74, 52, 18, 0) 62%);
+    background: linear-gradient(to left, rgba(74, 52, 18, 0.26), rgba(74, 52, 18, 0.05) 34%, rgba(74, 52, 18, 0) 62%);
 }
 
 .deen-leaf-body.is-turn-next::after {
