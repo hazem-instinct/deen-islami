@@ -83,3 +83,35 @@ city's own time zone**: each city in `src/data/cities.ts` carries an IANA zone, 
 `prayerHours` / `nextPrayer` take it as an argument. When the position comes from the
 device itself (`cityId: 'current'`), the device zone is used. The countdown and the
 progress bar work from absolute instants, so they stay correct in any zone.
+
+## Release check (run it before saying an update is live)
+
+A deploy is not done when the commit lands. GitHub Pages publishes file by file, so a
+publish can leave an empty copy of one file in place while the rest look fine, and the
+app then opens to a blank screen. That happened twice on 13 December 2026, once with
+`index.html`/`main.css` and once with `main.js`/`sw.js`.
+
+So every deploy ends with this, and nothing is announced until it passes:
+
+```bash
+npm ci && npm run build
+# ...push main.js, main.css, sw.js and index.html...
+npm run release-check
+```
+
+`npm run release-check` (or `node scripts/release-check.mjs --url <site> --dir <build dir>`)
+does two passes:
+
+1. **Files.** Fetches the site root, then every local asset the published HTML references
+   plus `sw.js`, each with a cache-busting query. Every one must return HTTP 200, must not
+   be empty, and must be byte-identical (SHA-256) to the file just built locally. It also
+   refuses a build where `sw.js` and `APP_VERSION` disagree.
+2. **A real browser.** Loads the home screen in Chrome at an Android phone size with a
+   fresh profile, checks the app shell rendered and the footer shows the build being
+   deployed, reloads with the service worker already active and checks it again, then
+   opens the mushaf reader and checks the page actually drew. Page errors fail the run.
+
+Any failure exits non-zero with the reason. Fix the site, redeploy, run it again.
+
+Chrome is found from `CHROME_PATH` or the usual install paths; `puppeteer-core` is a dev
+dependency and does not download a browser.
