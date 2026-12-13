@@ -212,12 +212,13 @@ export function MushafRead() {
     const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
     const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
     const [marker, setMarker] = useState(false);
+    const [menu, setMenu] = useState<null | { s: number; a: number; x: number; y: number; w: number; h: number; step: 'listen' | 'reciters' }>(null);
     const listen = useListen();
     const audio = useRef<HTMLAudioElement | null>(null);
     const playingRef = useRef(false);
     const frame = useRef<HTMLDivElement | null>(null);
     const body = useRef<HTMLDivElement | null>(null);
-    const gesture = useRef<{ x: number; y: number; t: number } | null>(null);
+    const gesture = useRef<{ x: number; y: number; t: number; verse: { s: number; a: number } | null; timer: number | null } | null>(null);
 
     const reciter = reciterById(value.reciter);
     const verses = useMemo(() => versesOfPage(page), [page]);
@@ -386,13 +387,13 @@ export function MushafRead() {
     };
 
     // a rosette tap in تسميع mode plays that one ayah, without starting the page
-    const playOne = async (s: number, a: number) => {
+    const playOne = async (s: number, a: number, reciterId: string = reciter.id) => {
         setError(null);
         playingRef.current = false;
         audio.current?.pause();
         setSpot({ s, a });
         try {
-            const url = await loadAyah(reciter.folder, s, a);
+            const url = await loadAyah(reciterById(reciterId).folder, s, a);
             if (!audio.current) audio.current = new Audio();
             const element = audio.current;
             element.src = url;
@@ -450,31 +451,65 @@ export function MushafRead() {
     };
 
     const onPointerDown = (event: React.PointerEvent) => {
-        gesture.current = { x: event.clientX, y: event.clientY, t: Date.now() };
+        const box = frame.current?.getBoundingClientRect();
+        const target = event.target as HTMLElement | null;
+        const holder = target?.closest?.('.deen-leaf-ayah') as HTMLElement | null;
+        const parts = holder?.dataset.verse?.split(':');
+        const verse = parts && parts.length === 2 ? { s: Number(parts[0]), a: Number(parts[1]) } : null;
+        const x = event.clientX;
+        const y = event.clientY;
+        const bodyBox = body.current?.getBoundingClientRect();
+        const timer = verse
+            ? window.setTimeout(() => {
+                  gesture.current = null;
+                  const origin = bodyBox ?? box;
+                  setMenu({
+                      s: verse.s,
+                      a: verse.a,
+                      x: origin ? x - origin.left : 40,
+                      y: origin ? y - origin.top : 40,
+                      w: bodyBox?.width ?? 320,
+                      h: bodyBox?.height ?? 520,
+                      step: 'listen',
+                  });
+              }, 520)
+            : null;
+        gesture.current = { x, y, t: Date.now(), verse, timer };
+    };
+
+    const onPointerMove = (event: React.PointerEvent) => {
+        const start = gesture.current;
+        if (!start || start.timer === null) return;
+        if (Math.abs(event.clientX - start.x) > 12 || Math.abs(event.clientY - start.y) > 12) {
+            window.clearTimeout(start.timer);
+            start.timer = null;
+        }
     };
 
     const onPointerUp = (event: React.PointerEvent) => {
         const start = gesture.current;
         gesture.current = null;
         if (!start) return;
+        if (start.timer !== null) window.clearTimeout(start.timer);
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
-        const elapsed = Date.now() - start.t;
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            setMenu(null);
             goToPage(dx < 0 ? page + 1 : page - 1);
             return;
         }
-        if (elapsed > 600 || Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
+        if (Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
+        // a tap never turns the page: it takes the menu away, then the marker, or marks the ayah
+        if (menu) {
+            setMenu(null);
+            return;
+        }
         if (marker) {
             setMarker(false);
             return;
         }
-        const box = frame.current?.getBoundingClientRect();
-        if (!box) return;
-        const where = (event.clientX - box.left) / box.width;
-        if (where > 0.66) goToPage(page + 1);
-        else if (where < 0.34) goToPage(page - 1);
-        else setMarker(true);
+        if (start.verse) setSpot(start.verse);
+        setMarker(true);
     };
 
     const verseHtml = (s: number, a: number) => {
@@ -674,6 +709,7 @@ export function MushafRead() {
                 className={`deen-leaf${hifz ? ' is-hifz-mode' : ''}${hifz && hifz.phase === 'hidden' ? ' is-hifz' : ''}`}
                 ref={frame}
                 onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 role="group"
                 aria-label={`صفحة ${page} من ${TOTAL_PAGES}`}
@@ -691,6 +727,50 @@ export function MushafRead() {
                         />
                     ) : null}
                     {leafItems}
+                    {menu ? (
+                        <div
+                            className={`deen-ayah-menu is-${menu.step}`}
+                            style={{
+                                left: `${Math.max(6, Math.min(menu.x - (menu.step === 'listen' ? 46 : 109), Math.max(6, menu.w - (menu.step === 'listen' ? 92 : 218) - 6)))}px`,
+                                top: `${Math.max(
+                                    6,
+                                    Math.min(
+                                        menu.step === 'listen' ? (menu.y - 46 < 6 ? menu.y + 24 : menu.y - 46) : menu.y + 18,
+                                        Math.max(6, menu.h - (menu.step === 'listen' ? 38 : 214) - 6),
+                                    ),
+                                )}px`,
+                            }}
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onPointerMove={(event) => event.stopPropagation()}
+                            onPointerUp={(event) => event.stopPropagation()}
+                        >
+                            {menu.step === 'listen' ? (
+                                <button type="button" className="deen-ayah-menu-listen" onClick={() => setMenu({ ...menu, step: 'reciters' })}>
+                                    اسمع
+                                </button>
+                            ) : (
+                                <>
+                                    <p className="deen-ayah-menu-title">{`آية ${arabicDigits(menu.a)} · اختر القارئ`}</p>
+                                    <div className="deen-ayah-menu-list">
+                                        {RECITERS.map((item) => (
+                                            <button
+                                                key={item.id}
+                                                type="button"
+                                                className={`deen-ayah-menu-item${item.id === reciter.id ? ' is-current' : ''}`}
+                                                onClick={() => {
+                                                    update({ reciter: item.id });
+                                                    setMenu(null);
+                                                    void playOne(menu.s, menu.a, item.id);
+                                                }}
+                                            >
+                                                {item.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    ) : null}
                     {marker ? (
                         <div className="deen-marker" role="status">
                             <p className="deen-marker-top">{`الجزء ${JUZ_NAMES[juz - 1]} · الحزب ${arabicDigits(hizb)}`}</p>

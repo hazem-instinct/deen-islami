@@ -1725,6 +1725,71 @@ body.deen-reading .deen-shell {
     font-size: 11.5px;
 }
 
+.deen-ayah-menu {
+    position: absolute;
+    z-index: 4;
+    padding: 5px;
+    border: 1px solid #c9a961;
+    border-radius: 12px;
+    background: rgba(246, 239, 219, 0.98);
+    box-shadow: 0 10px 26px rgba(18, 13, 4, 0.38), inset 0 0 0 2px rgba(201, 169, 97, 0.2);
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+.deen-ayah-menu.is-listen {
+    width: 92px;
+}
+
+.deen-ayah-menu.is-reciters {
+    width: 218px;
+    padding: 7px;
+}
+
+.deen-ayah-menu-listen {
+    display: block;
+    width: 100%;
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #2f6b5e;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.deen-ayah-menu-title {
+    margin: 0 4px 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(201, 169, 97, 0.45);
+    font-size: 11.5px;
+    color: #6f5219;
+}
+
+.deen-ayah-menu-list {
+    max-height: 168px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.deen-ayah-menu-item {
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #3a2c12;
+    font: inherit;
+    font-size: 13px;
+    text-align: right;
+}
+
+.deen-ayah-menu-item.is-current {
+    background: #e6dcc0;
+    font-weight: 600;
+}
+
 .deen-marker {
     position: absolute;
     left: 50%;
