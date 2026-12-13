@@ -2415,3 +2415,49 @@ body.deen-reading .deen-shell {
     background: var(--deen-accent);
     color: #fff;
 }
+
+/* a new build is ready: a calm bar, a tap to take it */
+.deen-update {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    z-index: 40;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(92%, 420px);
+    padding: 10px 14px;
+    border: 1px solid var(--deen-accent);
+    border-radius: 14px;
+    background: var(--deen-accent-soft);
+    box-shadow: 0 10px 26px rgba(37, 31, 33, 0.18);
+}
+
+body.deen-reading .deen-update {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 116px);
+}
+
+.deen-update-text {
+    flex: 1 1 auto;
+    font-size: 14px;
+    color: var(--deen-accent);
+}
+
+.deen-update-btn {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.deen-version {
+    color: var(--ds-ink-3);
+    font-size: 11px;
+}

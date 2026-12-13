@@ -3,6 +3,7 @@ import { FileCard, NavLink, Route, Routes } from './shim';
 import { SettingsProvider } from './lib/settings';
 import { gregorianText, hijriText } from './lib/format';
 import { useNow } from './lib/useNow';
+import { APP_VERSION, useAppUpdate } from './lib/updates';
 import Home from './screens/Home';
 import Prayer from './screens/Prayer';
 import Qibla from './screens/Qibla';
@@ -26,6 +27,7 @@ const TABS = [
 
 export function App() {
     const now = useNow(60000);
+    const update = useAppUpdate();
     return (
         <FileCard lang="ar" dir="rtl">
             <div className="deen-shell">
@@ -67,10 +69,20 @@ export function App() {
                     </SettingsProvider>
                 </main>
 
+                {update.ready ? (
+                    <div className="deen-update" role="status">
+                        <span className="deen-update-text">في تحديث جديد</span>
+                        <button type="button" className="deen-update-btn" onClick={update.reload}>
+                            تحديث
+                        </button>
+                    </div>
+                ) : null}
+
                 <footer className="deen-foot">
                     <p>المواعيد تُحسب على جهازك من إحداثيات موقعك، فطابقها مع مسجدك.</p>
                     <p>القبلة اتجاه حسابي من موقعك إلى الكعبة.</p>
                     <p>التحفيظ: تسمع وتقارن، والتصحيح بيقارن الكلمات اللي اتعرّف عليها من كلامك، مش التجويد ولا المخارج.</p>
+                    <p className="deen-version">{`النسخة ${APP_VERSION}`}</p>
                 </footer>
             </div>
         </FileCard>
