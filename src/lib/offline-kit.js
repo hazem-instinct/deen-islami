@@ -214,40 +214,28 @@
     function mb(bytes) {
         return (bytes / 1048576).toFixed(1);
     }
-    function panel() {
-        if (document.getElementById('deen-offline')) return;
+    /* The panel is a plain block that lives in the Quran screen, under the chips.
+       Nothing of this kit floats over the page any more. */
+    function panel(host) {
+        var existing = document.getElementById('deen-offline');
+        if (existing) {
+            if (host && existing.parentNode !== host) host.appendChild(existing);
+            return existing;
+        }
         var box = document.createElement('div');
         box.id = 'deen-offline';
         box.setAttribute('dir', 'rtl');
         box.style.cssText =
-            'position:fixed;inset-inline-start:12px;bottom:74px;z-index:9999;max-width:min(320px,86vw);' +
-            'background:#fff;border:1px solid #e6e3df;border-radius:14px;box-shadow:0 6px 24px rgba(37,31,33,.14);' +
-            'padding:12px 14px;font:14px/1.7 -apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;color:#251f21;display:none';
+            'background:transparent;border:0;padding:2px 0 0;' +
+            'font:14px/1.7 -apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif;color:#251f21;display:none';
         box.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<strong style="font-size:15px">من غير نت</strong>' +
-            '<button type="button" data-close style="border:0;background:transparent;font-size:18px;line-height:1;color:#8a8486;cursor:pointer">×</button></div>' +
             '<p data-sounds style="margin:8px 0 4px;color:#585254"></p>' +
             '<p data-tafsir style="margin:0 0 8px;color:#585254"></p>' +
-            '<button type="button" data-save style="width:100%;min-height:40px;border:1px solid #2f6b5e;border-radius:10px;' +
+            '<button type="button" data-save style="width:100%;min-height:44px;border:1px solid #2f6b5e;border-radius:10px;' +
             'background:#eaf2ef;color:#2f6b5e;font:inherit;font-weight:600;cursor:pointer"></button>';
-        document.body.appendChild(box);
+        if (host) host.appendChild(box);
+        else return null;
 
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = 'من غير نت';
-        button.style.cssText =
-            'position:fixed;inset-inline-start:12px;bottom:16px;z-index:9999;min-height:40px;padding:0 14px;' +
-            'border:1px solid #2f6b5e;border-radius:20px;background:#fff;color:#2f6b5e;font:600 13px/1 -apple-system,"SF Arabic",system-ui,sans-serif;' +
-            'box-shadow:0 2px 10px rgba(37,31,33,.12);cursor:pointer';
-        document.body.appendChild(button);
-        button.addEventListener('click', function () {
-            box.style.display = box.style.display === 'block' ? 'none' : 'block';
-            refresh();
-        });
-        box.querySelector('[data-close]').addEventListener('click', function () {
-            box.style.display = 'none';
-        });
         box.querySelector('[data-save]').addEventListener('click', function () {
             var save = box.querySelector('[data-save]');
             save.disabled = true;
@@ -257,11 +245,38 @@
                 refresh();
             });
         });
+        return box;
     }
 
     function refresh() {
         var box = document.getElementById('deen-offline');
-        if (!box) return;
+        var state = { have: 0, total: SOUNDS.length, bytes: 0, ayahs: 0, stored: false };
+        var paint = function () {
+            var text = state.stored
+                ? 'التفسير كله على التليفون (' + state.ayahs + ' آية)، والأصوات ' + (state.have === state.total ? 'متخزّنة' : state.have + ' من ' + state.total) + '.'
+                : 'نزّل التفسير والأصوات مرة واحدة، وتشتغل بعدها من غير نت.';
+            var rows = document.querySelectorAll('[data-offline-summary]');
+            for (var i = 0; i < rows.length; i += 1) rows[i].textContent = text;
+            if (!box) return;
+            var sounds = box.querySelector('[data-sounds]');
+            var line = box.querySelector('[data-tafsir]');
+            var save = box.querySelector('[data-save]');
+            if (sounds) {
+                sounds.textContent =
+                    state.have === state.total
+                        ? 'أصوات التذكير والأذان والدعاء: متخزّنة (' + mb(state.bytes) + ' ميجا).'
+                        : 'أصوات التذكير والأذان والدعاء: ' + state.have + ' من ' + state.total + ' متخزّنة.';
+            }
+            if (line) {
+                line.textContent = state.stored
+                    ? 'التفسير: كامل على التليفون (' + state.ayahs + ' آية).'
+                    : 'التفسير: بيتنزّل مرة واحدة (٣ ميجا) ويشتغل بعدها من غير نت.';
+            }
+            if (save) {
+                save.textContent = state.stored ? 'التفسير متخزّن ✓' : 'نزّل التفسير كله';
+                save.disabled = state.stored;
+            }
+        };
         caches
             .open(CACHE)
             .then(function (cache) {
@@ -275,36 +290,29 @@
                         });
                     })
                 ).then(function (hits) {
-                    var have = hits.filter(function (h) {
+                    state.have = hits.filter(function (h) {
                         return h !== null;
                     }).length;
-                    var bytes = hits.reduce(function (sum, h) {
+                    state.bytes = hits.reduce(function (sum, h) {
                         return sum + (h || 0);
                     }, 0);
-                    box.querySelector('[data-sounds]').textContent =
-                        have === SOUNDS.length
-                            ? 'أصوات التذكير والأذان والدعاء: متخزّنة (' + mb(bytes) + ' ميجا).'
-                            : 'أصوات التذكير والأذان والدعاء: ' + have + ' من ' + SOUNDS.length + ' متخزّنة.';
+                    paint();
                 });
             })
             .catch(function () {});
-        get('tafsir').then(function (stored) {
-            var line = box.querySelector('[data-tafsir]');
-            var save = box.querySelector('[data-save]');
-            if (stored) {
-                var count = 0;
-                Object.keys(stored).forEach(function (s) {
-                    count += Object.keys(stored[s]).length;
-                });
-                line.textContent = 'التفسير: كامل على التليفون (' + count + ' آية).';
-                save.textContent = 'التفسير متخزّن ✓';
-                save.disabled = true;
-            } else {
-                line.textContent = 'التفسير: بيتنزّل مرة واحدة (٣ ميجا) ويشتغل بعدها من غير نت.';
-                save.textContent = 'نزّل التفسير كله';
-                save.disabled = false;
-            }
-        });
+        get('tafsir')
+            .then(function (stored) {
+                state.stored = !!stored;
+                if (stored) {
+                    Object.keys(stored).forEach(function (s) {
+                        state.ayahs += Object.keys(stored[s]).length;
+                    });
+                }
+                paint();
+            })
+            .catch(function () {
+                paint();
+            });
     }
 
     function prefetch() {
@@ -326,8 +334,17 @@
         })();
     }
 
+    window.deenOfflineKit = {
+        toggle: function (host) {
+            var box = panel(host);
+            if (!box) return;
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            refresh();
+        },
+        refresh: refresh,
+    };
+
     function start() {
-        panel();
         /* what is already stored is mapped first, so an offline start can play it
            before anything touches the network */
         Promise.all(

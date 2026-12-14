@@ -225,6 +225,9 @@ export function MushafRead() {
     const [marker, setMarker] = useState(false);
     const [bar, setBar] = useState(false);
     const khatma = useKhatma();
+    // the same store the Home card reads, so the two can never disagree
+    const khatmaRead = Math.min(TOTAL_PAGES, Math.max(0, khatma.value.pages));
+    const khatmaLeft = Math.max(0, TOTAL_PAGES - khatmaRead);
     const [menu, setMenu] = useState<null | { s: number; a: number; x: number; y: number; w: number; h: number; step: 'listen' | 'reciters' }>(null);
     const [tafsir, setTafsir] = useState<null | { s: number; a: number; status: 'loading' | 'ready' | 'error'; text?: string; span?: string }>(null);
     const listen = useListen();
@@ -526,7 +529,8 @@ export function MushafRead() {
         if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
             setMenu(null);
             setTafsir(null);
-            goToPage(dx < 0 ? page + 1 : page - 1);
+            // turning the other way: a swipe to the right moves on, a swipe to the left goes back
+            goToPage(dx > 0 ? page + 1 : page - 1);
             return;
         }
         if (Math.abs(dx) > 14 || Math.abs(dy) > 14) return;
@@ -903,6 +907,12 @@ export function MushafRead() {
             ) : null}
             {hifzNote ? <Note>{hifzNote}</Note> : null}
             {error ? <Note>{error}</Note> : null}
+
+            <p className="deen-read-line">
+                {khatmaLeft === 0
+                    ? 'ختمت المصحف ✓'
+                    : `قريت ${ar(khatmaRead)} من ${ar(TOTAL_PAGES)} صفحة · فاضل ${ar(khatmaLeft)}`}
+            </p>
 
             <div className="deen-bottom" hidden={!bar}>
                 <div className="deen-tools">

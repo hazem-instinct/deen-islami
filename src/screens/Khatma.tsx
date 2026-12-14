@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Card, CardTitle, Chips, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { ar, percentText } from '../lib/format';
 import { JUZ_ENDS, TOTAL_PAGES, todayKey, useKhatma } from '../lib/store';
@@ -20,10 +20,30 @@ export default function Khatma() {
     const step = (delta: number) => update({ pages: Math.min(TOTAL_PAGES, Math.max(0, pages + delta)) });
     const todayPages = value.day === todayKey() ? value.todayPages : 0;
     const todayLeft = Math.max(0, value.daily - todayPages);
+    const hostRef = useRef<HTMLDivElement | null>(null);
 
     return (
         <>
             <RouteTabs items={QURAN_TABS} />
+
+            <Card className="deen-offline-row">
+                <button
+                    type="button"
+                    className="deen-offline-open"
+                    onClick={() => {
+                        const kit = (window as unknown as {
+                            deenOfflineKit?: { toggle: (host: HTMLElement | null) => void };
+                        }).deenOfflineKit;
+                        if (kit) kit.toggle(hostRef.current);
+                    }}
+                >
+                    <span className="deen-offline-title">من غير نت</span>
+                    <span className="deen-offline-sub" data-offline-summary>
+                        نزّل التفسير والأصوات مرة واحدة، وتشتغل بعدها من غير نت.
+                    </span>
+                </button>
+                <div ref={hostRef} />
+            </Card>
 
             <Card className="deen-khatma">
                 <p className="deen-next-label">النهاردة</p>
