@@ -424,7 +424,7 @@ export default function Listen() {
                         return (
                             <div className="deen-dl-sheikh">
                                 <span className="deen-dl-sheikh-text">
-                                    {`${mine.state === 'failed' ? 'تعذر إكمال التنزيل' : 'التنزيل متوقف'} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}`}
+                                    {`${mine.state === 'failed' ? 'تعذر إكمال التنزيل' : 'التنزيل متوقف'} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}${mine.skipped ? ` · ${ar(mine.skipped)} سورة ناقصة` : ''}`}
                                 </span>
                                 <button type="button" className="deen-dl-sheikh-btn" onClick={() => void startReciterDownload(reciter.folder, counts)}>
                                     متابعة
@@ -537,7 +537,7 @@ export default function Listen() {
                                             إلغاء
                                         </button>
                                     </span>
-                                ) : isStored ? (
+                                ) : isStored && !stored[key]?.missing ? (
                                     <button
                                         type="button"
                                         className="deen-listen-dl is-stored"
@@ -545,6 +545,15 @@ export default function Listen() {
                                         onClick={() => setRemoving(item.n)}
                                     >
                                         ✓
+                                    </button>
+                                ) : isStored ? (
+                                    <button
+                                        type="button"
+                                        className="deen-listen-dl is-partial"
+                                        aria-label={`سورة ${surahLabel(item.name)} ناقصة ${ar(stored[key]?.missing ?? 0)} آية، اضغط لاستكمالها`}
+                                        onClick={() => void downloadSurah(reciter.folder, item.n, item.count)}
+                                    >
+                                        !
                                     </button>
                                 ) : (
                                     <button

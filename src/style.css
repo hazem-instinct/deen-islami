@@ -2573,6 +2573,12 @@ body.deen-reading .deen-update {
     line-height: 1;
 }
 
+.deen-listen-dl.is-partial {
+    color: #9a6a12;
+    border-color: #d8b273;
+    background: #fdf4e3;
+}
+
 .deen-listen-dl.is-stored {
     border-color: var(--deen-accent);
     background: var(--deen-accent);

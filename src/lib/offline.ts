@@ -5,7 +5,7 @@ const STORE = 'deen-audio-v1';
 const MANIFEST_KEY = 'deen.offline.v1';
 const SIZES_KEY = 'deen.surahBytes.v1';
 
-export type OfflineEntry = { folder: string; surah: number; bytes: number; count: number; at: number };
+export type OfflineEntry = { folder: string; surah: number; bytes: number; count: number; at: number; missing?: number };
 type Manifest = Record<string, OfflineEntry>;
 type Sizes = Record<string, number>;
 
@@ -112,7 +112,7 @@ export type Job = {
     done: number;
     bytes: number;
     sizes: number[];
-    state: 'working' | 'done' | 'failed';
+    state: 'working' | 'done' | 'partial' | 'failed';
 };
 
 const jobs = new Map<string, Job>();
@@ -146,31 +146,61 @@ export async function downloadSurah(folder: string, surah: number, count: number
         emit();
         return;
     }
-    let failed = 0;
-    let next = 1;
-    const worker = async () => {
-        while (next <= count) {
-            const ayah = next;
-            next += 1;
-            try {
+    const missing: number[] = [];
+    const attempt = async (ayat: number[]) => {
+        let next = 0;
+        const failed: number[] = [];
+        const worker = async () => {
+            while (next < ayat.length) {
+                const ayah = ayat[next];
+                next += 1;
                 const url = audioUrl(folder, surah, ayah);
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('audio');
-                const blob = await response.blob();
-                await store!.put(url, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } }));
-                job.done += 1;
-                job.bytes += blob.size;
-                job.sizes[ayah - 1] = blob.size;
-                emit();
-            } catch {
-                failed += 1;
-                emit();
+                try {
+                    // what is already on the device is not fetched again: a second run only fills the gaps
+                    const already = await store!.match(url);
+                    if (already) {
+                        const size = (await already.clone().blob()).size;
+                        job.sizes[ayah - 1] = size;
+                        job.done += 1;
+                        job.bytes += size;
+                        emit();
+                        continue;
+                    }
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('audio');
+                    const blob = await response.blob();
+                    await store!.put(url, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } }));
+                    job.done += 1;
+                    job.bytes += blob.size;
+                    job.sizes[ayah - 1] = blob.size;
+                    emit();
+                } catch {
+                    failed.push(ayah);
+                    emit();
+                }
             }
-        }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        return failed;
     };
-    await Promise.all([worker(), worker(), worker()]);
-    if (failed > 0 || job.done !== count) {
+    const all: number[] = [];
+    for (let ayah = 1; ayah <= count; ayah += 1) all.push(ayah);
+    let failed = await attempt(all);
+    // one retry for the ayat a flaky moment dropped, so a whole surah never dies on a single miss
+    if (failed.length > 0) failed = await attempt(failed);
+    missing.push(...failed);
+    if (job.done === 0) {
         job.state = 'failed';
+        emit();
+        return;
+    }
+    if (missing.length > 0) {
+        // keep what arrived and say plainly what is not there, instead of losing the lot
+        rememberKeeps(folder, surah, count);
+        const current = manifest();
+        current[key] = { folder, surah, bytes: job.bytes, count, at: Date.now(), missing: missing.length };
+        writeJson(MANIFEST_KEY, current);
+        job.state = 'partial';
         emit();
         return;
     }
@@ -218,6 +248,8 @@ export type ReciterJob = {
     surahsDone: number;
     ayatDone: number;
     bytes: number;
+    /** surahs that arrived with a few ayat missing, so a resume can finish them */
+    skipped?: number;
     state: 'working' | 'paused' | 'failed';
 };
 
@@ -297,53 +329,75 @@ export function reciterBusy(): boolean {
 }
 
 /** Downloads one surah's missing ayat into the store, and marks it only when all of it is there. */
-async function storeSurah(folder: string, surah: number, count: number, job: { bytes: number; ayatDone: number }): Promise<boolean> {
+async function storeSurah(folder: string, surah: number, count: number, job: { bytes: number; ayatDone: number }): Promise<'done' | 'partial' | 'empty' | 'stopped'> {
     let store: Cache | null = null;
     try {
         store = await caches.open(STORE);
     } catch {
-        return false;
+        return 'empty';
     }
     const sizes = new Array<number>(count).fill(0);
-    let next = 1;
-    let failed = 0;
-    const worker = async () => {
-        while (next <= count) {
-            if (!run || run.paused || run.cancelled) return;
-            const ayah = next;
-            next += 1;
-            const url = audioUrl(folder, surah, ayah);
-            try {
-                const already = await store!.match(url);
-                if (already) {
-                    const size = (await already.clone().blob()).size;
-                    sizes[ayah - 1] = size;
+    let missing = 0;
+    const attempt = async (ayat: number[]) => {
+        let next = 0;
+        let failed = 0;
+        const worker = async () => {
+            while (next < ayat.length) {
+                if (!run || run.paused || run.cancelled) return;
+                const ayah = ayat[next];
+                next += 1;
+                const url = audioUrl(folder, surah, ayah);
+                try {
+                    const already = await store!.match(url);
+                    if (already) {
+                        const size = (await already.clone().blob()).size;
+                        sizes[ayah - 1] = size;
+                        job.ayatDone += 1;
+                        job.bytes += size;
+                        continue;
+                    }
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('audio');
+                    const blob = await response.blob();
+                    await store!.put(url, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } }));
+                    sizes[ayah - 1] = blob.size;
                     job.ayatDone += 1;
-                    job.bytes += size;
-                    continue;
+                    job.bytes += blob.size;
+                    emit();
+                } catch {
+                    failed += 1;
                 }
-                const response = await fetch(url);
-                if (!response.ok) throw new Error('audio');
-                const blob = await response.blob();
-                await store!.put(url, new Response(blob, { headers: { 'content-type': 'audio/mpeg' } }));
-                sizes[ayah - 1] = blob.size;
-                job.ayatDone += 1;
-                job.bytes += blob.size;
-                emit();
-            } catch {
-                failed += 1;
             }
-        }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        return failed;
     };
-    await Promise.all([worker(), worker(), worker()]);
-    if (!run || run.paused || run.cancelled || failed > 0 || sizes.some((size) => !size)) return false;
+    const all: number[] = [];
+    for (let ayah = 1; ayah <= count; ayah += 1) all.push(ayah);
+    let failed = await attempt(all);
+    if (failed > 0) {
+        const retry: number[] = [];
+        for (let ayah = 1; ayah <= count; ayah += 1) if (!sizes[ayah - 1]) retry.push(ayah);
+        failed = await attempt(retry);
+    }
+    missing = failed;
+    if (!run || run.paused || run.cancelled) return 'stopped';
+    if (missing > 0) {
+        const storedBytes = sizes.reduce((sum, size) => sum + size, 0);
+        if (storedBytes === 0) return 'empty';
+        rememberKeeps(folder, surah, count);
+        const partial = manifest();
+        partial[offlineKey(folder, surah)] = { folder, surah, bytes: storedBytes, count, at: Date.now(), missing };
+        writeJson(MANIFEST_KEY, partial);
+        return 'partial';
+    }
     rememberKeeps(folder, surah, count);
     const bitrate = folderBitrate(folder);
     if (bitrate > 0) writeSurahTimes(folder, surah, sizes.map((size) => (size * 8) / bitrate));
     const current = manifest();
     current[offlineKey(folder, surah)] = { folder, surah, bytes: sizes.reduce((sum, size) => sum + size, 0), count, at: Date.now() };
     writeJson(MANIFEST_KEY, current);
-    return true;
+    return 'done';
 }
 
 /** Downloads a sheikh's whole recitation, surah by surah, and picks up where it stopped. */
@@ -365,13 +419,22 @@ export async function startReciterDownload(folder: string, counts: Record<number
         emit();
         const count = counts[surah] ?? 0;
         if (!count) continue;
-        const done = await storeSurah(folder, surah, count, job);
-        if (done) {
+        const outcome = await storeSurah(folder, surah, count, job);
+        if (outcome === 'done') {
             job.surahsDone += 1;
             saveReciterJob(job);
             emit();
+        } else if (outcome === 'partial') {
+            // most of it arrived: keep going and remember that this surah needs finishing
+            job.surahsDone += 1;
+            job.skipped = (job.skipped ?? 0) + 1;
+            saveReciterJob(job);
+            emit();
+        } else if (outcome === 'stopped') {
+            break;
         } else if (run && !run.paused && !run.cancelled) {
-            job.state = 'failed';
+            // nothing of this surah arrived: the connection is the problem, so stop and let him resume
+            job.state = 'paused';
             saveReciterJob(job);
             emit();
             run = null;
