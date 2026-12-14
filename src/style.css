@@ -637,6 +637,33 @@ body {
     font-weight: 600;
 }
 
+.deen-today {
+    background: linear-gradient(160deg, #f3f8f5 0%, #ffffff 70%);
+    border-color: #d9e7e1;
+}
+
+.deen-today-main {
+    margin: 6px 0 2px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.deen-today-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
 /* khatma */
 .deen-khatma-percent {
     margin: 6px 0 10px;

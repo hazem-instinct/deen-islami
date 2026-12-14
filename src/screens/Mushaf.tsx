@@ -182,6 +182,16 @@ export function MushafRead() {
     const { value, update } = useMushaf();
     const [page, setPage] = useState(() => {
         try {
+            const wanted = window.sessionStorage.getItem('deen-open-page');
+            if (wanted) {
+                window.sessionStorage.removeItem('deen-open-page');
+                const n = Number(wanted);
+                if (Number.isFinite(n) && n >= 1 && n <= TOTAL_PAGES) return n;
+            }
+        } catch {
+            /* the reader still opens on the last verse it knows */
+        }
+        try {
             const pending = window.sessionStorage.getItem('deen-open-surah');
             if (pending) {
                 window.sessionStorage.removeItem('deen-open-surah');

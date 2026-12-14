@@ -6,7 +6,7 @@ import { FIVE, PRAYER_NAMES, nextPrayer, prayerHours } from '../lib/prayer';
 import { qiblaBearing } from '../lib/qibla';
 import { settingsZone, useSettings } from '../lib/settings';
 import { useNow } from '../lib/useNow';
-import { useKhatma, useTasbih, TOTAL_PAGES } from '../lib/store';
+import { todayKey, useKhatma, useTasbih, TOTAL_PAGES } from '../lib/store';
 import { QUESTIONS } from '../data/quiz';
 
 export default function Home() {
@@ -17,6 +17,19 @@ export default function Home() {
     const next = nextPrayer(now, settings, settings.method, settings.asr, tz);
     const tasbih = useTasbih();
     const khatma = useKhatma();
+    const khatmaPages = Math.min(TOTAL_PAGES, Math.max(0, khatma.value.pages));
+    const daily = Math.max(1, khatma.value.daily || 20);
+    const todayPages = khatma.value.day === todayKey() ? khatma.value.todayPages : 0;
+    const todayLeft = Math.max(0, daily - todayPages);
+    const nextPage = Math.min(TOTAL_PAGES, khatmaPages + 1);
+    const khatmaStarted = khatmaPages > 0 || todayPages > 0;
+    const openTodayPage = () => {
+        try {
+            window.sessionStorage.setItem('deen-open-page', String(nextPage));
+        } catch {
+            /* the reader falls back to the last verse it knows */
+        }
+    };
     const bearing = Math.round(qiblaBearing(settings.lat, settings.lon));
 
     return (
@@ -30,6 +43,29 @@ export default function Home() {
                 <p className="deen-next-count">بعد {durationText(next.at.getTime() - now.getTime())}</p>
                 <Bar value={next.progress} label="ما مضى من الوقت بين الصلاتين" />
                 <p className="deen-next-where">{settings.label} · {settings.cityId === 'current' ? 'بتوقيت جهازك' : 'بتوقيت المدينة'}</p>
+            </Card>
+
+            <Card className="deen-today">
+                <p className="deen-next-label">ورد النهاردة</p>
+                <p className="deen-today-main">
+                    {khatmaStarted
+                        ? todayLeft === 0
+                            ? 'خلصت ورد النهاردة ✓'
+                            : `${ar(todayLeft)} صفحة عليك`
+                        : 'لسه ما بدأتش الختمة'}
+                </p>
+                <p className="deen-next-count">
+                    {khatmaStarted
+                        ? `قريت ${ar(todayPages)} من ${ar(daily)} صفحة · تبدأ من صفحة ${ar(nextPage)}`
+                        : 'اختار وردك وأنا أحسب لك كل يوم'}
+                </p>
+                <Link
+                    to={khatmaStarted ? '/quran/mushaf/read' : '/quran'}
+                    className="deen-today-go"
+                    onClick={khatmaStarted ? openTodayPage : undefined}
+                >
+                    {khatmaStarted ? 'افتح صفحة النهاردة' : 'اضبط الورد'}
+                </Link>
             </Card>
 
             <Link to="/quran/listen" className="deen-listen-entry">
