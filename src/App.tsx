@@ -22,7 +22,6 @@ const TABS = [
     { to: '/salah', label: 'الصلاة' },
     { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran', label: 'القرآن' },
-    { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
 ];
 

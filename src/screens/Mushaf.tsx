@@ -6,7 +6,7 @@ import { SURAHS, surahByNumber, surahLabel } from '../data';
 import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
 import { loadTafsir } from '../lib/tafsir';
-import { useMushaf } from '../lib/store';
+import { TOTAL_PAGES, useKhatma, useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
 import { checkRecitation, tokenize, useListen, wordsMatch, type CheckResult } from '../lib/recite';
 
@@ -213,6 +213,8 @@ export function MushafRead() {
     const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
     const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
     const [marker, setMarker] = useState(false);
+    const [bar, setBar] = useState(false);
+    const khatma = useKhatma();
     const [menu, setMenu] = useState<null | { s: number; a: number; x: number; y: number; w: number; h: number; step: 'listen' | 'reciters' }>(null);
     const [tafsir, setTafsir] = useState<null | { s: number; a: number; status: 'loading' | 'ready' | 'error'; text?: string; span?: string }>(null);
     const listen = useListen();
@@ -527,12 +529,14 @@ export function MushafRead() {
             setMenu(null);
             return;
         }
-        if (marker) {
+        if (marker || bar) {
             setMarker(false);
+            setBar(false);
             return;
         }
         if (start.verse) setSpot(start.verse);
         setMarker(true);
+        setBar(true);
     };
 
     const verseHtml = (s: number, a: number) => {
@@ -687,6 +691,30 @@ export function MushafRead() {
         { label: 'الأجزاء', icon: 'grid', onClick: () => setSheet('juz') },
         { label: 'الصفحات', icon: 'pages', onClick: () => setSheet('pages') },
         { label: 'مشاركة', icon: 'share', onClick: sharePage },
+        {
+            label: 'قرأت',
+            icon: 'check',
+            onClick: () => {
+                khatma.markRead(page);
+                setSheet(null);
+            },
+        },
+        {
+            label: 'الخاتمة',
+            icon: 'khatma',
+            onClick: () => {
+                goToPage(Math.min(TOTAL_PAGES, Math.max(1, khatma.value.pages + 1)));
+                setSheet(null);
+            },
+        },
+        {
+            label: 'حفظ الخاتمة',
+            icon: 'bookmark',
+            onClick: () => {
+                khatma.update({ pages: page });
+                setSheet(null);
+            },
+        },
     ];
     if (!hifz) {
         tools.push({
@@ -866,7 +894,7 @@ export function MushafRead() {
             {hifzNote ? <Note>{hifzNote}</Note> : null}
             {error ? <Note>{error}</Note> : null}
 
-            <div className="deen-bottom">
+            <div className="deen-bottom" hidden={!bar}>
                 <div className="deen-tools">
                     {tools.map((tool) => (
                         <button key={tool.label} type="button" className="deen-tool" onClick={tool.onClick}>
@@ -1011,6 +1039,8 @@ function ToolIcon({ name }: { name: string }) {
         sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" /></>,
         hifz: <><path d="M4 6h16M4 12h10M4 18h7" /><path d="M17 13v6M17 13l3 1.5-3 1.5" /></>,
         mic: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" /></>,
+        check: <path d="M5 13l4 4L19 7" />,
+        khatma: <><path d="M4 5h7a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4z" /><path d="M20 5h-3a3 3 0 0 0-3 3v11a3 3 0 0 1 3-3h3z" /></>,
     };
     return (
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

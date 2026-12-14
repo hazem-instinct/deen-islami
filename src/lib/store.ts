@@ -10,8 +10,13 @@ export function useTasbih() {
     return { value, update, saved: saved ?? {} };
 }
 
-export type Khatma = { pages: number; daily: number };
-export const KHATMA_DEFAULTS: Khatma = { pages: 0, daily: 20 };
+export type Khatma = { pages: number; daily: number; day: string; todayPages: number };
+export const KHATMA_DEFAULTS: Khatma = { pages: 0, daily: 20, day: '', todayPages: 0 };
+
+/** The day the counters belong to, so a new day starts from zero without a timer. */
+export function todayKey(date = new Date()) {
+    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
 export const TOTAL_PAGES = 604;
 // End page of each of the thirty juz in the Madani mushaf.
 export const JUZ_ENDS = [22, 42, 62, 82, 102, 122, 142, 162, 182, 202, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582, 604];
@@ -20,7 +25,13 @@ export function useKhatma() {
     const [stored, setStored, saved] = useLocalState<Partial<Khatma>>('deen.khatma.v1', KHATMA_DEFAULTS);
     const value: Khatma = { ...KHATMA_DEFAULTS, ...(stored ?? {}) };
     const update = (patch: Partial<Khatma>) => setStored({ ...value, ...patch });
-    return { value, update, saved: saved ?? {} };
+    /** Counts a page as read today and keeps the khatma position at the furthest page. */
+    const markRead = (page: number) => {
+        const day = todayKey();
+        const todayPages = (value.day === day ? value.todayPages : 0) + 1;
+        setStored({ ...value, day, todayPages, pages: Math.max(value.pages, page) });
+    };
+    return { value, update, markRead, saved: saved ?? {} };
 }
 
 export type MemoriseChoice = { surah: number; ayah: number; reciter: string };

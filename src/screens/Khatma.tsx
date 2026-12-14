@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardTitle, Chips, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { ar, percentText } from '../lib/format';
-import { JUZ_ENDS, TOTAL_PAGES, useKhatma } from '../lib/store';
+import { JUZ_ENDS, TOTAL_PAGES, todayKey, useKhatma } from '../lib/store';
 
 const DAILY = [
     { id: 5, label: '5 صفحات' },
@@ -18,10 +18,22 @@ export default function Khatma() {
     const remaining = TOTAL_PAGES - pages;
     const days = value.daily > 0 ? Math.ceil(remaining / value.daily) : 0;
     const step = (delta: number) => update({ pages: Math.min(TOTAL_PAGES, Math.max(0, pages + delta)) });
+    const todayPages = value.day === todayKey() ? value.todayPages : 0;
+    const todayLeft = Math.max(0, value.daily - todayPages);
 
     return (
         <>
             <RouteTabs items={QURAN_TABS} />
+
+            <Card className="deen-khatma">
+                <p className="deen-next-label">النهاردة</p>
+                <p className="deen-khatma-percent">
+                    {remaining === 0 ? 'ختمت' : todayLeft === 0 ? 'خلصت ورد النهاردة ✓' : `${ar(todayLeft)} صفحة عليك`}
+                </p>
+                <p className="deen-next-count">
+                    {`قرأت النهاردة ${ar(todayPages)} من ${ar(value.daily)} صفحة · آخر صفحة وقفت عندها ${ar(pages)}`}
+                </p>
+            </Card>
 
             <Card className="deen-khatma">
                 <p className="deen-next-label">تقدمك في الختمة</p>
