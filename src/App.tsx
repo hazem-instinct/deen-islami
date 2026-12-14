@@ -1,21 +1,25 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { FileCard, NavLink, Route, Routes } from './shim';
 import { SettingsProvider } from './lib/settings';
 import { gregorianText, hijriText } from './lib/format';
 import { useNow } from './lib/useNow';
 import { APP_VERSION, useAppUpdate } from './lib/updates';
-import { usePrayerAudioEngine } from './lib/prayerAudio';
 import Home from './screens/Home';
-import Prayer from './screens/Prayer';
-import Qibla from './screens/Qibla';
-import Tasbih from './screens/Tasbih';
-import Khatma from './screens/Khatma';
-import Memorise from './screens/Memorise';
-import Quiz from './screens/Quiz';
-import { MushafList, MushafRead } from './screens/Mushaf';
-import Listen from './screens/Listen';
-import Adhkar from './screens/Adhkar';
-import Duas from './screens/Duas';
+
+/* The home screen is the only screen that has to be in the first download. Everything
+   else arrives the moment he opens it, so opening the app does not carry the mushaf,
+   the recitation player or the adhan engine. */
+const Prayer = lazy(() => import('./screens/Prayer'));
+const Qibla = lazy(() => import('./screens/Qibla'));
+const Tasbih = lazy(() => import('./screens/Tasbih'));
+const Khatma = lazy(() => import('./screens/Khatma'));
+const Memorise = lazy(() => import('./screens/Memorise'));
+const Quiz = lazy(() => import('./screens/Quiz'));
+const MushafList = lazy(() => import('./screens/Mushaf').then((mod) => ({ default: mod.MushafList })));
+const MushafRead = lazy(() => import('./screens/Mushaf').then((mod) => ({ default: mod.MushafRead })));
+const Listen = lazy(() => import('./screens/Listen'));
+const Adhkar = lazy(() => import('./screens/Adhkar'));
+const Duas = lazy(() => import('./screens/Duas'));
 
 const TABS = [
     { to: '/', label: 'الرئيسية', end: true },
@@ -26,10 +30,16 @@ const TABS = [
     { to: '/adhkar', label: 'الأذكار' },
 ];
 
-function PrayerAudioEngine() {
-    usePrayerAudioEngine();
-    return null;
-}
+/** The adhan engine is not needed to draw the first screen, so it loads after it. */
+const PrayerAudioEngine = lazy(async () => {
+    const mod = await import('./lib/prayerAudio');
+    return {
+        default: function Engine() {
+            mod.usePrayerAudioEngine();
+            return null;
+        },
+    };
+});
 
 export function App() {
     const now = useNow(60000);
@@ -58,8 +68,11 @@ export function App() {
 
                 <main className="deen-main">
                     <SettingsProvider>
-                        <PrayerAudioEngine />
-                        <Routes>
+                        <Suspense fallback={null}>
+                            <PrayerAudioEngine />
+                        </Suspense>
+                        <Suspense fallback={null}>
+                            <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/salah" element={<Prayer />} />
                             <Route path="/qibla" element={<Qibla />} />
@@ -72,7 +85,8 @@ export function App() {
                             <Route path="/quran/quiz" element={<Quiz />} />
                             <Route path="/adhkar" element={<Adhkar />} />
                             <Route path="/adhkar/duas" element={<Duas />} />
-                        </Routes>
+                            </Routes>
+                        </Suspense>
                     </SettingsProvider>
                 </main>
 

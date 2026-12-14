@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']});
+const p = await b.newPage();
+await p.setViewport({width:412,height:1500,deviceScaleFactor:2, hasTouch:true, isMobile:true});
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+await p.goto('https://hazem-instinct.github.io/deen-islami/?cb='+Date.now()+'#/quran/listen',{waitUntil:'networkidle2',timeout:45000});
+await wait(2500);
+await p.evaluate(()=>document.querySelector('.deen-dl-sheikh')?.scrollIntoView({block:'start'}));
+await wait(600);
+await p.screenshot({path:'/downloads/listen-v41-sheikhs.png'});
+const info = await p.evaluate(()=>({names:[...document.querySelectorAll('.deen-listen-item')].map(e=>e.innerText.trim()), ctl:document.querySelector('.deen-dl-sheikh')?.innerText.replace(/\n/g,' | '), ver:document.body.innerText.match(/النسخة\s*v\d+/)?.[0]||''}));
+console.log(JSON.stringify(info));
+await b.close();

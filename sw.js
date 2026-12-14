@@ -1,8 +1,10 @@
-const VERSION = 'v41';
+const VERSION = 'v42';
 const CACHE = `deen-islami-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
-const SHELL = ['./', './index.html', './main.js', './main.css', './mushaf.woff2', './tajweed.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// tajweed.json is 1.7 MB and only the mushaf needs it: it is cached when he opens the reader,
+// not while the app is starting.
+const SHELL = ['./', './index.html', './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // The app itself: always ask the network first so a new build lands without a manual reopen.
 const FRESH = ['main.js', 'main.css'];
 
