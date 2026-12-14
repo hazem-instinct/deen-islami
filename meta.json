@@ -1,0 +1,1737 @@
+{
+  "inputs": {
+    "node_modules/react/cjs/react.production.min.js": {
+      "bytes": 6930,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/react/index.js": {
+      "bytes": 190,
+      "imports": [
+        {
+          "path": "node_modules/react/cjs/react.production.min.js",
+          "kind": "require-call",
+          "original": "./cjs/react.production.min.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/scheduler/cjs/scheduler.production.min.js": {
+      "bytes": 4235,
+      "imports": [],
+      "format": "cjs"
+    },
+    "node_modules/scheduler/index.js": {
+      "bytes": 198,
+      "imports": [
+        {
+          "path": "node_modules/scheduler/cjs/scheduler.production.min.js",
+          "kind": "require-call",
+          "original": "./cjs/scheduler.production.min.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/react-dom/cjs/react-dom.production.min.js": {
+      "bytes": 131685,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "require-call",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/scheduler/index.js",
+          "kind": "require-call",
+          "original": "scheduler"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/react-dom/index.js": {
+      "bytes": 1363,
+      "imports": [
+        {
+          "path": "node_modules/react-dom/cjs/react-dom.production.min.js",
+          "kind": "require-call",
+          "original": "./cjs/react-dom.production.min.js"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/react-dom/client.js": {
+      "bytes": 619,
+      "imports": [
+        {
+          "path": "node_modules/react-dom/index.js",
+          "kind": "require-call",
+          "original": "react-dom"
+        }
+      ],
+      "format": "cjs"
+    },
+    "node_modules/@remix-run/router/dist/router.js": {
+      "bytes": 198208,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/react-router/dist/index.js": {
+      "bytes": 60628,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/@remix-run/router/dist/router.js",
+          "kind": "import-statement",
+          "original": "@remix-run/router"
+        },
+        {
+          "path": "node_modules/@remix-run/router/dist/router.js",
+          "kind": "import-statement",
+          "original": "@remix-run/router"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/react-router-dom/dist/index.js": {
+      "bytes": 56504,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/react-dom/index.js",
+          "kind": "import-statement",
+          "original": "react-dom"
+        },
+        {
+          "path": "node_modules/react-router/dist/index.js",
+          "kind": "import-statement",
+          "original": "react-router"
+        },
+        {
+          "path": "node_modules/react-router/dist/index.js",
+          "kind": "import-statement",
+          "original": "react-router"
+        },
+        {
+          "path": "node_modules/@remix-run/router/dist/router.js",
+          "kind": "import-statement",
+          "original": "@remix-run/router"
+        },
+        {
+          "path": "node_modules/@remix-run/router/dist/router.js",
+          "kind": "import-statement",
+          "original": "@remix-run/router"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/shim.tsx": {
+      "bytes": 1387,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/react-router-dom/dist/index.js",
+          "kind": "import-statement",
+          "original": "react-router-dom"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/data/cities.ts": {
+      "bytes": 5093,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/settings.tsx": {
+      "bytes": 2375,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        },
+        {
+          "path": "src/data/cities.ts",
+          "kind": "import-statement",
+          "original": "../data/cities"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/format.ts": {
+      "bytes": 2178,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/useNow.ts": {
+      "bytes": 394,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/updates.ts": {
+      "bytes": 2922,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/components/ui.tsx": {
+      "bytes": 2687,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/prayer.ts": {
+      "bytes": 8574,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/qibla.ts": {
+      "bytes": 1272,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/store.ts": {
+      "bytes": 3436,
+      "imports": [
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/data/quiz.ts": {
+      "bytes": 4162,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/screens/Home.tsx": {
+      "bytes": 6472,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/lib/prayer.ts",
+          "kind": "import-statement",
+          "original": "../lib/prayer"
+        },
+        {
+          "path": "src/lib/qibla.ts",
+          "kind": "import-statement",
+          "original": "../lib/qibla"
+        },
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "../lib/settings"
+        },
+        {
+          "path": "src/lib/useNow.ts",
+          "kind": "import-statement",
+          "original": "../lib/useNow"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        },
+        {
+          "path": "src/data/quiz.ts",
+          "kind": "import-statement",
+          "original": "../data/quiz"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/location.ts": {
+      "bytes": 13663,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "<runtime>",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/prayerAudio.ts": {
+      "bytes": 10052,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/lib/prayer.ts",
+          "kind": "import-statement",
+          "original": "./prayer"
+        },
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "./settings"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Prayer.tsx": {
+      "bytes": 10320,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/lib/qibla.ts",
+          "kind": "import-statement",
+          "original": "../lib/qibla"
+        },
+        {
+          "path": "src/lib/prayer.ts",
+          "kind": "import-statement",
+          "original": "../lib/prayer"
+        },
+        {
+          "path": "src/data/cities.ts",
+          "kind": "import-statement",
+          "original": "../data/cities"
+        },
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "../lib/settings"
+        },
+        {
+          "path": "src/lib/location.ts",
+          "kind": "import-statement",
+          "original": "../lib/location"
+        },
+        {
+          "path": "src/lib/useNow.ts",
+          "kind": "import-statement",
+          "original": "../lib/useNow"
+        },
+        {
+          "path": "src/lib/prayerAudio.ts",
+          "kind": "import-statement",
+          "original": "../lib/prayerAudio"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Qibla.tsx": {
+      "bytes": 8459,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/lib/qibla.ts",
+          "kind": "import-statement",
+          "original": "../lib/qibla"
+        },
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "../lib/settings"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Tasbih.tsx": {
+      "bytes": 4121,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Khatma.tsx": {
+      "bytes": 6448,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/data/quran.json": {
+      "bytes": 1388912,
+      "imports": []
+    },
+    "src/data/adhkar.json": {
+      "bytes": 11076,
+      "imports": []
+    },
+    "src/data/duas.json": {
+      "bytes": 23097,
+      "imports": []
+    },
+    "src/data/index.ts": {
+      "bytes": 1072,
+      "imports": [
+        {
+          "path": "src/data/quran.json",
+          "kind": "import-statement",
+          "original": "./quran.json"
+        },
+        {
+          "path": "src/data/adhkar.json",
+          "kind": "import-statement",
+          "original": "./adhkar.json"
+        },
+        {
+          "path": "src/data/duas.json",
+          "kind": "import-statement",
+          "original": "./duas.json"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/data/reciters.ts": {
+      "bytes": 2618,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/quranAudio.ts": {
+      "bytes": 4058,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/recite.ts": {
+      "bytes": 14621,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Memorise.tsx": {
+      "bytes": 13466,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/index.ts",
+          "kind": "import-statement",
+          "original": "../data"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        },
+        {
+          "path": "src/data/reciters.ts",
+          "kind": "import-statement",
+          "original": "../data/reciters"
+        },
+        {
+          "path": "src/lib/quranAudio.ts",
+          "kind": "import-statement",
+          "original": "../lib/quranAudio"
+        },
+        {
+          "path": "src/lib/recite.ts",
+          "kind": "import-statement",
+          "original": "../lib/recite"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Quiz.tsx": {
+      "bytes": 4089,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/quiz.ts",
+          "kind": "import-statement",
+          "original": "../data/quiz"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/tafsir.ts": {
+      "bytes": 2767,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/data/quranPages.json": {
+      "bytes": 4644,
+      "imports": []
+    },
+    "src/screens/Mushaf.tsx": {
+      "bytes": 50126,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "../shim"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/index.ts",
+          "kind": "import-statement",
+          "original": "../data"
+        },
+        {
+          "path": "src/data/reciters.ts",
+          "kind": "import-statement",
+          "original": "../data/reciters"
+        },
+        {
+          "path": "src/lib/quranAudio.ts",
+          "kind": "import-statement",
+          "original": "../lib/quranAudio"
+        },
+        {
+          "path": "src/lib/tafsir.ts",
+          "kind": "import-statement",
+          "original": "../lib/tafsir"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        },
+        {
+          "path": "src/data/quranPages.json",
+          "kind": "import-statement",
+          "original": "../data/quranPages.json"
+        },
+        {
+          "path": "src/lib/recite.ts",
+          "kind": "import-statement",
+          "original": "../lib/recite"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/offline.ts": {
+      "bytes": 18045,
+      "imports": [
+        {
+          "path": "src/lib/quranAudio.ts",
+          "kind": "import-statement",
+          "original": "./quranAudio"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Listen.tsx": {
+      "bytes": 28510,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/data/index.ts",
+          "kind": "import-statement",
+          "original": "../data"
+        },
+        {
+          "path": "src/data/reciters.ts",
+          "kind": "import-statement",
+          "original": "../data/reciters"
+        },
+        {
+          "path": "src/lib/quranAudio.ts",
+          "kind": "import-statement",
+          "original": "../lib/quranAudio"
+        },
+        {
+          "path": "src/lib/offline.ts",
+          "kind": "import-statement",
+          "original": "../lib/offline"
+        },
+        {
+          "path": "src/lib/store.ts",
+          "kind": "import-statement",
+          "original": "../lib/store"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Adhkar.tsx": {
+      "bytes": 3113,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/index.ts",
+          "kind": "import-statement",
+          "original": "../data"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/screens/Duas.tsx": {
+      "bytes": 3109,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/index.ts",
+          "kind": "import-statement",
+          "original": "../data"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/App.tsx": {
+      "bytes": 5346,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "./shim"
+        },
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "./lib/settings"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "./lib/format"
+        },
+        {
+          "path": "src/lib/useNow.ts",
+          "kind": "import-statement",
+          "original": "./lib/useNow"
+        },
+        {
+          "path": "src/lib/updates.ts",
+          "kind": "import-statement",
+          "original": "./lib/updates"
+        },
+        {
+          "path": "src/screens/Home.tsx",
+          "kind": "import-statement",
+          "original": "./screens/Home"
+        },
+        {
+          "path": "src/screens/Prayer.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Prayer"
+        },
+        {
+          "path": "src/screens/Qibla.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Qibla"
+        },
+        {
+          "path": "src/screens/Tasbih.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Tasbih"
+        },
+        {
+          "path": "src/screens/Khatma.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Khatma"
+        },
+        {
+          "path": "src/screens/Memorise.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Memorise"
+        },
+        {
+          "path": "src/screens/Quiz.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Quiz"
+        },
+        {
+          "path": "src/screens/Mushaf.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Mushaf"
+        },
+        {
+          "path": "src/screens/Mushaf.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Mushaf"
+        },
+        {
+          "path": "src/screens/Listen.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Listen"
+        },
+        {
+          "path": "src/screens/Adhkar.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Adhkar"
+        },
+        {
+          "path": "src/screens/Duas.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Duas"
+        },
+        {
+          "path": "src/lib/prayerAudio.ts",
+          "kind": "dynamic-import",
+          "original": "./lib/prayerAudio"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/lib/reminder-voice.js": {
+      "bytes": 1634,
+      "imports": []
+    },
+    "src/style.css": {
+      "bytes": 54222,
+      "imports": []
+    },
+    "src/lib/offline-kit.js": {
+      "bytes": 14960,
+      "imports": []
+    },
+    "src/main.tsx": {
+      "bytes": 970,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/react-dom/client.js",
+          "kind": "import-statement",
+          "original": "react-dom/client"
+        },
+        {
+          "path": "src/shim.tsx",
+          "kind": "import-statement",
+          "original": "./shim"
+        },
+        {
+          "path": "src/App.tsx",
+          "kind": "import-statement",
+          "original": "./App"
+        },
+        {
+          "path": "src/lib/reminder-voice.js",
+          "kind": "import-statement",
+          "original": "./lib/reminder-voice.js"
+        },
+        {
+          "path": "src/style.css",
+          "kind": "import-statement",
+          "original": "./style.css"
+        },
+        {
+          "path": "src/lib/offline-kit.js",
+          "kind": "dynamic-import",
+          "original": "./lib/offline-kit.js"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "chunk-UVERSI4O.js": {
+      "imports": [
+        {
+          "path": "chunk-5CBKSAKL.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-USN6VK5K.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-UKWO4KVF.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "MushafList",
+        "MushafRead"
+      ],
+      "entryPoint": "src/screens/Mushaf.tsx",
+      "inputs": {
+        "src/screens/Mushaf.tsx": {
+          "bytesInOutput": 30744
+        },
+        "src/lib/tafsir.ts": {
+          "bytesInOutput": 1318
+        },
+        "src/data/quranPages.json": {
+          "bytesInOutput": 4652
+        }
+      },
+      "bytes": 37120
+    },
+    "chunk-QEFSO6P7.js": {
+      "imports": [
+        {
+          "path": "chunk-USN6VK5K.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-UKWO4KVF.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Listen.tsx",
+      "inputs": {
+        "src/screens/Listen.tsx": {
+          "bytesInOutput": 14894
+        },
+        "src/lib/offline.ts": {
+          "bytesInOutput": 6170
+        }
+      },
+      "bytes": 21420
+    },
+    "chunk-DME72DPC.js": {
+      "imports": [
+        {
+          "path": "chunk-UKWO4KVF.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Adhkar.tsx",
+      "inputs": {
+        "src/screens/Adhkar.tsx": {
+          "bytesInOutput": 2793
+        }
+      },
+      "bytes": 2970
+    },
+    "chunk-YRZUBKKF.js": {
+      "imports": [
+        {
+          "path": "chunk-UKWO4KVF.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Duas.tsx",
+      "inputs": {
+        "src/screens/Duas.tsx": {
+          "bytesInOutput": 2252
+        }
+      },
+      "bytes": 2450
+    },
+    "chunk-SDUOAXVF.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/lib/offline-kit.js",
+      "inputs": {
+        "src/lib/offline-kit.js": {
+          "bytesInOutput": 7973
+        }
+      },
+      "bytes": 7974
+    },
+    "main.js": {
+      "imports": [
+        {
+          "path": "chunk-IMVEGZZW.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-4EEI3FSU.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-DZHKGCDP.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-2LOVCCSN.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-TONB7A7Z.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-LNFMUZHJ.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-C5LK4RFQ.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-JLXUT4X2.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-JTATNIJE.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-MTPYB24J.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-JKBP2GRB.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-UVERSI4O.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-UVERSI4O.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-QEFSO6P7.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-DME72DPC.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-YRZUBKKF.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-ABB56OIE.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-SDUOAXVF.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "src/main.tsx",
+      "cssBundle": "main.css",
+      "inputs": {
+        "node_modules/react-dom/client.js": {
+          "bytesInOutput": 100
+        },
+        "src/main.tsx": {
+          "bytesInOutput": 293
+        },
+        "src/App.tsx": {
+          "bytesInOutput": 4908
+        },
+        "src/lib/updates.ts": {
+          "bytesInOutput": 1157
+        },
+        "src/screens/Home.tsx": {
+          "bytesInOutput": 5812
+        },
+        "src/lib/reminder-voice.js": {
+          "bytesInOutput": 552
+        },
+        "src/style.css": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 13320
+    },
+    "chunk-ABB56OIE.js": {
+      "imports": [
+        {
+          "path": "chunk-F5JBMB74.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-4EEI3FSU.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-2LOVCCSN.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "ADHANS",
+        "DUA_SRC",
+        "PRAYER_AUDIO_DEFAULTS",
+        "adhanById",
+        "askNotificationPermission",
+        "readPrayerAudio",
+        "stopPreview",
+        "togglePreview",
+        "useAudioPreview",
+        "usePrayerAudioEngine",
+        "writePrayerAudio"
+      ],
+      "entryPoint": "src/lib/prayerAudio.ts",
+      "inputs": {},
+      "bytes": 372
+    },
+    "chunk-LNFMUZHJ.js": {
+      "imports": [
+        {
+          "path": "chunk-IMVEGZZW.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-F5JBMB74.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-4EEI3FSU.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-DZHKGCDP.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-2LOVCCSN.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Prayer.tsx",
+      "inputs": {
+        "src/screens/Prayer.tsx": {
+          "bytesInOutput": 8372
+        },
+        "src/lib/location.ts": {
+          "bytesInOutput": 9205
+        }
+      },
+      "bytes": 18034
+    },
+    "chunk-IMVEGZZW.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a"
+      ],
+      "inputs": {
+        "src/lib/useNow.ts": {
+          "bytesInOutput": 168
+        }
+      },
+      "bytes": 226
+    },
+    "chunk-F5JBMB74.js": {
+      "imports": [
+        {
+          "path": "chunk-4EEI3FSU.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-2LOVCCSN.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k"
+      ],
+      "inputs": {
+        "src/lib/prayerAudio.ts": {
+          "bytesInOutput": 5059
+        }
+      },
+      "bytes": 5293
+    },
+    "chunk-4EEI3FSU.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "inputs": {
+        "src/lib/prayer.ts": {
+          "bytesInOutput": 4218
+        }
+      },
+      "bytes": 4269
+    },
+    "chunk-C5LK4RFQ.js": {
+      "imports": [
+        {
+          "path": "chunk-DZHKGCDP.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-2LOVCCSN.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Qibla.tsx",
+      "inputs": {
+        "src/screens/Qibla.tsx": {
+          "bytesInOutput": 6871
+        }
+      },
+      "bytes": 7095
+    },
+    "chunk-DZHKGCDP.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c"
+      ],
+      "inputs": {
+        "src/lib/qibla.ts": {
+          "bytesInOutput": 892
+        }
+      },
+      "bytes": 922
+    },
+    "chunk-2LOVCCSN.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "inputs": {
+        "src/data/cities.ts": {
+          "bytesInOutput": 5298
+        },
+        "src/lib/settings.tsx": {
+          "bytesInOutput": 762
+        }
+      },
+      "bytes": 6153
+    },
+    "chunk-JLXUT4X2.js": {
+      "imports": [
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Tasbih.tsx",
+      "inputs": {
+        "src/screens/Tasbih.tsx": {
+          "bytesInOutput": 3754
+        }
+      },
+      "bytes": 3931
+    },
+    "chunk-JTATNIJE.js": {
+      "imports": [
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Khatma.tsx",
+      "inputs": {
+        "src/screens/Khatma.tsx": {
+          "bytesInOutput": 6151
+        }
+      },
+      "bytes": 6365
+    },
+    "chunk-MTPYB24J.js": {
+      "imports": [
+        {
+          "path": "chunk-5CBKSAKL.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-USN6VK5K.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-UKWO4KVF.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-F457JIQE.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Memorise.tsx",
+      "inputs": {
+        "src/screens/Memorise.tsx": {
+          "bytesInOutput": 12303
+        }
+      },
+      "bytes": 12635
+    },
+    "chunk-5CBKSAKL.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "inputs": {
+        "src/lib/recite.ts": {
+          "bytesInOutput": 6195
+        }
+      },
+      "bytes": 6286
+    },
+    "chunk-USN6VK5K.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i"
+      ],
+      "inputs": {
+        "src/data/reciters.ts": {
+          "bytesInOutput": 3133
+        },
+        "src/lib/quranAudio.ts": {
+          "bytesInOutput": 1606
+        }
+      },
+      "bytes": 4811
+    },
+    "chunk-UKWO4KVF.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "inputs": {
+        "src/data/quran.json": {
+          "bytesInOutput": 3962945
+        },
+        "src/data/adhkar.json": {
+          "bytesInOutput": 29149
+        },
+        "src/data/duas.json": {
+          "bytesInOutput": 59333
+        },
+        "src/data/index.ts": {
+          "bytesInOutput": 283
+        }
+      },
+      "bytes": 4051761
+    },
+    "chunk-F457JIQE.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h"
+      ],
+      "inputs": {
+        "src/lib/store.ts": {
+          "bytesInOutput": 1180
+        }
+      },
+      "bytes": 1280
+    },
+    "chunk-JKBP2GRB.js": {
+      "imports": [
+        {
+          "path": "chunk-TONB7A7Z.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-X6S2EC5B.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "src/screens/Quiz.tsx",
+      "inputs": {
+        "src/screens/Quiz.tsx": {
+          "bytesInOutput": 2597
+        }
+      },
+      "bytes": 2774
+    },
+    "chunk-TONB7A7Z.js": {
+      "imports": [],
+      "exports": [
+        "a"
+      ],
+      "inputs": {
+        "src/data/quiz.ts": {
+          "bytesInOutput": 7497
+        }
+      },
+      "bytes": 7513
+    },
+    "chunk-X6S2EC5B.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l",
+        "m",
+        "n"
+      ],
+      "inputs": {
+        "src/lib/format.ts": {
+          "bytesInOutput": 1263
+        },
+        "src/components/ui.tsx": {
+          "bytesInOutput": 1724
+        }
+      },
+      "bytes": 3143
+    },
+    "chunk-ZYIMMS4B.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l"
+      ],
+      "inputs": {
+        "node_modules/react/cjs/react.production.min.js": {
+          "bytesInOutput": 6569
+        },
+        "node_modules/react/index.js": {
+          "bytesInOutput": 51
+        },
+        "node_modules/scheduler/cjs/scheduler.production.min.js": {
+          "bytesInOutput": 3977
+        },
+        "node_modules/scheduler/index.js": {
+          "bytesInOutput": 51
+        },
+        "node_modules/react-dom/cjs/react-dom.production.min.js": {
+          "bytesInOutput": 129585
+        },
+        "node_modules/react-dom/index.js": {
+          "bytesInOutput": 262
+        },
+        "node_modules/react-router-dom/dist/index.js": {
+          "bytesInOutput": 4317
+        },
+        "node_modules/react-router/dist/index.js": {
+          "bytesInOutput": 9780
+        },
+        "node_modules/@remix-run/router/dist/router.js": {
+          "bytesInOutput": 9339
+        },
+        "src/shim.tsx": {
+          "bytesInOutput": 410
+        }
+      },
+      "bytes": 166892
+    },
+    "main.css": {
+      "imports": [],
+      "inputs": {
+        "src/style.css": {
+          "bytesInOutput": 39816
+        }
+      },
+      "bytes": 39817
+    }
+  }
+}

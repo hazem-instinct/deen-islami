@@ -1,4 +1,4 @@
-const VERSION = 'v42';
+const VERSION = 'v43';
 const CACHE = `deen-islami-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -12,8 +12,19 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches
             .open(CACHE)
-            .then((cache) => cache.addAll(SHELL))
-            .catch(() => undefined)
+            // chunks.json lists the entry's own chunks, written by the build, so an offline
+            // start has everything the first screen needs
+            .then((cache) =>
+                cache
+                    .addAll(SHELL)
+                    .catch(() => undefined)
+                    .then(() =>
+                        fetch('./chunks.json', { cache: 'no-cache' })
+                            .then((response) => (response.ok ? response.json() : []))
+                            .then((list) => (Array.isArray(list) && list.length ? cache.addAll(list).catch(() => undefined) : undefined))
+                            .catch(() => undefined),
+                    ),
+            )
             .then(() => self.skipWaiting()),
     );
 });
