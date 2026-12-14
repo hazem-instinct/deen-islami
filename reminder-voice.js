@@ -1,11 +1,11 @@
-/* The reminder before the adhan, in a real muezzin's voice.
+/* The reminder before the adhan, in a real voice.
 
    The app asks the device to say «اقتربت صلاة الفجر» and so on. This plays a real
-   recording of عبد الباسط عبد الصمد calling «حي على الصلاة» from the Cairo adhan the
-   app already streams, and leaves every other utterance untouched. If the recording
+   recording of a muezzin announcing «اقتربت الصلاة» instead, and leaves every other
+   utterance untouched. The prayer name is in the notification text. If the recording
    cannot play, the device voice still says the reminder. */
 (function () {
-    var CLIP = 'https://archive.org/download/Athan_Mawsoa_mp3/025.mp3#t=93.8,102.1';
+    var CLIP = 'https://archive.org/download/eqtrabt_elsalat_2_202508/eqtrabt_elsalat_2.mp3';
     var synth = window.speechSynthesis;
     if (!synth || typeof window.SpeechSynthesisUtterance === 'undefined') return;
     var speak = synth.speak.bind(synth);
