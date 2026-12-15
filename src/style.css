@@ -3120,3 +3120,25 @@ a.deen-button {
 .deen-shell[data-theme='dark'] .deen-listen-entry {
     background: var(--deen-card);
 }
+
+/* ask: source-first search */
+.deen-ask-form { display: flex; gap: 8px; margin-top: 12px; }
+.deen-ask-input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--deen-line, #e2e6e4); background: var(--deen-input, #fff);
+    color: inherit; font: inherit; font-size: 16px;
+}
+.deen-ask-input:focus { outline: 2px solid #2f6b5e; outline-offset: 1px; }
+.deen-ask-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.deen-ask-chip {
+    border: 1px solid #cfdcd7; background: transparent; color: inherit; border-radius: 999px;
+    padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.deen-ask-chip:hover { background: #eef4f2; }
+.deen-ask-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+.deen-ask-item { border-top: 1px solid var(--deen-line, #e6e9e7); padding-top: 12px; }
+.deen-ask-item:first-child { border-top: 0; padding-top: 0; }
+.deen-ask-ayah { font-size: 19px; line-height: 2; margin: 0 0 6px; font-family: 'Amiri Quran', 'Traditional Arabic', serif; }
+.deen-ask-ref { margin: 0 0 6px; font-size: 13px; color: #2f6b5e; font-weight: 600; }
+.deen-ask-tafsir { margin: 0; font-size: 15px; line-height: 1.85; }
+.deen-ask-tafsir.is-muted { color: #6b7a75; }

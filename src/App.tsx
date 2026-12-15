@@ -21,6 +21,7 @@ const MushafRead = lazy(() => import('./screens/Mushaf').then((mod) => ({ defaul
 const Listen = lazy(() => import('./screens/Listen'));
 const Adhkar = lazy(() => import('./screens/Adhkar'));
 const Duas = lazy(() => import('./screens/Duas'));
+const Ask = lazy(() => import('./screens/Ask'));
 
 const TABS = [
     { to: '/', label: 'الرئيسية', end: true },
@@ -29,6 +30,7 @@ const TABS = [
     { to: '/quran', label: 'القرآن' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
+    { to: '/ask', label: 'اسأل' },
 ];
 
 /** The adhan engine is not needed to draw the first screen, so it loads after it. */
@@ -91,6 +93,7 @@ function Shell() {
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/salah" element={<Prayer />} />
+                            <Route path="/ask" element={<Ask />} />
                             <Route path="/qibla" element={<Qibla />} />
                             <Route path="/tasbih" element={<Tasbih />} />
                             <Route path="/quran" element={<Khatma />} />
