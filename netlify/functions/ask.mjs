@@ -232,15 +232,19 @@ export default async (request) => {
     const words = normalizeArabic(question)
         .split(' ')
         .filter((word) => word.length > 2 && !STOP.has(word));
+    /* The ayah leads the answer only when the question's own words land in it twice over;
+       a single shared word is how "الغيبة" ends up answered by a verse about "الغيب". */
+    const bare = (word) => word.replace(/^ال/, '');
+    const asked = words.map(bare);
     const scored = quran
         .filter((item) => item.summary)
         .map((item, order) => {
-            const text = normalizeArabic(`${item.text} ${item.summary}`);
-            const hits = words.filter((word) => text.includes(word)).length;
+            const bag = new Set(normalizeArabic(`${item.text} ${item.summary}`).split(' ').filter(Boolean).map(bare));
+            const hits = asked.filter((word) => bag.has(word)).length;
             return { item, order, hits };
         })
         .sort((a, b) => b.hits - a.hits || a.order - b.order);
-    const first = scored.length ? scored[0].item : null;
+    const first = scored.length && scored[0].hits >= 2 ? scored[0].item : null;
     if (first) answer.push({ n: 1, from: `${WORKS.maysir.name} — ${first.s}:${first.a}`, text: first.summary });
     const shown = hadith.map((item) => ({ ...item, r: shortRef(item.r) }));
     const topHadith = shown.find((item) => item.e);
