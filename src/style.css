@@ -131,7 +131,7 @@ body {
     padding: 0 14px;
     border: 1px solid var(--deen-line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     text-decoration: none;
     font-size: 15px;
@@ -297,7 +297,7 @@ body {
     padding: 12px 14px;
     border: 1px solid var(--deen-line);
     border-radius: 16px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     text-decoration: none;
     color: inherit;
 }
@@ -325,7 +325,7 @@ body {
     padding: 0 14px;
     border: 1px solid var(--deen-line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font: inherit;
     font-size: 15px;
@@ -357,7 +357,7 @@ body {
     padding: 0 12px;
     border: 1px solid var(--deen-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     font-size: 16px;
     color: var(--ds-ink);
@@ -388,7 +388,7 @@ body {
 }
 
 .deen-button.is-quiet {
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--deen-accent);
 }
 
@@ -452,7 +452,7 @@ body {
     padding: 0 16px;
     border: 1px solid var(--deen-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--deen-accent);
     font-size: 15px;
     font-weight: 600;
@@ -647,7 +647,7 @@ body {
     padding: 14px 14px;
     border: 1px solid var(--deen-line);
     border-radius: 14px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: inherit;
     font: inherit;
     text-align: start;
@@ -838,7 +838,7 @@ body {
     min-height: 44px;
     border: 1px solid var(--deen-line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     font-size: 15px;
     color: var(--ds-ink-2);
@@ -864,7 +864,7 @@ body {
     min-width: 48px;
     border: 1px solid var(--deen-line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     font-size: 15px;
     color: var(--deen-accent);
@@ -965,7 +965,7 @@ body {
     padding: 10px 14px;
     border: 1px solid var(--deen-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     font-size: 16px;
     color: var(--ds-ink);
@@ -1025,7 +1025,7 @@ body {
     padding: 14px 16px;
     border: 1px solid var(--deen-line);
     border-radius: 16px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     color: inherit;
     text-align: start;
@@ -1092,7 +1092,7 @@ body {
 .deen-chapter {
     border: 1px solid var(--deen-line);
     border-radius: 16px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     overflow: hidden;
 }
 
@@ -1173,7 +1173,7 @@ body {
     margin-bottom: 12px;
     border: 1px solid var(--deen-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font: inherit;
     font-size: 16px;
     color: var(--ds-ink);
@@ -1479,7 +1479,7 @@ body {
 }
 
 .deen-sheet .deen-button-ghost {
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--deen-accent);
     border: 1px solid #cfe3da;
 }
@@ -1677,7 +1677,7 @@ body.deen-reading .deen-leaf {
     border: 1px solid #cfe3da;
     border-radius: 999px;
     padding: 5px 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
 }
 
 .deen-reader-title {
@@ -2268,7 +2268,7 @@ body.deen-reading .deen-shell {
     padding: 10px 0;
     border: 1px solid #e2ddd2;
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     font-family: inherit;
     font-size: 14px;
     color: var(--ds-ink);
@@ -2479,7 +2479,7 @@ body.deen-reading .deen-shell {
     height: 44px;
     border: 1px solid var(--deen-line);
     border-radius: 50%;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
 }
 
@@ -2498,7 +2498,7 @@ body.deen-reading .deen-shell {
     min-height: 40px;
     border: 1px solid var(--deen-line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font: inherit;
     font-size: 14px;
@@ -2687,7 +2687,7 @@ body.deen-reading .deen-update {
     margin-left: 4px;
     border: 1px solid var(--deen-line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font: inherit;
     font-size: 15px;
@@ -2741,7 +2741,7 @@ body.deen-reading .deen-update {
     padding: 8px 10px;
     border: 1px solid var(--deen-accent);
     border-radius: 12px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     box-shadow: 0 8px 20px rgba(37, 31, 33, 0.16);
     font-size: 13px;
     color: var(--ds-ink-2);
@@ -2800,7 +2800,7 @@ body.deen-reading .deen-update {
     min-height: 38px;
     border: 1px solid var(--deen-accent);
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--deen-accent);
     font: inherit;
     font-size: 14px;
@@ -2821,7 +2821,7 @@ body.deen-reading .deen-update {
 
 .deen-dl-sheikh-btn.is-quiet {
     border: 1px solid var(--deen-line);
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font-weight: 400;
 }
@@ -2873,7 +2873,7 @@ body.deen-reading .deen-update {
     min-height: 34px;
     border: 1px solid var(--deen-line);
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-4);
     font: inherit;
     font-size: 14px;
@@ -2897,7 +2897,7 @@ body.deen-reading .deen-update {
     min-height: 38px;
     border: 1px solid var(--deen-accent);
     border-radius: 10px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--deen-accent);
     font: inherit;
     font-size: 13px;
@@ -3111,4 +3111,12 @@ a.deen-button {
     align-items: center;
     justify-content: center;
     text-decoration: none;
+}
+
+/* dark cards beat the light gradients: several cards carry their own light gradient,
+   which would otherwise stay white behind light text */
+.deen-shell[data-theme='dark'] .deen-card,
+.deen-shell[data-theme='dark'] .deen-tool,
+.deen-shell[data-theme='dark'] .deen-listen-entry {
+    background: var(--deen-card);
 }

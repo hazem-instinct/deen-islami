@@ -65,14 +65,14 @@ export default function Home() {
                     className="deen-today-go"
                     onClick={khatmaStarted ? openTodayPage : undefined}
                 >
-                    {khatmaStarted ? 'افتح صفحة النهاردة' : 'اضبط الورد'}
+                    {khatmaStarted ? t('افتح صفحة النهاردة') : t('اضبط الورد')}
                 </Link>
             </Card>
 
             <Link to="/quran/listen" className="deen-listen-entry">
                 <span className="deen-listen-entry-text">
-                    <span className="deen-listen-entry-title">الاستماع للقرآن</span>
-                    <span className="deen-listen-entry-sub">اختر الشيخ والسورة</span>
+                    <span className="deen-listen-entry-title">{t('الاستماع للقرآن')}</span>
+                    <span className="deen-listen-entry-sub">{t('اختر الشيخ والسورة')}</span>
                 </span>
                 <span className="deen-listen-entry-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">

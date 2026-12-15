@@ -7,7 +7,7 @@ export function clockParts(hours: number) {
     const total = Math.round(hours * 60);
     const h24 = Math.floor(total / 60) % 24;
     const minutes = total % 60;
-    const suffix = h24 < 12 ? 'ص' : 'م';
+    const suffix = isEnglish() ? (h24 < 12 ? 'AM' : 'PM') : h24 < 12 ? 'ص' : 'م';
     const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
     return { time: `${ar(h12)}:${ar(String(minutes).padStart(2, '0'))}`, suffix };
 }
@@ -24,6 +24,15 @@ export function dateClockText(date: Date) {
 /** "ساعة و١٤ دقيقة" for a millisecond gap. */
 export function durationText(ms: number) {
     const minutes = Math.max(0, Math.round(ms / 60000));
+    if (isEnglish()) {
+        if (minutes < 1) return 'less than a minute';
+        const h = Math.floor(minutes / 60);
+        const m = minutes % 60;
+        const parts: string[] = [];
+        if (h > 0) parts.push(`${h} ${h === 1 ? 'hour' : 'hours'}`);
+        if (m > 0) parts.push(`${m} ${m === 1 ? 'minute' : 'minutes'}`);
+        return parts.join(' and ');
+    }
     if (minutes < 1) return 'أقل من دقيقة';
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
