@@ -60,6 +60,7 @@ export function gregorianText(date: Date) {
 }
 
 export function percentText(part: number, whole: number) {
-    if (whole <= 0) return ar(0) + '٪';
-    return `${ar(Math.round((part / whole) * 100))}٪`;
+    const sign = isEnglish() ? '%' : '٪';
+    if (whole <= 0) return ar(0) + sign;
+    return `${ar(Math.round((part / whole) * 100))}${sign}`;
 }

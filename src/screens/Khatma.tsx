@@ -2,12 +2,13 @@ import React, { useRef } from 'react';
 import { Card, CardTitle, Chips, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { ar, percentText } from '../lib/format';
 import { JUZ_ENDS, TOTAL_PAGES, todayKey, useKhatma } from '../lib/store';
+import { t } from '../lib/i18n';
 
 const DAILY = [
-    { id: 5, label: '5 صفحات' },
-    { id: 10, label: '10 صفحات' },
-    { id: 20, label: '20 صفحة' },
-    { id: 30, label: '30 صفحة' },
+    { id: 5, label: t('5 صفحات') },
+    { id: 10, label: t('10 صفحات') },
+    { id: 20, label: t('20 صفحة') },
+    { id: 30, label: t('30 صفحة') },
 ];
 
 export default function Khatma() {
@@ -37,26 +38,26 @@ export default function Khatma() {
                         if (kit) kit.toggle(hostRef.current);
                     }}
                 >
-                    <span className="deen-offline-title">من غير نت</span>
+                    <span className="deen-offline-title">{t('من غير نت')}</span>
                     <span className="deen-offline-sub" data-offline-summary>
-                        نزّل التفسير والأصوات مرة واحدة، وتشتغل بعدها من غير نت.
+                        {t('نزّل التفسير والأصوات مرة واحدة، وتشتغل بعدها من غير نت.')}
                     </span>
                 </button>
                 <div ref={hostRef} />
             </Card>
 
             <Card className="deen-khatma">
-                <p className="deen-next-label">النهاردة</p>
+                <p className="deen-next-label">{t('النهاردة')}</p>
                 <p className="deen-khatma-percent">
-                    {remaining === 0 ? 'ختمت' : todayLeft === 0 ? 'خلصت ورد النهاردة ✓' : `${ar(todayLeft)} صفحة عليك`}
+                    {remaining === 0 ? t('ختمت') : todayLeft === 0 ? t('خلصت ورد النهاردة ✓') : `${ar(todayLeft)} ${t('صفحة عليك')}`}
                 </p>
                 <p className="deen-next-count">
-                    {`قرأت النهاردة ${ar(todayPages)} من ${ar(value.daily)} صفحة · آخر صفحة وقفت عندها ${ar(pages)}`}
+                    {`${t('قرأت النهاردة')} ${ar(todayPages)} ${t('من')} ${ar(value.daily)} ${t('صفحة · آخر صفحة وقفت عندها')} ${ar(pages)}`}
                 </p>
             </Card>
 
             <Card className="deen-khatma">
-                <p className="deen-next-label">تقدمك في الختمة</p>
+                <p className="deen-next-label">{t('تقدمك في الختمة')}</p>
                 <p className="deen-khatma-percent">{percentText(pages, TOTAL_PAGES)}</p>
                 <div className="deen-bar deen-bar-tall">
                     <span style={{ width: `${(pages / TOTAL_PAGES) * 100}%` }} />
@@ -67,8 +68,8 @@ export default function Khatma() {
             </Card>
 
             <Card>
-                <CardTitle hint={`${ar(remaining)} صفحة متبقية`}>الأجزاء</CardTitle>
-                <div className="deen-juz-grid" role="group" aria-label="أجزاء القرآن">
+                <CardTitle hint={`${ar(remaining)} ${t('صفحة متبقية')}`}>{t('الأجزاء')}</CardTitle>
+                <div className="deen-juz-grid" role="group" aria-label={t('أجزاء القرآن')}>
                     {JUZ_ENDS.map((end, index) => {
                         const done = pages >= end;
                         const start = index === 0 ? 1 : JUZ_ENDS[index - 1] + 1;
@@ -78,7 +79,7 @@ export default function Khatma() {
                                 type="button"
                                 className={`deen-juz ${done ? 'is-done' : ''}`}
                                 aria-pressed={done}
-                                aria-label={`الجزء ${ar(index + 1)}، من الصفحة ${ar(start)} إلى ${ar(end)}`}
+                                aria-label={`${t('الجزء')} ${ar(index + 1)}${t('، من الصفحة')} ${ar(start)} ${t('إلى')} ${ar(end)}`}
                                 onClick={() => update({ pages: done ? start - 1 : end })}
                             >
                                 {ar(index + 1)}
@@ -86,38 +87,38 @@ export default function Khatma() {
                         );
                     })}
                 </div>
-                <Note>اضغط على الجزء الذي أتممته، وإن ضغطت عليه مرة أخرى يُلغى.</Note>
+                <Note>{t('اضغط على الجزء الذي أتممته، وإن ضغطت عليه مرة أخرى يُلغى.')}</Note>
             </Card>
 
             <Card>
-                <CardTitle hint="آخر صفحة وصلت لها">الصفحة</CardTitle>
+                <CardTitle hint={t('آخر صفحة وصلت لها')}>{t('الصفحة')}</CardTitle>
                 <div className="deen-page-row">
-                    <button type="button" className="deen-step" onClick={() => step(-10)} aria-label="عشر صفحات للخلف">
+                    <button type="button" className="deen-step" onClick={() => step(-10)} aria-label={t('عشر صفحات للخلف')}>
                         −10
                     </button>
-                    <button type="button" className="deen-step" onClick={() => step(-1)} aria-label="صفحة للخلف">
+                    <button type="button" className="deen-step" onClick={() => step(-1)} aria-label={t('صفحة للخلف')}>
                         −1
                     </button>
                     <span className="deen-page-number">{ar(pages)}</span>
-                    <button type="button" className="deen-step" onClick={() => step(1)} aria-label="صفحة للأمام">
+                    <button type="button" className="deen-step" onClick={() => step(1)} aria-label={t('صفحة للأمام')}>
                         +1
                     </button>
-                    <button type="button" className="deen-step" onClick={() => step(10)} aria-label="عشر صفحات للأمام">
+                    <button type="button" className="deen-step" onClick={() => step(10)} aria-label={t('عشر صفحات للأمام')}>
                         +10
                     </button>
                 </div>
             </Card>
 
             <Card>
-                <CardTitle>معدلك اليومي</CardTitle>
+                <CardTitle>{t('معدلك اليومي')}</CardTitle>
                 <Chips label="عدد الصفحات في اليوم" options={DAILY} value={value.daily} onChange={(id) => update({ daily: id })} />
                 <p className="deen-estimate">
-                    {remaining === 0 ? 'تممت الختمة. تقبل الله.' : `بمعدل ${ar(value.daily)} صفحة في اليوم، تقدر تختم في ${ar(days)} يومًا.`}
+                    {remaining === 0 ? t('تممت الختمة. تقبل الله.') : `${t('بمعدل')} ${ar(value.daily)} ${t('صفحة في اليوم، تقدر تختم في')} ${ar(days)} ${t('يومًا.')}`}
                 </p>
                 <Note>
                     {ephemeral
-                        ? 'هذا المتصفح لا يحفظ التقدم بين الجلسات، فالتقدم يبقى في هذه الجلسة فقط.'
-                        : 'تقدمك محفوظ على جهازك، ويبقى كما هو عند فتح التطبيق مرة أخرى.'}
+                        ? t('هذا المتصفح لا يحفظ التقدم بين الجلسات، فالتقدم يبقى في هذه الجلسة فقط.')
+                        : t('تقدمك محفوظ على جهازك، ويبقى كما هو عند فتح التطبيق مرة أخرى.')}
                 </Note>
             </Card>
         </>

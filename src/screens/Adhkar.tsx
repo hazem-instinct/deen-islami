@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardTitle, Note, RouteTabs } from '../components/ui';
 import { ar, percentText } from '../lib/format';
 import { ADHKAR } from '../data';
+import { t } from '../lib/i18n';
 
 export default function Adhkar() {
     const [counts, setCounts] = useState<number[]>(() => ADHKAR.items.map(() => 0));
@@ -16,18 +17,18 @@ export default function Adhkar() {
         <>
             <RouteTabs
                 items={[
-                    { to: '/adhkar', label: 'الصباح والمساء', end: true },
-                    { to: '/adhkar/duas', label: 'الأدعية' },
+                    { to: '/adhkar', label: t('الصباح والمساء'), end: true },
+                    { to: '/adhkar/duas', label: t('الأدعية') },
                 ]}
             />
 
             <Card>
-                <CardTitle hint={`${ar(done)} من ${ar(ADHKAR.items.length)}`}>أذكار الصباح والمساء</CardTitle>
+                <CardTitle hint={`${ar(done)} ${t('من')} ${ar(ADHKAR.items.length)}`}>{t('أذكار الصباح والمساء')}</CardTitle>
                 <div className="deen-bar">
                     <span style={{ width: `${(done / ADHKAR.items.length) * 100}%` }} />
                 </div>
                 <Note>
-                    تُقرأ في الصباح والمساء. اضغط على الذكر بعد كل مرة، والنص كما ورد في حصن المسلم، وفيه لفظ الصباح والمساء حيث اختلفا.
+                    {t('تُقرأ في الصباح والمساء. اضغط على الذكر بعد كل مرة، والنص كما ورد في حصن المسلم، وفيه لفظ الصباح والمساء حيث اختلفا.')}
                 </Note>
             </Card>
 
@@ -41,11 +42,11 @@ export default function Adhkar() {
                             type="button"
                             className={`deen-dhikr ${finished ? 'is-done' : ''}`}
                             onClick={() => tap(index)}
-                            aria-label={`${item.text.slice(0, 30)}… اضغط للعدّ`}
+                            aria-label={`${item.text.slice(0, 30)}${t('… اضغط للعدّ')}`}
                         >
                             <span className="deen-dhikr-text">{item.text}</span>
                             <span className="deen-dhikr-count">
-                                {item.repeat > 1 ? `${ar(count)} من ${ar(item.repeat)}` : finished ? 'تم' : 'اضغط للعدّ'}
+                                {item.repeat > 1 ? `${ar(count)} ${t('من')} ${ar(item.repeat)}` : finished ? t('تم') : t('اضغط للعدّ')}
                             </span>
                         </button>
                     );
@@ -53,14 +54,14 @@ export default function Adhkar() {
             </div>
 
             <Card>
-                <CardTitle>المصدر</CardTitle>
-                <Note>{ADHKAR.source}، باب {ADHKAR.title}.</Note>
+                <CardTitle>{t('المصدر')}</CardTitle>
+                <Note>{ADHKAR.source}{t('، باب')} {ADHKAR.title}.</Note>
                 <div className="deen-row-actions">
                     <button type="button" className="deen-button is-quiet" onClick={() => setCounts(ADHKAR.items.map(() => 0))}>
-                        ابدأ من جديد
+                        {t('ابدأ من جديد')}
                     </button>
                 </div>
-                <Note>العدّ هنا للجلسة الحالية فقط، ويبدأ من جديد لما تفتح التطبيق.</Note>
+                <Note>{t('العدّ هنا للجلسة الحالية فقط، ويبدأ من جديد لما تفتح التطبيق.')}</Note>
             </Card>
         </>
     );

@@ -7,16 +7,17 @@ import { screenAngle, useCompass, wrap360 } from '../lib/heading';
 import { readGeoEnv } from '../lib/location';
 import { deviceTimeZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
+import { t } from '../lib/i18n';
 
 const ALIGNED_WITHIN = 3;
 
 function pillText(status: string, source: string | null, calibrated: boolean) {
-    if (status === 'idle') return 'شغّل البوصلة';
-    if (status === 'asking') return 'بشغّل البوصلة…';
-    if (status === 'denied') return 'إذن الحركة مقفول — اضغط للمحاولة تاني';
-    if (status === 'on') return calibrated || source === 'calibrated' ? 'بوصلة معايرة يدويًا' : 'بوصلة حية مفعلة';
-    if (status === 'relative') return 'الحساس شغال، بس مش بيقول الشمال — عايرها من هنا';
-    return 'مفيش قراية من الحساسات — جرّب الخطوات دي';
+    if (status === 'idle') return t('شغّل البوصلة');
+    if (status === 'asking') return t('بشغّل البوصلة…');
+    if (status === 'denied') return t('إذن الحركة مقفول — اضغط للمحاولة تاني');
+    if (status === 'on') return calibrated || source === 'calibrated' ? t('بوصلة معايرة يدويًا') : t('بوصلة حية مفعلة');
+    if (status === 'relative') return t('الحساس شغال، بس مش بيقول الشمال — عايرها من هنا');
+    return t('مفيش قراية من الحساسات — جرّب الخطوات دي');
 }
 
 export default function Qibla() {
@@ -28,7 +29,7 @@ export default function Qibla() {
     const compass = useCompass(magnetic);
 
     const { state: geo, locate, env } = useLocate((fix) => {
-        update({ lat: fix.lat, lon: fix.lon, label: 'موقعي الحالي', cityId: 'current', tz: deviceTimeZone() });
+        update({ lat: fix.lat, lon: fix.lon, label: t('موقعي الحالي'), cityId: 'current', tz: deviceTimeZone() });
     });
     const message = geoMessage(geo, env);
     const asking = geo.status === 'asking' || geo.status === 'slow' || geo.status === 'retrying';
@@ -72,42 +73,42 @@ export default function Qibla() {
 
     const turnText =
         heading === null
-            ? { big: compassLabel(bearing), sub: `القبلة على ${ar(Math.round(bearing))}° من الشمال. وجّه أعلى الموبايل ناحية الشمال.` }
+            ? { big: compassLabel(bearing), sub: `${t('القبلة على')} ${ar(Math.round(bearing))}${t('° من الشمال. وجّه أعلى الموبايل ناحية الشمال.')}` }
             : aligned
-              ? { big: 'أنت في اتجاه القبلة', sub: 'المؤشر على الكعبة.' }
-              : { big: `لف ${ar(Math.round(Math.abs(delta)))}°`, sub: delta > 0 ? 'ناحية اليمين · مع عقارب الساعة' : 'ناحية اليسار · عكس عقارب الساعة' };
+              ? { big: t('أنت في اتجاه القبلة'), sub: t('المؤشر على الكعبة.') }
+              : { big: `${t('لف')} ${ar(Math.round(Math.abs(delta)))}°`, sub: delta > 0 ? t('ناحية اليمين · مع عقارب الساعة') : t('ناحية اليسار · عكس عقارب الساعة') };
 
     const tiltOff = compass.status === 'on' && compass.tilt !== null && Math.abs(compass.tilt) > 45;
 
     // what this browser is, in plain words, so the advice matches the thing in his hand
     const browser = (() => {
         const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-        if (/SamsungBrowser/.test(ua)) return 'سامسونج إنترنت';
-        if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'فيسبوك';
-        if (/Instagram/.test(ua)) return 'انستجرام';
-        if (/; wv\)/.test(ua)) return 'تطبيق تاني';
-        if (/EdgA|EdgiOS/.test(ua)) return 'إيدج';
-        if (/Firefox|FxiOS/.test(ua)) return 'فايرفوكس';
-        if (/CriOS|Chrome/.test(ua)) return 'كروم';
-        return 'المتصفح ده';
+        if (/SamsungBrowser/.test(ua)) return t('سامسونج إنترنت');
+        if (/FBAN|FBAV|FB_IAB/.test(ua)) return t('فيسبوك');
+        if (/Instagram/.test(ua)) return t('انستجرام');
+        if (/; wv\)/.test(ua)) return t('تطبيق تاني');
+        if (/EdgA|EdgiOS/.test(ua)) return t('إيدج');
+        if (/Firefox|FxiOS/.test(ua)) return t('فايرفوكس');
+        if (/CriOS|Chrome/.test(ua)) return t('كروم');
+        return t('المتصفح ده');
     })();
     const inApp = readGeoEnv().webview;
 
-    const magneticText = `${ar(Math.abs(magnetic).toFixed(1))}° ${magnetic >= 0 ? 'شرق' : 'غرب'}`;
+    const magneticText = `${ar(Math.abs(magnetic).toFixed(1))}° ${magnetic >= 0 ? t('شرق') : t('غرب')}`;
     const northText =
         compass.source === 'ios'
-            ? 'والقراية جاية من نظام الآيفون نفسه محسوبة على الشمال الحقيقي.'
+            ? t('والقراية جاية من نظام الآيفون نفسه محسوبة على الشمال الحقيقي.')
             : compass.source === 'calibrated'
-              ? 'والبوصلة دي معايرة يدويًا على الشمال، فهي مظبوطة طول ما الموبايل في نفس مكانه.'
+              ? t('والبوصلة دي معايرة يدويًا على الشمال، فهي مظبوطة طول ما الموبايل في نفس مكانه.')
               : compass.source === 'absolute' || compass.source === 'sensor'
-              ? `والبوصلة بتقيس الشمال المغناطيسي، والتطبيق بيحوّله للشمال الحقيقي بفرق ${magneticText} في مكانك.`
-              : `الفرق بين الشمال المغناطيسي والحقيقي في مكانك ${magneticText}، والتطبيق بيصححه لما البوصلة تشتغل.`;
+              ? `${t('والبوصلة بتقيس الشمال المغناطيسي، والتطبيق بيحوّله للشمال الحقيقي بفرق')} ${magneticText} ${t('في مكانك.')}`
+              : `${t('الفرق بين الشمال المغناطيسي والحقيقي في مكانك')} ${magneticText}${t('، والتطبيق بيصححه لما البوصلة تشتغل.')}`;
 
     return (
         <Card className={`deen-qibla ${aligned ? 'is-aligned' : ''}`}>
-            <CardTitle hint={settings.label}>اتجاه القبلة</CardTitle>
+            <CardTitle hint={settings.label}>{t('اتجاه القبلة')}</CardTitle>
 
-            <p className="deen-qibla-lead">امسك الموبايل نايم في إيدك، ولف بنفسك لحد ما المؤشر يوصل للكعبة. هتحس بهزة لما تبقى متجه للقبلة.</p>
+            <p className="deen-qibla-lead">{t('امسك الموبايل نايم في إيدك، ولف بنفسك لحد ما المؤشر يوصل للكعبة. هتحس بهزة لما تبقى متجه للقبلة.')}</p>
 
             <button type="button" className={`deen-compass-pill is-${compass.status}`} onClick={() => compass.start(true)} disabled={compass.status === 'on'}>
                 <span className="deen-pill-dot" aria-hidden="true" />
@@ -116,25 +117,25 @@ export default function Qibla() {
 
             {compass.status === 'unavailable' || compass.status === 'denied' || compass.status === 'idle' ? (
                 <div className="deen-calibrate">
-                    <p className="deen-calibrate-title">إزاي تشغّل البوصلة</p>
+                    <p className="deen-calibrate-title">{t('إزاي تشغّل البوصلة')}</p>
                     <ol className="deen-calibrate-steps">
-                        <li>دوس «شغّل البوصلة» اللي تحت، ولو ظهر طلب إذن الحركة اقبل.</li>
+                        <li>{t('دوس «شغّل البوصلة» اللي تحت، ولو ظهر طلب إذن الحركة اقبل.')}</li>
                         <li>
                             {inApp
-                                ? `انت فاتح الصفحة جوه ${browser}، والتطبيقات دي بتمنع الحساسات غالبًا. افتح نفس الرابط في كروم.`
-                                : browser === 'كروم'
-                                  ? 'لو مفيش أي طلب ظهر خالص: اتأكد إن كروم محدَّث، وقفل التطبيق وافتحه تاني.'
-                                  : `لو مفيش أي طلب ظهر، أو البوصلة مش شغالة في ${browser}: افتح نفس الرابط في كروم.`}
+                                ? `${t('انت فاتح الصفحة جوه')} ${browser}${t('، والتطبيقات دي بتمنع الحساسات غالبًا. افتح نفس الرابط في كروم.')}`
+                                : browser === t('كروم')
+                                  ? t('لو مفيش أي طلب ظهر خالص: اتأكد إن كروم محدَّث، وقفل التطبيق وافتحه تاني.')
+                                  : `${t('لو مفيش أي طلب ظهر، أو البوصلة مش شغالة في')} ${browser}${t(': افتح نفس الرابط في كروم.')}`}
                         </li>
-                        <li>ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».</li>
+                        <li>{t('ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».')}</li>
                     </ol>
-                    <p className="deen-calibrate-text">وفي كل الحالات القبلة عندك على {ar(Math.round(bearing))}° من الشمال، والمسافة {ar(distance)} كم — تقدر تستخدمها ببوصلة عادية أو خريطة.</p>
+                    <p className="deen-calibrate-text">{t('وفي كل الحالات القبلة عندك على')} {ar(Math.round(bearing))}{t('° من الشمال، والمسافة')} {ar(distance)} {t('كم — تقدر تستخدمها ببوصلة عادية أو خريطة.')}</p>
                     <div className="deen-row-actions">
                         <button type="button" className="deen-button" onClick={() => compass.start(true)}>
-                            شغّل البوصلة
+                            {t('شغّل البوصلة')}
                         </button>
                         <a className="deen-button is-quiet" href={openInBrowserHref(env)}>
-                            افتح في المتصفح
+                            {t('افتح في المتصفح')}
                         </a>
                     </div>
                 </div>
@@ -142,17 +143,17 @@ export default function Qibla() {
 
             {compass.status === 'relative' || compass.calibrated ? (
                 <div className="deen-calibrate">
-                    <p className="deen-calibrate-title">معايرة الشمال</p>
+                    <p className="deen-calibrate-title">{t('معايرة الشمال')}</p>
                     <p className="deen-calibrate-text">
-                        المتصفح بيديك دوران الموبايل بس، مش اتجاه الشمال. لف الموبايل لحد ما أعلاه يبقى ناحية الشمال (استخدم خريطة أو الشمس وقت الظهر)، وبعدين دوس الزرار.
+                        {t('المتصفح بيديك دوران الموبايل بس، مش اتجاه الشمال. لف الموبايل لحد ما أعلاه يبقى ناحية الشمال (استخدم خريطة أو الشمس وقت الظهر)، وبعدين دوس الزرار.')}
                     </p>
                     <div className="deen-row-actions">
                         <button type="button" className="deen-button" onClick={compass.calibrate}>
-                            اعتبرها الشمال دلوقتي
+                            {t('اعتبرها الشمال دلوقتي')}
                         </button>
                         {compass.calibrated ? (
                             <button type="button" className="deen-button is-quiet" onClick={compass.clearCalibration}>
-                                إلغاء المعايرة
+                                {t('إلغاء المعايرة')}
                             </button>
                         ) : null}
                     </div>
@@ -164,7 +165,7 @@ export default function Qibla() {
                     viewBox="0 0 300 300"
                     className="deen-dial"
                     role="img"
-                    aria-label={heading === null ? `القبلة على ${ar(Math.round(bearing))} درجة من الشمال` : `القبلة على ${ar(Math.round(needle))} درجة على شاشة الموبايل`}
+                    aria-label={heading === null ? `${t('القبلة على')} ${ar(Math.round(bearing))} ${t('درجة من الشمال')}` : `${t('القبلة على')} ${ar(Math.round(needle))} ${t('درجة على شاشة الموبايل')}`}
                 >
                     <circle cx="150" cy="150" r="132" fill="#fbf9f6" stroke="#e7e3df" strokeWidth="2" />
                     {aligned ? <circle cx="150" cy="150" r="132" fill="none" stroke="#2f6b5e" strokeWidth="3" opacity="0.4" /> : null}
@@ -199,7 +200,7 @@ export default function Qibla() {
 
                         {showNorth ? (
                             <text x="150" y="14" textAnchor="middle" className="deen-dial-north" transform={`rotate(${-rose} 150 10)`}>
-                                ش
+                                {t('ش')}
                             </text>
                         ) : null}
                     </g>
@@ -236,44 +237,44 @@ export default function Qibla() {
 
             <ul className="deen-qibla-facts">
                 <li>
-                    زاوية القبلة من الشمال: <b>{ar(Math.round(bearing))}°</b>
+                    {t('زاوية القبلة من الشمال:')}<b>{ar(Math.round(bearing))}°</b>
                 </li>
                 <li>
-                    المسافة إلى الكعبة: <b>{ar(distance)} كم</b>
+                    {t('المسافة إلى الكعبة:')}<b>{ar(distance)} {t('كم')}</b>
                 </li>
                 <li>
-                    بناءً على موقعك: <b>{settings.label}</b>
+                    {t('بناءً على موقعك:')}<b>{settings.label}</b>
                 </li>
             </ul>
 
             <button type="button" className="deen-button is-quiet" onClick={locate} disabled={asking}>
-                {asking ? (geo.status === 'retrying' ? 'بحاول تاني…' : 'جارٍ تحديد موقعك…') : geo.status === 'ok' ? 'حدّث موقعي' : 'حدّث الموقع'}
+                {asking ? (geo.status === 'retrying' ? t('بحاول تاني…') : t('جارٍ تحديد موقعك…')) : geo.status === 'ok' ? t('حدّث موقعي') : t('حدّث الموقع')}
             </button>
             <div aria-live="polite">{message ? <Note>{message.text}</Note> : null}</div>
             {message && message.browser ? (
                 <div className="deen-loc-actions">
                     <a className="deen-loc-link" href={openInBrowserHref(env)}>
-                        افتح في المتصفح
+                        {t('افتح في المتصفح')}
                     </a>
                 </div>
             ) : null}
 
             {compass.status === 'on' && compass.accuracy !== null && compass.accuracy > 15 ? (
-                <Note>حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±{ar(compass.accuracy)}°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.</Note>
+                <Note>{t('حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±')}{ar(compass.accuracy)}{t('°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.')}</Note>
             ) : null}
-            {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
+            {tiltOff ? <Note>{t('خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.')}</Note> : null}
             <details className="deen-diag">
-                <summary>حالة الحساسات — صوّر الشاشة دي لو البوصلة مش شغالة</summary>
+                <summary>{t('حالة الحساسات — صوّر الشاشة دي لو البوصلة مش شغالة')}</summary>
                 <ul>
-                    <li>الحالة: {compass.status}{compass.source ? ` · المصدر: ${compass.source}` : ''}</li>
-                    <li>قرايات مطلقة (absolute): {compass.diagnostics.absoluteEvents}</li>
-                    <li>قرايات عادية (نسبية): {compass.diagnostics.plainEvents}</li>
+                    <li>الحالة: {compass.status}{compass.source ? ` ${t('· المصدر:')} ${compass.source}` : ''}</li>
+                    <li>{t('قرايات مطلقة (absolute):')} {compass.diagnostics.absoluteEvents}</li>
+                    <li>{t('قرايات عادية (نسبية):')} {compass.diagnostics.plainEvents}</li>
                     <li>
                         alpha / beta / gamma: {compass.diagnostics.alpha ?? '—'} / {compass.diagnostics.beta ?? '—'} / {compass.diagnostics.gamma ?? '—'}
                     </li>
-                    <li>حساس الاتجاه المطلق (AbsoluteOrientationSensor): {compass.diagnostics.hasAbsoluteSensor ? 'موجود' : 'مش موجود'}</li>
-                    <li>إذن الحركة: {compass.diagnostics.permission}</li>
-                    {compass.diagnostics.error ? <li>خطأ: {compass.diagnostics.error}</li> : null}
+                    <li>{t('حساس الاتجاه المطلق (AbsoluteOrientationSensor):')} {compass.diagnostics.hasAbsoluteSensor ? t('موجود') : t('مش موجود')}</li>
+                    <li>{t('إذن الحركة:')} {compass.diagnostics.permission}</li>
+                    {compass.diagnostics.error ? <li>{t('خطأ:')} {compass.diagnostics.error}</li> : null}
                 </ul>
                 <button
                     type="button"
@@ -299,13 +300,13 @@ export default function Qibla() {
                         }
                     }}
                 >
-                    انسخ التشخيص
+                    {t('انسخ التشخيص')}
                 </button>
             </details>
 
             <Note>
                 الاتجاه بيتحسب على الجهاز من إحداثيات موقعك، من غير نت. {northText}
-                {compass.status === 'on' ? ' ولو المؤشر بيرعش، حرّك الموبايل على شكل ٨ تانيين.' : ''}
+                {compass.status === 'on' ? t(' ولو المؤشر بيرعش، حرّك الموبايل على شكل ٨ تانيين.') : ''}
             </Note>
         </Card>
     );

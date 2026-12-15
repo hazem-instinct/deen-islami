@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardTitle, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { ar } from '../lib/format';
 import { LEVELS, type Level } from '../data/quiz';
+import { t } from '../lib/i18n';
 
 export default function Quiz() {
     const [level, setLevel] = useState<Level | null>(null);
@@ -31,8 +32,8 @@ export default function Quiz() {
             <>
                 <RouteTabs items={QURAN_TABS} />
                 <Card>
-                    <CardTitle hint={`${ar(LEVELS.reduce((total, item) => total + item.questions.length, 0))} سؤال`}>أسئلة قرآن</CardTitle>
-                    <p className="deen-quiz-lead">اختار المستوى اللي يناسبك. كل مستوى {ar(25)} سؤال، والأسئلة بتصعب مع كل مستوى.</p>
+                    <CardTitle hint={`${ar(LEVELS.reduce((total, item) => total + item.questions.length, 0))} ${t('سؤال')}`}>{t('أسئلة قرآن')}</CardTitle>
+                    <p className="deen-quiz-lead">{t('اختار المستوى اللي يناسبك. كل مستوى')} {ar(25)} {t('سؤال، والأسئلة بتصعب مع كل مستوى.')}</p>
                     <ul className="deen-levels">
                         {LEVELS.map((item, levelIndex) => (
                             <li key={item.id}>
@@ -41,12 +42,12 @@ export default function Quiz() {
                                         <span className="deen-level-name">{item.name}</span>
                                         <span className={`deen-level-tag is-${levelIndex + 1}`}>{item.tag}</span>
                                     </span>
-                                    <span className="deen-level-count">{ar(item.questions.length)} سؤال</span>
+                                    <span className="deen-level-count">{ar(item.questions.length)} {t('سؤال')}</span>
                                 </button>
                             </li>
                         ))}
                     </ul>
-                    <Note>الإجابات كلها من القرآن نفسه أو من ثوابت معروفة، وكل سؤال بيوريك المصدر بعد ما تجاوب.</Note>
+                    <Note>{t('الإجابات كلها من القرآن نفسه أو من ثوابت معروفة، وكل سؤال بيوريك المصدر بعد ما تجاوب.')}</Note>
                 </Card>
             </>
         );
@@ -81,19 +82,19 @@ export default function Quiz() {
                     </p>
                     <p className="deen-next-count">
                         {score === total
-                            ? 'ما شاء الله، كل الإجابات صحيحة.'
+                            ? t('ما شاء الله، كل الإجابات صحيحة.')
                             : score >= total * 0.7
-                              ? 'نتيجة طيبة. جرّب المستوى اللي بعده.'
+                              ? t('نتيجة طيبة. جرّب المستوى اللي بعده.')
                               : score >= total / 2
-                                ? 'نتيجة متوسطة. أعد المستوى تاني.'
-                                : 'راجع الأسئلة وحاول مرة أخرى.'}
+                                ? t('نتيجة متوسطة. أعد المستوى تاني.')
+                                : t('راجع الأسئلة وحاول مرة أخرى.')}
                     </p>
                     <div className="deen-row-actions deen-between">
                         <button type="button" className="deen-button" onClick={() => open(level)}>
-                            أعد المستوى
+                            {t('أعد المستوى')}
                         </button>
                         <button type="button" className="deen-button is-quiet" onClick={close}>
-                            المستويات
+                            {t('المستويات')}
                         </button>
                     </div>
                 </Card>
@@ -130,15 +131,15 @@ export default function Quiz() {
                 {picked !== null ? (
                     <>
                         <p className={`deen-answer ${picked === question.answer ? 'is-right' : 'is-wrong'}`}>
-                            {picked === question.answer ? 'إجابة صحيحة.' : 'الإجابة الصحيحة: ' + question.options[question.answer]}
+                            {picked === question.answer ? t('إجابة صحيحة.') : t('الإجابة الصحيحة: ') + question.options[question.answer]}
                         </p>
                         <Note>{question.note}</Note>
                         <div className="deen-row-actions deen-between">
                             <button type="button" className="deen-button" onClick={next}>
-                                {index + 1 >= level.questions.length ? 'اعرض النتيجة' : 'السؤال التالي'}
+                                {index + 1 >= level.questions.length ? t('اعرض النتيجة') : t('السؤال التالي')}
                             </button>
                             <button type="button" className="deen-button is-quiet" onClick={close}>
-                                المستويات
+                                {t('المستويات')}
                             </button>
                         </div>
                     </>

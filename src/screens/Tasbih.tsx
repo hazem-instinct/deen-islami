@@ -2,22 +2,23 @@ import React, { useState } from 'react';
 import { Card, CardTitle, Chips, Note } from '../components/ui';
 import { ar } from '../lib/format';
 import { useTasbih } from '../lib/store';
+import { t } from '../lib/i18n';
 
 const DHIKR = [
-    { id: 'subhan', label: 'سبحان الله' },
-    { id: 'hamd', label: 'الحمد لله' },
-    { id: 'akbar', label: 'الله أكبر' },
-    { id: 'tahlil', label: 'لا إله إلا الله' },
-    { id: 'istighfar', label: 'أستغفر الله' },
-    { id: 'hawla', label: 'لا حول ولا قوة إلا بالله' },
-    { id: 'subhanhamdi', label: 'سبحان الله وبحمده' },
+    { id: 'subhan', label: t('سبحان الله') },
+    { id: 'hamd', label: t('الحمد لله') },
+    { id: 'akbar', label: t('الله أكبر') },
+    { id: 'tahlil', label: t('لا إله إلا الله') },
+    { id: 'istighfar', label: t('أستغفر الله') },
+    { id: 'hawla', label: t('لا حول ولا قوة إلا بالله') },
+    { id: 'subhanhamdi', label: t('سبحان الله وبحمده') },
 ];
 
 const TARGETS = [
     { id: 33, label: '33' },
     { id: 99, label: '99' },
     { id: 100, label: '100' },
-    { id: 0, label: 'بلا حد' },
+    { id: 0, label: t('بلا حد') },
 ];
 
 export default function Tasbih() {
@@ -38,7 +39,7 @@ export default function Tasbih() {
     return (
         <>
             <Chips
-                label="الذكر"
+                label={t('الذكر')}
                 options={DHIKR.map((item) => ({ id: item.id, label: item.label }))}
                 value={value.dhikr}
                 onChange={(id) => update({ dhikr: id, count: 0 })}
@@ -46,16 +47,16 @@ export default function Tasbih() {
 
             <Card className="deen-counter-card">
                 <p className="deen-counter-dhikr">{dhikr.label}</p>
-                <button type="button" className="deen-counter" onClick={tap} aria-label={`عدّ ${dhikr.label}`}>
+                <button type="button" className="deen-counter" onClick={tap} aria-label={`${t('عدّ')} ${dhikr.label}`}>
                     <span className="deen-counter-number">{ar(value.count)}</span>
-                    <span className="deen-counter-of">{value.target > 0 ? `من ${ar(value.target)}` : 'بلا حد'}</span>
+                    <span className="deen-counter-of">{value.target > 0 ? `${t('من')} ${ar(value.target)}` : t('بلا حد')}</span>
                 </button>
-                <p className="deen-counter-rounds">الجولات: {ar(value.rounds)}</p>
-                {done ? <p className="deen-counter-done">تمت الجولة. اضغط لتبدأ جولة جديدة.</p> : null}
+                <p className="deen-counter-rounds">{t('الجولات:')} {ar(value.rounds)}</p>
+                {done ? <p className="deen-counter-done">{t('تمت الجولة. اضغط لتبدأ جولة جديدة.')}</p> : null}
             </Card>
 
             <Card>
-                <CardTitle>الهدف</CardTitle>
+                <CardTitle>{t('الهدف')}</CardTitle>
                 <Chips label="عدد التسبيحات في الجولة" options={TARGETS} value={value.target} onChange={(id) => update({ target: id, count: 0 })} />
                 <div className="deen-row-actions">
                     {confirmReset ? (
@@ -68,22 +69,22 @@ export default function Tasbih() {
                                     setConfirmReset(false);
                                 }}
                             >
-                                تأكيد التصفير
+                                {t('تأكيد التصفير')}
                             </button>
                             <button type="button" className="deen-button is-quiet" onClick={() => setConfirmReset(false)}>
-                                إلغاء
+                                {t('إلغاء')}
                             </button>
                         </>
                     ) : (
                         <button type="button" className="deen-button is-quiet" onClick={() => setConfirmReset(true)}>
-                            ابدأ من جديد
+                            {t('ابدأ من جديد')}
                         </button>
                     )}
                 </div>
                 <Note>
                     {ephemeral
-                        ? 'هذا المتصفح لا يحفظ العدّ بين الجلسات، فالعدّ يبقى في هذه الجلسة فقط.'
-                        : 'العدّ محفوظ على جهازك، ويبقى كما هو عند إغلاق التطبيق وفتحه.'}
+                        ? t('هذا المتصفح لا يحفظ العدّ بين الجلسات، فالعدّ يبقى في هذه الجلسة فقط.')
+                        : t('العدّ محفوظ على جهازك، ويبقى كما هو عند إغلاق التطبيق وفتحه.')}
                 </Note>
             </Card>
         </>

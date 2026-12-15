@@ -114,7 +114,7 @@ export default function Memorise() {
             <Card>
                 <div className="deen-two-fields">
                     <label className="deen-field">
-                        <span className="deen-field-label">السورة</span>
+                        <span className="deen-field-label">{t('السورة')}</span>
                         <select
                             value={surah.n}
                             onChange={(event) => update({ surah: Number(event.target.value), ayah: 1 })}
@@ -127,7 +127,7 @@ export default function Memorise() {
                         </select>
                     </label>
                     <label className="deen-field">
-                        <span className="deen-field-label">الآية</span>
+                        <span className="deen-field-label">{t('الآية')}</span>
                         <select value={ayah} onChange={(event) => update({ ayah: Number(event.target.value) })}>
                             {Array.from({ length: surah.count }, (_, index) => (
                                 <option key={index + 1} value={index + 1}>
@@ -139,7 +139,7 @@ export default function Memorise() {
                 </div>
 
                 <label className="deen-field">
-                    <span className="deen-field-label">القارئ</span>
+                    <span className="deen-field-label">{t('القارئ')}</span>
                     <select value={value.reciter} onChange={(event) => update({ reciter: event.target.value })}>
                         {RECITERS.map((item) => (
                             <option key={item.id} value={item.id}>
@@ -154,7 +154,7 @@ export default function Memorise() {
                         سورة {surahLabel(surah.name)} · الآية {ar(ayah)}
                     </p>
                     {hidden ? (
-                        <p className="deen-ayah-hidden">الآية مخفية. اقرأها من حفظك، ثم اكشفها لتقارن.</p>
+                        <p className="deen-ayah-hidden">{t('الآية مخفية. اقرأها من حفظك، ثم اكشفها لتقارن.')}</p>
                     ) : (
                         <p className="deen-ayah-text">{surah.ayahs[ayah - 1]}</p>
                     )}
@@ -168,16 +168,16 @@ export default function Memorise() {
                         {hidden ? 'اكشف الآية' : 'أخفِ الآية'}
                     </button>
                 </div>
-                <p className="deen-ayah-reciter">التلاوة: {reciter.name}</p>
+                <p className="deen-ayah-reciter">{t('التلاوة:')} {reciter.name}</p>
                 {error ? <Note>{error}</Note> : null}
             </Card>
 
             <Card>
-                <CardTitle hint="تسميع">سجّل صوتك</CardTitle>
+                <CardTitle hint="تسميع">{t('سجّل صوتك')}</CardTitle>
                 {record === 'blocked' ? (
-                    <Note>المتصفح لم يسمح باستخدام الميكروفون، فالتسجيل غير متاح هنا. استخدم الآية المخفية للتسميع، أو سجّل بصوت هاتفك.</Note>
+                    <Note>{t('المتصفح لم يسمح باستخدام الميكروفون، فالتسجيل غير متاح هنا. استخدم الآية المخفية للتسميع، أو سجّل بصوت هاتفك.')}</Note>
                 ) : (
-                    <Note>اسمع التلاوة، ثم سجّل صوتك، واسمع التسجيل وقارنه بالتلاوة بنفسك.</Note>
+                    <Note>{t('اسمع التلاوة، ثم سجّل صوتك، واسمع التسجيل وقارنه بالتلاوة بنفسك.')}</Note>
                 )}
 
                 {record === 'blocked' ? null : <div className="deen-row-actions">
@@ -191,28 +191,28 @@ export default function Memorise() {
                         </button>
                     )}
                 </div>}
-                {record === 'recording' ? <p className="deen-recording">جارٍ التسجيل…</p> : null}
+                {record === 'recording' ? <p className="deen-recording">{t('جارٍ التسجيل…')}</p> : null}
                 {recordUrl ? (
                     <>
                         <audio className="deen-audio" controls src={recordUrl} />
-                        <Note>هذا تسجيلك. اسمعه وقارنه بالتلاوة، وكرر الآية حتى تثبت.</Note>
+                        <Note>{t('هذا تسجيلك. اسمعه وقارنه بالتلاوة، وكرر الآية حتى تثبت.')}</Note>
                     </>
                 ) : null}
             </Card>
 
 
             <Card>
-                <CardTitle hint="كلمة بكلمة">صحّح تلاوتي</CardTitle>
+                <CardTitle hint="كلمة بكلمة">{t('صحّح تلاوتي')}</CardTitle>
                 {recite.state.status === 'unsupported' ? (
-                    <Note>المتصفح اللي فاتح بيه التطبيق مش بيدعم تحويل الكلام لنص، فالتصحيح الآلي مش متاح عليه. استخدم «سجّل صوتك» واسمع نفسك وقارن بالتلاوة.</Note>
+                    <Note>{t('المتصفح اللي فاتح بيه التطبيق مش بيدعم تحويل الكلام لنص، فالتصحيح الآلي مش متاح عليه. استخدم «سجّل صوتك» واسمع نفسك وقارن بالتلاوة.')}</Note>
                 ) : (
-                    <Note>اضغط «صحّح تلاوتي» واقرأ الآية بصوت واضح. الصوت بيتبعت لخدمة التعرف على الكلام في المتصفح، والمقارنة على اللي اتعرّف عليه مش على نطقك.</Note>
+                    <Note>{t('اضغط «صحّح تلاوتي» واقرأ الآية بصوت واضح. الصوت بيتبعت لخدمة التعرف على الكلام في المتصفح، والمقارنة على اللي اتعرّف عليه مش على نطقك.')}</Note>
                 )}
                 {recite.state.status === 'denied' ? (
-                    <Note>المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح، أو استخدم «سجّل صوتك» واسمع نفسك.</Note>
+                    <Note>{t('المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح، أو استخدم «سجّل صوتك» واسمع نفسك.')}</Note>
                 ) : null}
                 {recite.state.status === 'failed' ? <Note>{recite.state.message}</Note> : null}
-                {recite.state.status === 'empty' ? <Note>مسمعتش حاجة. قرّب الميكروفون واقرأ بصوت أعلى، وجرّب تاني.</Note> : null}
+                {recite.state.status === 'empty' ? <Note>{t('مسمعتش حاجة. قرّب الميكروفون واقرأ بصوت أعلى، وجرّب تاني.')}</Note> : null}
                 {hearing ? (
                     <p className="deen-listening">
                         بيسمعك… {recite.state.status === 'listening' ? recite.state.interim || 'اقرأ الآية' : ''}
@@ -233,9 +233,9 @@ export default function Memorise() {
                             {recite.state.result.missed ? ` · ${ar(recite.state.result.missed)} ناقص` : ''}
                         </p>
                         {recite.state.result.extra.length ? (
-                            <Note>وزوّدت كلمات مش من الآية: {recite.state.result.extra.join(' ')}</Note>
+                            <Note>{t('وزوّدت كلمات مش من الآية:')} {recite.state.result.extra.join(' ')}</Note>
                         ) : null}
-                        <Note>ده بيقارن الكلمات اللي اتقالت بالآية، مش التجويد ولا المخارج، والتحويل من الكلام لنص ممكن يغلط لوحده.</Note>
+                        <Note>{t('ده بيقارن الكلمات اللي اتقالت بالآية، مش التجويد ولا المخارج، والتحويل من الكلام لنص ممكن يغلط لوحده.')}</Note>
                     </>
                 ) : null}
                 <div className="deen-row-actions">

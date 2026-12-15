@@ -9,6 +9,7 @@ import { loadTafsir } from '../lib/tafsir';
 import { TOTAL_PAGES, useKhatma, useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
 import { checkRecitation, tokenize, useListen, wordsMatch, type CheckResult } from '../lib/recite';
+import { t } from '../lib/i18n';
 
 const normalize = (text: string) =>
     text
@@ -32,24 +33,24 @@ export function MushafList() {
             <RouteTabs items={QURAN_TABS} />
 
             <Card className="deen-resume">
-                <p className="deen-next-label">متابعة القراءة</p>
+                <p className="deen-next-label">{t('متابعة القراءة')}</p>
                 <p className="deen-resume-line">
                     سورة {surahLabel(spot.name)} · الآية {ar(Math.min(value.ayah, spot.count))}
                 </p>
                 <Link to="/quran/mushaf/read" className="deen-button">
-                    تابع من حيث توقفت
+                    {t('تابع من حيث توقفت')}
                 </Link>
             </Card>
 
             <Card>
-                <CardTitle hint={`${ar(matches.length)} سورة`}>السور</CardTitle>
+                <CardTitle hint={`${ar(matches.length)} ${t('سورة')}`}>{t('السور')}</CardTitle>
                 <input
                     className="deen-search"
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="ابحث باسم السورة أو رقمها"
-                    aria-label="ابحث باسم السورة أو رقمها"
+                    placeholder={t('ابحث باسم السورة أو رقمها')}
+                    aria-label={t('ابحث باسم السورة أو رقمها')}
                 />
                 <ul className="deen-surah-list">
                     {matches.map((surah) => (
@@ -67,13 +68,13 @@ export function MushafList() {
                                 }}
                             >
                                 <span className="deen-surah-number">{ar(surah.n)}</span>
-                                <span className="deen-surah-name">سورة {surahLabel(surah.name)}</span>
-                                <span className="deen-surah-count">{ar(surah.count)} آية</span>
+                                <span className="deen-surah-name">{t('سورة')} {surahLabel(surah.name)}</span>
+                                <span className="deen-surah-count">{ar(surah.count)} {t('آية')}</span>
                             </Link>
                         </li>
                     ))}
                 </ul>
-                {matches.length === 0 ? <Note>لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.</Note> : null}
+                {matches.length === 0 ? <Note>{t('لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.')}</Note> : null}
             </Card>
         </>
     );
@@ -87,10 +88,10 @@ const arabicDigits = (value: number | string) =>
     String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 
 const JUZ_NAMES = [
-    'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
-    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر',
-    'التاسع عشر', 'العشرون', 'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون',
-    'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون',
+    t('الأول'), t('الثاني'), t('الثالث'), t('الرابع'), t('الخامس'), t('السادس'), t('السابع'), t('الثامن'), t('التاسع'), t('العاشر'),
+    t('الحادي عشر'), t('الثاني عشر'), t('الثالث عشر'), t('الرابع عشر'), t('الخامس عشر'), t('السادس عشر'), t('السابع عشر'), t('الثامن عشر'),
+    t('التاسع عشر'), t('العشرون'), t('الحادي والعشرون'), t('الثاني والعشرون'), t('الثالث والعشرون'), t('الرابع والعشرون'),
+    t('الخامس والعشرون'), t('السادس والعشرون'), t('السابع والعشرون'), t('الثامن والعشرون'), t('التاسع والعشرون'), t('الثلاثون'),
 ];
 
 const juzOfPage = (page: number) => Math.min(30, Math.floor((page - 1) / 20) + 1);
@@ -399,7 +400,7 @@ export function MushafRead() {
         } catch {
             playingRef.current = false;
             setPlaying(false);
-            setError('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.');
+            setError(t('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.'));
         }
     };
 
@@ -419,7 +420,7 @@ export function MushafRead() {
             setPlaying(true);
         } catch {
             setPlaying(false);
-            setError('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.');
+            setError(t('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.'));
         }
     };
 
@@ -455,7 +456,7 @@ export function MushafRead() {
 
     const sharePage = () => {
         const url = `${window.location.origin}${window.location.pathname}#/quran/mushaf/p${page}`;
-        const data = { title: 'دينك اسلامي', text: `صفحة ${page} من المصحف`, url };
+        const data = { title: t('دينك اسلامي'), text: `${t('صفحة')} ${page} ${t('من المصحف')}`, url };
         if (navigator.share) {
             void navigator.share(data).catch(() => {});
             return;
@@ -571,12 +572,12 @@ export function MushafRead() {
         }
         if (state.status === 'empty') {
             setHifz({ phase: 'hidden' });
-            setHifzNote('مسمعتش حاجة. اضغط «ابدأ التسميع» واقرأ بصوت أعلى.');
+            setHifzNote(t('مسمعتش حاجة. اضغط «ابدأ التسميع» واقرأ بصوت أعلى.'));
             return;
         }
         if (state.status === 'denied') {
             setHifz({ phase: 'hidden' });
-            setHifzNote('المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح.');
+            setHifzNote(t('المتصفح مش سامح بالميكروفون، فمش هقدر أسمعك. اسمح بالميكروفون من إعدادات المتصفح.'));
             return;
         }
         if (state.status === 'failed') {
@@ -637,11 +638,11 @@ export function MushafRead() {
                         <BandOrnament />
                     </span>
                     <span className="deen-band-side">
-                        <span className="deen-band-med">{`الحزب ${arabicDigits(hizbOfPage(page))}`}</span>
+                        <span className="deen-band-med">{`${t('الحزب')} ${arabicDigits(hizbOfPage(page))}`}</span>
                     </span>
-                    <span className="deen-band-name">{`سُورَةُ ${surahLabel(surah.name)}`}</span>
+                    <span className="deen-band-name">{`${t('سُورَةُ')} ${surahLabel(surah.name)}`}</span>
                     <span className="deen-band-side">
-                        <span className="deen-band-med">{`${arabicDigits(surah.count)} آية`}</span>
+                        <span className="deen-band-med">{`${arabicDigits(surah.count)} ${t('آية')}`}</span>
                     </span>
                     <span className="deen-band-orn deen-band-orn-flip" aria-hidden="true">
                         <BandOrnament />
@@ -682,7 +683,7 @@ export function MushafRead() {
                     onPointerDown={hifz ? (event) => event.stopPropagation() : undefined}
                     onPointerUp={hifz ? (event) => event.stopPropagation() : undefined}
                     role={hifz ? 'button' : undefined}
-                    aria-label={hifz ? `اسمع الآية ${ar(a)}` : undefined}
+                    aria-label={hifz ? `${t('اسمع الآية')} ${ar(a)}` : undefined}
                 >
                     {arabicDigits(a)}
                 </span>{' '}
@@ -691,22 +692,22 @@ export function MushafRead() {
     });
 
     const tools: { label: string; icon: string; onClick: () => void }[] = [
-        { label: 'بحث', icon: 'search', onClick: () => window.location.assign('#/quran/mushaf') },
-        { label: 'حفظ علامة', icon: 'bookmark', onClick: saveBookmark },
+        { label: t('بحث'), icon: 'search', onClick: () => window.location.assign('#/quran/mushaf') },
+        { label: t('حفظ علامة'), icon: 'bookmark', onClick: saveBookmark },
         {
-            label: 'انتقال إلى العلامة',
+            label: t('انتقال إلى العلامة'),
             icon: 'bookmarkOpen',
             onClick: () => {
                 if (bookmark) goToPage(bookmark);
                 setSheet(null);
             },
         },
-        { label: 'الفهرس', icon: 'list', onClick: () => window.location.assign('#/quran/mushaf') },
-        { label: 'الأجزاء', icon: 'grid', onClick: () => setSheet('juz') },
-        { label: 'الصفحات', icon: 'pages', onClick: () => setSheet('pages') },
-        { label: 'مشاركة', icon: 'share', onClick: sharePage },
+        { label: t('الفهرس'), icon: 'list', onClick: () => window.location.assign('#/quran/mushaf') },
+        { label: t('الأجزاء'), icon: 'grid', onClick: () => setSheet('juz') },
+        { label: t('الصفحات'), icon: 'pages', onClick: () => setSheet('pages') },
+        { label: t('مشاركة'), icon: 'share', onClick: sharePage },
         {
-            label: 'قرأت',
+            label: t('قرأت'),
             icon: 'check',
             onClick: () => {
                 khatma.markRead(page);
@@ -714,7 +715,7 @@ export function MushafRead() {
             },
         },
         {
-            label: 'الخاتمة',
+            label: t('الخاتمة'),
             icon: 'khatma',
             onClick: () => {
                 goToPage(Math.min(TOTAL_PAGES, Math.max(1, khatma.value.pages + 1)));
@@ -722,7 +723,7 @@ export function MushafRead() {
             },
         },
         {
-            label: 'حفظ الخاتمة',
+            label: t('حفظ الخاتمة'),
             icon: 'bookmark',
             onClick: () => {
                 khatma.update({ pages: page });
@@ -732,7 +733,7 @@ export function MushafRead() {
     ];
     if (!hifz) {
         tools.push({
-            label: 'تسميع',
+            label: t('تسميع'),
             icon: 'hifz',
             onClick: () => {
                 setHifz({ phase: 'hidden' });
@@ -744,10 +745,10 @@ export function MushafRead() {
     }
     if (hifz) {
         // one tool swapped for two keeps the bar at the same height, so the page never shifts
-        const keep = tools.filter((tool) => tool.label !== 'مشاركة');
-        keep.push({ label: 'رجّع الكلام', icon: 'hifz', onClick: () => { setHifz(null); setHifzNote(null); setSheet(null); } });
+        const keep = tools.filter((tool) => tool.label !== t('مشاركة'));
+        keep.push({ label: t('رجّع الكلام'), icon: 'hifz', onClick: () => { setHifz(null); setHifzNote(null); setSheet(null); } });
         keep.push({
-            label: hifz.phase === 'listening' ? 'خلصت، صحّح' : hifz.phase === 'result' ? 'صحّح تاني' : 'ابدأ التسميع',
+            label: hifz.phase === 'listening' ? t('خلصت، صحّح') : hifz.phase === 'result' ? t('صحّح تاني') : t('ابدأ التسميع'),
             icon: 'mic',
             onClick: () => {
                 setHifzNote(null);
@@ -765,9 +766,9 @@ export function MushafRead() {
     return (
         <div className="deen-reader">
             <div className="deen-top">
-                <span className="deen-top-juz">{`الجزء ${JUZ_NAMES[juz - 1]}`}</span>
+                <span className="deen-top-juz">{`${t('الجزء')} ${JUZ_NAMES[juz - 1]}`}</span>
                 <span className="deen-top-page">{arabicDigits(page)}</span>
-                <span className="deen-top-surah">{`سورة ${surahLabel(surahNow.name)}`}</span>
+                <span className="deen-top-surah">{`${t('سورة')} ${surahLabel(surahNow.name)}`}</span>
             </div>
 
             <div
@@ -777,7 +778,7 @@ export function MushafRead() {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 role="group"
-                aria-label={`صفحة ${page} من ${TOTAL_PAGES}`}
+                aria-label={`${t('صفحة')} ${page} ${t('من')} ${TOTAL_PAGES}`}
                 style={{ filter: `brightness(${light}%)` }}
             >
                 <div className={`deen-leaf-body${turn ? ` is-turn-${turn}` : ''}`} data-turn={turn ?? 'none'} ref={body} key={page}>
@@ -812,15 +813,15 @@ export function MushafRead() {
                             {menu.step === 'listen' ? (
                                 <div className="deen-ayah-menu-row">
                                     <button type="button" className="deen-ayah-menu-listen" onClick={() => setMenu({ ...menu, step: 'reciters' })}>
-                                        اسمع
+                                        {t('اسمع')}
                                     </button>
                                     <button type="button" className="deen-ayah-menu-tafsir" onClick={() => openTafsir(menu.s, menu.a)}>
-                                        التفسير
+                                        {t('التفسير')}
                                     </button>
                                 </div>
                             ) : (
                                 <>
-                                    <p className="deen-ayah-menu-title">{`آية ${arabicDigits(menu.a)} · اختر القارئ`}</p>
+                                    <p className="deen-ayah-menu-title">{`${t('آية')} ${arabicDigits(menu.a)} ${t('· اختر القارئ')}`}</p>
                                     <div className="deen-ayah-menu-list">
                                         {RECITERS.map((item) => (
                                             <button
@@ -845,38 +846,38 @@ export function MushafRead() {
                         <div
                             className="deen-tafsir"
                             role="dialog"
-                            aria-label="التفسير"
+                            aria-label={t('التفسير')}
                             onPointerDown={(event) => event.stopPropagation()}
                             onPointerMove={(event) => event.stopPropagation()}
                             onPointerUp={(event) => event.stopPropagation()}
                         >
                             <p className="deen-tafsir-head">
-                                {`سورة ${surahLabel(surahByNumber(tafsir.s).name)} · ${
+                                {`${t('سورة')} ${surahLabel(surahByNumber(tafsir.s).name)} · ${
                                     tafsir.span && tafsir.span.includes('-')
                                         ? `الآيات ${arabicDigits(tafsir.span.split('-')[0])}-${arabicDigits(tafsir.span.split('-')[1])}`
                                         : `الآية ${arabicDigits(tafsir.a)}`
                                 }`}
                             </p>
                             <div className="deen-tafsir-scroll">
-                                {tafsir.status === 'loading' ? <p className="deen-tafsir-body is-muted">جارٍ جلب التفسير…</p> : null}
+                                {tafsir.status === 'loading' ? <p className="deen-tafsir-body is-muted">{t('جارٍ جلب التفسير…')}</p> : null}
                                 {tafsir.status === 'error' ? (
-                                    <p className="deen-tafsir-body is-error">تعذر جلب التفسير الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.</p>
+                                    <p className="deen-tafsir-body is-error">{t('تعذر جلب التفسير الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
                                 ) : null}
                                 {tafsir.status === 'ready' ? <p className="deen-tafsir-body">{tafsir.text}</p> : null}
                             </div>
-                            <p className="deen-tafsir-src">التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عبر Quran.com</p>
+                            <p className="deen-tafsir-src">{t('التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عبر Quran.com')}</p>
                         </div>
                     ) : null}
                     {marker ? (
                         <div className="deen-marker" role="status">
-                            <p className="deen-marker-top">{`الجزء ${JUZ_NAMES[juz - 1]} · الحزب ${arabicDigits(hizb)}`}</p>
-                            <p className="deen-marker-page">{`صفحة ${arabicDigits(page)}`}</p>
+                            <p className="deen-marker-top">{`${t('الجزء')} ${JUZ_NAMES[juz - 1]} ${t('· الحزب')} ${arabicDigits(hizb)}`}</p>
+                            <p className="deen-marker-page">{`${t('صفحة')} ${arabicDigits(page)}`}</p>
                             <div className="deen-spread" aria-hidden="true">
                                 <span className={`deen-spread-leaf${side === 'right' ? ' is-lit' : ''}`} />
                                 <span className="deen-spread-spine" />
                                 <span className={`deen-spread-leaf${side === 'left' ? ' is-lit' : ''}`} />
                             </div>
-                            <p className="deen-marker-side">{side === 'right' ? 'الصفحة على اليمين' : 'الصفحة على الشمال'}</p>
+                            <p className="deen-marker-side">{side === 'right' ? t('الصفحة على اليمين') : t('الصفحة على الشمال')}</p>
                             <button
                                 type="button"
                                 className="deen-marker-play"
@@ -888,7 +889,7 @@ export function MushafRead() {
                                     setSheet('actions');
                                 }}
                             >
-                                اسمع التلاوة
+                                {t('اسمع التلاوة')}
                             </button>
                         </div>
                     ) : null}
@@ -899,10 +900,10 @@ export function MushafRead() {
                 <div className="deen-hifz-score" role="status">
                     <p className="deen-hifz-count">
                         {ar(hifz.result.correct)} من {ar(hifz.result.total)} كلمة صح · {ar(hifz.result.score)}٪
-                        {hifz.result.wrong ? ` · ${ar(hifz.result.wrong)} غلط` : ''}
-                        {hifz.result.missed ? ` · ${ar(hifz.result.missed)} ناقص` : ''}
+                        {hifz.result.wrong ? ` · ${ar(hifz.result.wrong)} ${t('غلط')}` : ''}
+                        {hifz.result.missed ? ` · ${ar(hifz.result.missed)} ${t('ناقص')}` : ''}
                     </p>
-                    <p className="deen-hifz-sub">المقارنة على الكلمات اللي اتعرّف عليها من كلامك، مش على نطقك ولا تجويدك.</p>
+                    <p className="deen-hifz-sub">{t('المقارنة على الكلمات اللي اتعرّف عليها من كلامك، مش على نطقك ولا تجويدك.')}</p>
                 </div>
             ) : null}
             {hifzNote ? <Note>{hifzNote}</Note> : null}
@@ -910,8 +911,8 @@ export function MushafRead() {
 
             <p className="deen-read-line">
                 {khatmaLeft === 0
-                    ? 'ختمت المصحف ✓'
-                    : `قريت ${ar(khatmaRead)} من ${ar(TOTAL_PAGES)} صفحة · فاضل ${ar(khatmaLeft)}`}
+                    ? t('ختمت المصحف ✓')
+                    : `${t('قريت')} ${ar(khatmaRead)} ${t('من')} ${ar(TOTAL_PAGES)} ${t('صفحة · فاضل')} ${ar(khatmaLeft)}`}
             </p>
 
             <div className="deen-bottom" hidden={!bar}>
@@ -925,7 +926,7 @@ export function MushafRead() {
                     <label className="deen-tool deen-tool-light">
                         <ToolIcon name="sun" />
                         {hifz && hifz.phase !== 'result' ? (
-                            <span className="deen-hifz-hint">الصوت بيتبعت لخدمة التعرف على الكلام في المتصفح.</span>
+                            <span className="deen-hifz-hint">{t('الصوت بيتبعت لخدمة التعرف على الكلام في المتصفح.')}</span>
                         ) : (
                             <input
                                 type="range"
@@ -933,7 +934,7 @@ export function MushafRead() {
                                 max={100}
                                 value={light}
                                 onChange={(event) => setLightAndStore(Number(event.target.value))}
-                                aria-label="سطوع الصفحة"
+                                aria-label={t('سطوع الصفحة')}
                             />
                         )}
                     </label>
@@ -945,7 +946,7 @@ export function MushafRead() {
                     <div className="deen-sheet" onClick={(event) => event.stopPropagation()} role="dialog" aria-modal="true">
                         {sheet === 'actions' ? (
                             <>
-                                <p className="deen-sheet-title">{`سورة ${surahLabel(surahNow.name)} · الآية ${ar(spot.a)}`}</p>
+                                <p className="deen-sheet-title">{`${t('سورة')} ${surahLabel(surahNow.name)} ${t('· الآية')} ${ar(spot.a)}`}</p>
                                 <p className="deen-sheet-sub">{reciter.name}</p>
                                 <div className="deen-sheet-actions">
                                     <button
@@ -960,10 +961,10 @@ export function MushafRead() {
                                             }
                                         }}
                                     >
-                                        {playing ? 'إيقاف' : 'اسمع'}
+                                        {playing ? t('إيقاف') : t('اسمع')}
                                     </button>
                                     <button type="button" className="deen-button deen-button-ghost" onClick={() => setSheet('reciters')}>
-                                        شغل
+                                        {t('شغل')}
                                     </button>
                                 </div>
                             </>
@@ -971,8 +972,8 @@ export function MushafRead() {
 
                         {sheet === 'reciters' ? (
                             <>
-                                <p className="deen-sheet-title">اختر القارئ</p>
-                                <p className="deen-sheet-sub">{`التشغيل من الآية ${ar(spot.a)}`}</p>
+                                <p className="deen-sheet-title">{t('اختر القارئ')}</p>
+                                <p className="deen-sheet-sub">{`${t('التشغيل من الآية')} ${ar(spot.a)}`}</p>
                                 <div className="deen-reciter-list">
                                     {RECITERS.map((item) => (
                                         <button
@@ -985,7 +986,7 @@ export function MushafRead() {
                                             }}
                                         >
                                             <span>{item.name}</span>
-                                            {item.id === reciter.id ? <span className="deen-reciter-flag">الحالي</span> : null}
+                                            {item.id === reciter.id ? <span className="deen-reciter-flag">{t('الحالي')}</span> : null}
                                         </button>
                                     ))}
                                 </div>
@@ -994,7 +995,7 @@ export function MushafRead() {
 
                         {sheet === 'juz' ? (
                             <>
-                                <p className="deen-sheet-title">الأجزاء</p>
+                                <p className="deen-sheet-title">{t('الأجزاء')}</p>
                                 <div className="deen-juz-grid">
                                     {JUZ_NAMES.map((name, index) => (
                                         <button
@@ -1015,8 +1016,8 @@ export function MushafRead() {
 
                         {sheet === 'pages' ? (
                             <>
-                                <p className="deen-sheet-title">الصفحات</p>
-                                <p className="deen-sheet-sub">{`من ${arabicDigits(1)} إلى ${arabicDigits(TOTAL_PAGES)}`}</p>
+                                <p className="deen-sheet-title">{t('الصفحات')}</p>
+                                <p className="deen-sheet-sub">{`${t('من')} ${arabicDigits(1)} ${t('إلى')} ${arabicDigits(TOTAL_PAGES)}`}</p>
                                 <form
                                     className="deen-page-form"
                                     onSubmit={(event) => {
@@ -1031,11 +1032,11 @@ export function MushafRead() {
                                         inputMode="numeric"
                                         value={pageInput}
                                         onChange={(event) => setPageInput(event.target.value)}
-                                        placeholder="رقم الصفحة"
-                                        aria-label="رقم الصفحة"
+                                        placeholder={t('رقم الصفحة')}
+                                        aria-label={t('رقم الصفحة')}
                                     />
                                     <button type="submit" className="deen-button">
-                                        انتقال
+                                        {t('انتقال')}
                                     </button>
                                 </form>
                             </>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Card, CardTitle, Note, RouteTabs } from '../components/ui';
 import { ar } from '../lib/format';
 import { DUAS, ayahText, surahByNumber, surahLabel } from '../data';
+import { t } from '../lib/i18n';
 
 const QURAN_DUAS: { surah: number; ayah: number }[] = [
     { surah: 2, ayah: 201 },
@@ -19,13 +20,13 @@ export default function Duas() {
         <>
             <RouteTabs
                 items={[
-                    { to: '/adhkar', label: 'الصباح والمساء', end: true },
-                    { to: '/adhkar/duas', label: 'الأدعية' },
+                    { to: '/adhkar', label: t('الصباح والمساء'), end: true },
+                    { to: '/adhkar/duas', label: t('الأدعية') },
                 ]}
             />
 
             <Card>
-                <CardTitle hint="من القرآن">أدعية قرآنية</CardTitle>
+                <CardTitle hint={t('من القرآن')}>{t('أدعية قرآنية')}</CardTitle>
                 <ul className="deen-dua-list">
                     {QURAN_DUAS.map((entry) => (
                         <li key={`${entry.surah}-${entry.ayah}`}>
@@ -38,7 +39,7 @@ export default function Duas() {
                 </ul>
             </Card>
 
-            <CardTitle hint={`${ar(DUAS.chapters.length)} بابًا`}>أدعية من السنة</CardTitle>
+            <CardTitle hint={`${ar(DUAS.chapters.length)} ${t('بابًا')}`}>{t('أدعية من السنة')}</CardTitle>
             <div className="deen-chapters">
                 {DUAS.chapters.map((chapter) => {
                     const isOpen = open === chapter.id;
@@ -53,7 +54,7 @@ export default function Duas() {
                                     {chapter.items.map((item, index) => (
                                         <li key={index}>
                                             <p className="deen-dua-text">{item.text}</p>
-                                            {item.repeat > 1 ? <p className="deen-dua-source">تُقال {ar(item.repeat)} مرات</p> : null}
+                                            {item.repeat > 1 ? <p className="deen-dua-source">{t('تُقال')} {ar(item.repeat)} {t('مرات')}</p> : null}
                                         </li>
                                     ))}
                                 </ul>
@@ -63,7 +64,7 @@ export default function Duas() {
                 })}
             </div>
 
-            <Note>المصدر: {DUAS.source} للشيخ سعيد بن علي بن وهف القحطاني.</Note>
+            <Note>{t('المصدر:')} {DUAS.source} {t('للشيخ سعيد بن علي بن وهف القحطاني.')}</Note>
         </>
     );
 }

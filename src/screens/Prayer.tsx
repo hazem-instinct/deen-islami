@@ -7,7 +7,7 @@ import { FIVE, METHODS, PRAYER_NAMES, PRAYER_ORDER, nextPrayer, prayerHours } fr
 import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
-import { t } from '../lib/i18n';
+import { t, t2 } from '../lib/i18n';
 import { useNow } from '../lib/useNow';
 import { ADHANS, adhanById, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
 
@@ -54,7 +54,7 @@ export default function Prayer() {
                 <CardTitle>{t('الإعدادات')}</CardTitle>
                 <Field label={t('اللغة')}>
                     <select value={settings.lang} onChange={(event) => update({ lang: event.target.value === 'en' ? 'en' : 'ar' })}>
-                        <option value="ar">العربية</option>
+                        <option value="ar">{t('العربية')}</option>
                         <option value="en">English</option>
                     </select>
                 </Field>
@@ -73,7 +73,7 @@ export default function Prayer() {
                     <p className="deen-next-name deen-md">{t(PRAYER_NAMES[next.key])}</p>
                     <p className="deen-next-time deen-md">{clockText(times[next.key])}</p>
                 </div>
-                <p className="deen-next-count">بعد {durationText(next.at.getTime() - now.getTime())}</p>
+                <p className="deen-next-count">{t2('بعد', 'in')} {durationText(next.at.getTime() - now.getTime())}</p>
                 <ul className="deen-times">
                     {PRAYER_ORDER.map((key) => (
                         <li key={key} className={key === next.key ? 'is-next' : ''}>
@@ -109,7 +109,7 @@ export default function Prayer() {
                 {message && message.browser ? (
                     <div className="deen-loc-actions">
                         <a className="deen-loc-link" href={openInBrowserHref(env)}>
-                            افتح في المتصفح
+                            {t('افتح في المتصفح')}
                         </a>
                     </div>
                 ) : null}
@@ -136,8 +136,8 @@ export default function Prayer() {
             </Card>
 
             <Card>
-                <CardTitle hint="لكل صلاة">صوت الصلاة</CardTitle>
-                <div className="deen-muezzin" role="group" aria-label="اختيار المؤذن">
+                <CardTitle hint={t('لكل صلاة')}>{t('صوت الصلاة')}</CardTitle>
+                <div className="deen-muezzin" role="group" aria-label={t('اختيار المؤذن')}>
                     {ADHANS.map((item) => (
                         <button
                             key={item.id}
@@ -152,7 +152,7 @@ export default function Prayer() {
                     ))}
                 </div>
                 <div className="deen-audio-head">
-                    <span>الصوت</span>
+                    <span>{t('الصوت')}</span>
                     <input
                         className="deen-audio-volume"
                         type="range"
@@ -161,15 +161,15 @@ export default function Prayer() {
                         step={5}
                         value={Math.round(audio.volume * 100)}
                         onChange={(event) => updateAudio({ ...audio, volume: Number(event.target.value) / 100 })}
-                        aria-label="مستوى الصوت"
+                        aria-label={t('مستوى الصوت')}
                     />
                     <span className="deen-audio-pct">{`${ar(Math.round(audio.volume * 100))}%`}</span>
                 </div>
-                <div className="deen-audio-table" role="group" aria-label="أصوات الصلوات">
+                <div className="deen-audio-table" role="group" aria-label={t('أصوات الصلوات')}>
                     <span className="deen-audio-col" />
-                    <span className="deen-audio-col">تذكير</span>
-                    <span className="deen-audio-col">أذان</span>
-                    <span className="deen-audio-col">دعاء</span>
+                    <span className="deen-audio-col">{t('تذكير')}</span>
+                    <span className="deen-audio-col">{t('أذان')}</span>
+                    <span className="deen-audio-col">{t('دعاء')}</span>
                     {FIVE.map((key) => (
                         <React.Fragment key={key}>
                             <span className="deen-audio-name">{PRAYER_NAMES[key]}</span>
@@ -179,7 +179,7 @@ export default function Prayer() {
                                     type="button"
                                     className={`deen-audio-toggle${audio[kind][key] ? ' is-on' : ''}`}
                                     aria-pressed={Boolean(audio[kind][key])}
-                                    aria-label={`${kind === 'remind' ? 'تذكير' : kind === 'adhan' ? 'أذان' : 'دعاء'} ${PRAYER_NAMES[key]}`}
+                                    aria-label={`${kind === 'remind' ? t('تذكير') : kind === 'adhan' ? t('أذان') : t('دعاء')} ${t(PRAYER_NAMES[key])}`}
                                     onClick={() => updateAudio({ ...audio, [kind]: { ...audio[kind], [key]: !audio[kind][key] } })}
                                 >
                                     {audio[kind][key] ? '✓' : '—'}
@@ -190,21 +190,20 @@ export default function Prayer() {
                 </div>
                 <div className="deen-audio-actions">
                     <button type="button" className="deen-audio-btn" onClick={askNotificationPermission}>
-                        تفعيل الإشعارات
+                        {t('تفعيل الإشعارات')}
                     </button>
                     <button type="button" className={`deen-audio-btn is-quiet${preview.playing ? ' is-playing' : ''}`} onClick={() => testAudio(audio.volume)}>
-                        {preview.playing ? 'إيقاف' : 'تجربة الصوت'}
+                        {preview.playing ? t('إيقاف') : t('تجربة الصوت')}
                     </button>
                 </div>
                 <Note>
-                    التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في
-                    الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.
+                    {t('التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.')}
                 </Note>
             </Card>
 
             <Link to="/qibla" className="deen-tool deen-tool-wide">
-                <span className="deen-tool-name">اتجاه القبلة</span>
-                <span className="deen-tool-value">{ar(Math.round(qiblaBearing(settings.lat, settings.lon)))}° من الشمال</span>
+                <span className="deen-tool-name">{t('اتجاه القبلة')}</span>
+                <span className="deen-tool-value">{ar(Math.round(qiblaBearing(settings.lat, settings.lon)))}° {t2('من الشمال', 'from north')}</span>
             </Link>
         </>
     );

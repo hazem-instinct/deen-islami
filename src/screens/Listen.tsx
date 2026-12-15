@@ -23,6 +23,7 @@ import {
 } from '../lib/offline';
 import { useListenSpot, useMushaf } from '../lib/store';
 import { ar } from '../lib/format';
+import { t } from '../lib/i18n';
 
 const clock = (seconds: number) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -352,8 +353,8 @@ export default function Listen() {
             <RouteTabs items={QURAN_TABS} />
 
             <Card className="deen-listen-player">
-                <p className="deen-listen-now">{`سورة ${surahLabel(surah.name)}`}</p>
-                <p className="deen-listen-meta">{`${reciter.name} · الآية ${ar(spot.ayah)} من ${ar(surah.count)}`}</p>
+                <p className="deen-listen-now">{`${t('سورة')} ${surahLabel(surah.name)}`}</p>
+                <p className="deen-listen-meta">{`${reciter.name} ${t('· الآية')} ${ar(spot.ayah)} ${t('من')} ${ar(surah.count)}`}</p>
                 <input
                     className="deen-listen-seek"
                     style={{ '--p': `${total ? Math.min(100, (elapsed / total) * 100) : 0}%` } as React.CSSProperties}
@@ -363,44 +364,44 @@ export default function Listen() {
                     step={1}
                     value={Math.min(elapsed, total || 0)}
                     onChange={(event) => seekTo(Number(event.target.value))}
-                    aria-label="موضع التلاوة في السورة"
+                    aria-label={t('موضع التلاوة في السورة')}
                     disabled={!total}
                 />
                 <div className="deen-listen-times">
                     <span>{clock(elapsed)}</span>
-                    <span>{total ? clock(total) : status === 'loading' ? 'جارٍ التحميل…' : '0:00'}</span>
+                    <span>{total ? clock(total) : status === 'loading' ? t('جارٍ التحميل…') : '0:00'}</span>
                 </div>
                 <div className="deen-listen-controls">
-                    <button type="button" className="deen-listen-skip" onClick={() => step(-1)} disabled={!canBack} aria-label="الآية السابقة">
+                    <button type="button" className="deen-listen-skip" onClick={() => step(-1)} disabled={!canBack} aria-label={t('الآية السابقة')}>
                         <SkipIcon />
                     </button>
                     <button
                         type="button"
                         className="deen-listen-play"
                         onClick={() => setPlaying((current) => !current)}
-                        aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
+                        aria-label={playing ? t('إيقاف مؤقت') : t('تشغيل')}
                     >
                         {playing ? <PauseIcon /> : <PlayIcon />}
                     </button>
-                    <button type="button" className="deen-listen-skip" onClick={() => step(1)} disabled={!canForward} aria-label="الآية التالية">
+                    <button type="button" className="deen-listen-skip" onClick={() => step(1)} disabled={!canForward} aria-label={t('الآية التالية')}>
                         <SkipIcon flip />
                     </button>
                 </div>
                 <div className="deen-listen-jumps">
                     <button type="button" onClick={() => jumpSurah(-1)} disabled={spot.surah <= 1}>
-                        السورة السابقة
+                        {t('السورة السابقة')}
                     </button>
                     <button type="button" onClick={() => jumpSurah(1)} disabled={spot.surah >= SURAHS.length}>
-                        السورة التالية
+                        {t('السورة التالية')}
                     </button>
                 </div>
                 {status === 'error' ? (
-                    <p className="deen-listen-error">تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.</p>
+                    <p className="deen-listen-error">{t('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
                 ) : null}
             </Card>
 
             <Card>
-                <CardTitle hint={reciter.name}>الشيخ</CardTitle>
+                <CardTitle hint={reciter.name}>{t('الشيخ')}</CardTitle>
                 {(() => {
                     const job = reciterJob();
                     const mine = job && job.folder === reciter.folder ? job : null;
@@ -409,13 +410,13 @@ export default function Listen() {
                         return (
                             <div className="deen-dl-sheikh is-working">
                                 <span className="deen-dl-sheikh-text">
-                                    {`جارٍ التنزيل · سورة ${surahLabel(surahByNumber(mine.surah).name)} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}`}
+                                    {`${t('جارٍ التنزيل · سورة')} ${surahLabel(surahByNumber(mine.surah).name)} · ${ar(mine.surahsDone)} ${t('من')} ${ar(SURAHS.length)}`}
                                 </span>
                                 <button type="button" className="deen-dl-sheikh-btn" onClick={pauseReciterDownload}>
-                                    إيقاف
+                                    {t('إيقاف')}
                                 </button>
                                 <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={cancelReciterDownload}>
-                                    إلغاء
+                                    {t('إلغاء')}
                                 </button>
                             </div>
                         );
@@ -424,13 +425,13 @@ export default function Listen() {
                         return (
                             <div className="deen-dl-sheikh">
                                 <span className="deen-dl-sheikh-text">
-                                    {`${mine.state === 'failed' ? 'تعذر إكمال التنزيل' : 'التنزيل متوقف'} · ${ar(mine.surahsDone)} من ${ar(SURAHS.length)}${mine.skipped ? ` · ${ar(mine.skipped)} سورة ناقصة` : ''}`}
+                                    {`${mine.state === 'failed' ? t('تعذر إكمال التنزيل') : t('التنزيل متوقف')} · ${ar(mine.surahsDone)} ${t('من')} ${ar(SURAHS.length)}${mine.skipped ? ` · ${ar(mine.skipped)} سورة ناقصة` : ''}`}
                                 </span>
                                 <button type="button" className="deen-dl-sheikh-btn" onClick={() => void startReciterDownload(reciter.folder, counts)}>
-                                    متابعة
+                                    {t('متابعة')}
                                 </button>
                                 <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={cancelReciterDownload}>
-                                    إلغاء
+                                    {t('إلغاء')}
                                 </button>
                             </div>
                         );
@@ -439,10 +440,10 @@ export default function Listen() {
                         return (
                             <div className="deen-dl-sheikh">
                                 {allAsk.busy ? (
-                                    <span className="deen-dl-sheikh-text">{`بحسب الحجم… ${ar(Math.round(allAsk.ratio * 100))}%`}</span>
+                                    <span className="deen-dl-sheikh-text">{`${t('بحسب الحجم…')} ${ar(Math.round(allAsk.ratio * 100))}%`}</span>
                                 ) : (
                                     <>
-                                        <span className="deen-dl-sheikh-text">{`كل قراية ${reciter.name} ≈ ${formatSize(allAsk.bytes ?? 0)}`}</span>
+                                        <span className="deen-dl-sheikh-text">{`${t('كل قراية')} ${reciter.name} ≈ ${formatSize(allAsk.bytes ?? 0)}`}</span>
                                         <button
                                             type="button"
                                             className="deen-dl-sheikh-btn"
@@ -451,10 +452,10 @@ export default function Listen() {
                                                 void startReciterDownload(reciter.folder, counts);
                                             }}
                                         >
-                                            تنزيل
+                                            {t('تنزيل')}
                                         </button>
                                         <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAllAsk(null)}>
-                                            إلغاء
+                                            {t('إلغاء')}
                                         </button>
                                     </>
                                 )}
@@ -464,7 +465,7 @@ export default function Listen() {
                     return (
                         <div className="deen-dl-sheikh">
                             <button type="button" className="deen-dl-all" onClick={() => void askAll()}>
-                                تنزيل قراية الشيخ كاملة
+                                {t('تنزيل قراية الشيخ كاملة')}
                             </button>
                             {kept > 0 ? (
                                 askDeleteAll ? (
@@ -477,22 +478,22 @@ export default function Listen() {
                                                 void deleteReciter(reciter.folder, counts).then(() => setStored(manifest()));
                                             }}
                                         >
-                                            {`حذف ${formatSize(kept)}`}
+                                            {`${t('حذف')} ${formatSize(kept)}`}
                                         </button>
                                         <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAskDeleteAll(false)}>
-                                            إلغاء
+                                            {t('إلغاء')}
                                         </button>
                                     </>
                                 ) : (
                                     <button type="button" className="deen-dl-sheikh-btn is-quiet" onClick={() => setAskDeleteAll(true)}>
-                                        {`حذف صوت الشيخ (${formatSize(kept)})`}
+                                        {`${t('حذف صوت الشيخ (')}${formatSize(kept)})`}
                                     </button>
                                 )
                             ) : null}
                         </div>
                     );
                 })()}
-                <div className="deen-listen-list" role="group" aria-label="اختيار الشيخ">
+                <div className="deen-listen-list" role="group" aria-label={t('اختيار الشيخ')}>
                     {RECITERS.map((item) => (
                         <button
                             key={item.id}
@@ -508,8 +509,8 @@ export default function Listen() {
             </Card>
 
             <Card>
-                <CardTitle hint={downloadedBytes() ? `المحفوظ ${formatSize(downloadedBytes())}` : `${ar(SURAHS.length)} سورة`}>السورة</CardTitle>
-                <div className="deen-listen-list deen-listen-surahs" role="group" aria-label="اختيار السورة">
+                <CardTitle hint={downloadedBytes() ? `${t('المحفوظ')} ${formatSize(downloadedBytes())}` : `${ar(SURAHS.length)} ${t('سورة')}`}>{t('السورة')}</CardTitle>
+                <div className="deen-listen-list deen-listen-surahs" role="group" aria-label={t('اختيار السورة')}>
                     {SURAHS.map((item) => {
                         const key = offlineKey(reciter.folder, item.n);
                         const job = jobFor(reciter.folder, item.n);
@@ -523,25 +524,25 @@ export default function Listen() {
                                     aria-pressed={item.n === spot.surah}
                                     onClick={() => pickSurah(item.n)}
                                 >
-                                    <span className="deen-listen-surah-name">{`سورة ${surahLabel(item.name)}`}</span>
-                                    <span className="deen-listen-surah-count">{`${ar(item.count)} آية`}</span>
+                                    <span className="deen-listen-surah-name">{`${t('سورة')} ${surahLabel(item.name)}`}</span>
+                                    <span className="deen-listen-surah-count">{`${ar(item.count)} ${t('آية')}`}</span>
                                 </button>
                                 {job && job.state === 'working' ? (
                                     <span className="deen-listen-dl is-working">{`${ar(Math.round((job.done / job.count) * 100))}%`}</span>
                                 ) : removing === item.n ? (
                                     <span className="deen-listen-dl-ask">
                                         <button type="button" className="deen-listen-dl is-danger" onClick={() => void removeSurah(item.n, item.count)}>
-                                            حذف
+                                            {t('حذف')}
                                         </button>
                                         <button type="button" className="deen-listen-dl" onClick={() => setRemoving(null)}>
-                                            إلغاء
+                                            {t('إلغاء')}
                                         </button>
                                     </span>
                                 ) : isStored && !stored[key]?.missing ? (
                                     <button
                                         type="button"
                                         className="deen-listen-dl is-stored"
-                                        aria-label={`سورة ${surahLabel(item.name)} محفوظة على الجهاز، اضغط للحذف`}
+                                        aria-label={`${t('سورة')} ${surahLabel(item.name)} ${t('محفوظة على الجهاز، اضغط للحذف')}`}
                                         onClick={() => setRemoving(item.n)}
                                     >
                                         ✓
@@ -550,7 +551,7 @@ export default function Listen() {
                                     <button
                                         type="button"
                                         className="deen-listen-dl is-partial"
-                                        aria-label={`سورة ${surahLabel(item.name)} ناقصة ${ar(stored[key]?.missing ?? 0)} آية، اضغط لاستكمالها`}
+                                        aria-label={`${t('سورة')} ${surahLabel(item.name)} ${t('ناقصة')} ${ar(stored[key]?.missing ?? 0)} ${t('آية، اضغط لاستكمالها')}`}
                                         onClick={() => void downloadSurah(reciter.folder, item.n, item.count)}
                                     >
                                         !
@@ -559,7 +560,7 @@ export default function Listen() {
                                     <button
                                         type="button"
                                         className="deen-listen-dl"
-                                        aria-label={`تنزيل سورة ${surahLabel(item.name)}`}
+                                        aria-label={`${t('تنزيل سورة')} ${surahLabel(item.name)}`}
                                         onClick={() => void askSize(item.n, item.count)}
                                     >
                                         ↓
@@ -568,10 +569,10 @@ export default function Listen() {
                                 {asking ? (
                                     <div className="deen-listen-confirm">
                                         {asking.busy ? (
-                                            <span>جارٍ حساب الحجم…</span>
+                                            <span>{t('جارٍ حساب الحجم…')}</span>
                                         ) : (
                                             <>
-                                                <span>{`سورة ${surahLabel(item.name)} · ${formatSize(asking.bytes ?? 0)}`}</span>
+                                                <span>{`${t('سورة')} ${surahLabel(item.name)} · ${formatSize(asking.bytes ?? 0)}`}</span>
                                                 <button
                                                     type="button"
                                                     className="deen-listen-confirm-yes"
@@ -580,10 +581,10 @@ export default function Listen() {
                                                         void downloadSurah(reciter.folder, item.n, item.count);
                                                     }}
                                                 >
-                                                    تنزيل
+                                                    {t('تنزيل')}
                                                 </button>
                                                 <button type="button" className="deen-listen-confirm-no" onClick={() => setAsk(null)}>
-                                                    إلغاء
+                                                    {t('إلغاء')}
                                                 </button>
                                             </>
                                         )}
@@ -595,7 +596,7 @@ export default function Listen() {
                 </div>
             </Card>
 
-            <Note>شريط التقديم يمشي على السورة كلها. التلاوة تُسمع من تسجيلات كل قارئ، والاختيار محفوظ على جهازك مع آخر سورة وآية وصلت لها.</Note>
+            <Note>{t('شريط التقديم يمشي على السورة كلها. التلاوة تُسمع من تسجيلات كل قارئ، والاختيار محفوظ على جهازك مع آخر سورة وآية وصلت لها.')}</Note>
         </>
     );
 }
