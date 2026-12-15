@@ -223,7 +223,7 @@
       "format": "esm"
     },
     "src/lib/qibla.ts": {
-      "bytes": 1272,
+      "bytes": 1607,
       "imports": [],
       "format": "esm"
     },
@@ -397,8 +397,24 @@
       ],
       "format": "esm"
     },
+    "src/lib/geomag.js": {
+      "bytes": 13585,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/lib/heading.ts": {
+      "bytes": 8523,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        }
+      ],
+      "format": "esm"
+    },
     "src/screens/Qibla.tsx": {
-      "bytes": 8459,
+      "bytes": 12037,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -421,9 +437,24 @@
           "original": "../lib/qibla"
         },
         {
+          "path": "src/lib/geomag.js",
+          "kind": "import-statement",
+          "original": "../lib/geomag"
+        },
+        {
+          "path": "src/lib/heading.ts",
+          "kind": "import-statement",
+          "original": "../lib/heading"
+        },
+        {
           "path": "src/lib/settings.tsx",
           "kind": "import-statement",
           "original": "../lib/settings"
+        },
+        {
+          "path": "src/lib/location.ts",
+          "kind": "import-statement",
+          "original": "../lib/location"
         }
       ],
       "format": "esm"
@@ -891,7 +922,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 54222,
+      "bytes": 55137,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1097,7 +1128,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-DZHKGCDP.js",
+          "path": "chunk-MN5Y6GGT.js",
           "kind": "import-statement"
         },
         {
@@ -1121,11 +1152,11 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-LNFMUZHJ.js",
+          "path": "chunk-GY6HB7QY.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-C5LK4RFQ.js",
+          "path": "chunk-SPBUVSKB.js",
           "kind": "dynamic-import"
         },
         {
@@ -1237,7 +1268,7 @@
       "inputs": {},
       "bytes": 372
     },
-    "chunk-LNFMUZHJ.js": {
+    "chunk-GY6HB7QY.js": {
       "imports": [
         {
           "path": "chunk-IMVEGZZW.js",
@@ -1252,7 +1283,11 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-DZHKGCDP.js",
+          "path": "chunk-5EDR3JQV.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-MN5Y6GGT.js",
           "kind": "import-statement"
         },
         {
@@ -1274,13 +1309,10 @@
       "entryPoint": "src/screens/Prayer.tsx",
       "inputs": {
         "src/screens/Prayer.tsx": {
-          "bytesInOutput": 8372
-        },
-        "src/lib/location.ts": {
-          "bytesInOutput": 9205
+          "bytesInOutput": 8362
         }
       },
-      "bytes": 18034
+      "bytes": 8865
     },
     "chunk-IMVEGZZW.js": {
       "imports": [
@@ -1351,10 +1383,14 @@
       },
       "bytes": 4269
     },
-    "chunk-C5LK4RFQ.js": {
+    "chunk-SPBUVSKB.js": {
       "imports": [
         {
-          "path": "chunk-DZHKGCDP.js",
+          "path": "chunk-5EDR3JQV.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-MN5Y6GGT.js",
           "kind": "import-statement"
         },
         {
@@ -1376,24 +1412,50 @@
       "entryPoint": "src/screens/Qibla.tsx",
       "inputs": {
         "src/screens/Qibla.tsx": {
-          "bytesInOutput": 6871
+          "bytesInOutput": 11101
+        },
+        "src/lib/geomag.js": {
+          "bytesInOutput": 4762
+        },
+        "src/lib/heading.ts": {
+          "bytesInOutput": 2713
         }
       },
-      "bytes": 7095
+      "bytes": 18881
     },
-    "chunk-DZHKGCDP.js": {
-      "imports": [],
+    "chunk-5EDR3JQV.js": {
+      "imports": [
+        {
+          "path": "chunk-ZYIMMS4B.js",
+          "kind": "import-statement"
+        }
+      ],
       "exports": [
         "a",
         "b",
         "c"
       ],
       "inputs": {
-        "src/lib/qibla.ts": {
-          "bytesInOutput": 892
+        "src/lib/location.ts": {
+          "bytesInOutput": 9185
         }
       },
-      "bytes": 922
+      "bytes": 9269
+    },
+    "chunk-MN5Y6GGT.js": {
+      "imports": [],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "inputs": {
+        "src/lib/qibla.ts": {
+          "bytesInOutput": 926
+        }
+      },
+      "bytes": 963
     },
     "chunk-2LOVCCSN.js": {
       "imports": [
@@ -1728,10 +1790,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 39816
+          "bytesInOutput": 40506
         }
       },
-      "bytes": 39817
+      "bytes": 40507
     }
   }
 }

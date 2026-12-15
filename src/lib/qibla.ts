@@ -1,7 +1,11 @@
-const KAABA = { lat: 21.4224779, lon: 39.8251832 };
+const KAABA = { lat: 21.4225, lon: 39.8262 };
 const DEG = Math.PI / 180;
 
-/** Great-circle bearing from a place to the Kaaba, in degrees clockwise from north. */
+/**
+ * Great-circle initial bearing from a place to the Kaaba, in degrees clockwise from true
+ * north. This is the bearing of the shortest path over the globe, not a rhumb line, which
+ * is what "face the Kaaba" means from anywhere the two differ.
+ */
 export function qiblaBearing(lat: number, lon: number) {
     const dLon = (KAABA.lon - lon) * DEG;
     const lat1 = lat * DEG;
@@ -24,4 +28,9 @@ export function qiblaDistance(lat: number, lon: number) {
 export function compassLabel(bearing: number) {
     const names = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
     return names[Math.round(bearing / 45) % 8];
+}
+
+/** The same angle written as -180..180: how far to turn, and which way. */
+export function signedAngle(degrees: number) {
+    return (((degrees % 360) + 540) % 360) - 180;
 }

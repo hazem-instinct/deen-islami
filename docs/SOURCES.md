@@ -80,7 +80,36 @@ breaks and the tajweed markup all ship inside the app.
 - Times are checked against https://api.aladhan.com for Cairo, London and Makkah; the
   app's numbers agree to the minute for the same method and date.
 
+## The compass and magnetic north
+
+- **Bearing:** `src/lib/qibla.ts` — the great-circle initial bearing from the position to the
+  Kaaba at 21.4225°N, 39.8262°E, in degrees clockwise from true north. Checked against
+  published bearings for the same points: London 119.0°, New York 58.5°, Istanbul 151.6°,
+  Sydney 277.5° (everydaymuslim.net's worked table, November 2026), and Cairo 136.1°.
+- **Declination:** `src/lib/geomag.js` — the World Magnetic Model 2025 (NOAA NCEI and the
+  British Geological Survey), the degree-12 spherical-harmonic evaluation, run on the phone
+  for the position and the date. Copied unchanged from the `magvar` package (MIT, Copyright
+  (c) 2025 Darren Yeates); only the module shape was changed. `scripts/check-geomag.mjs`
+  checks it against NOAA's published WMM2025 test values (all twelve rows) and against
+  published declinations for Cairo (+4.8°), Alexandria (+4.9°), Makkah (+3.5°),
+  Istanbul (+6.1°), London (+1.2°), New York (−12.5°) and Sydney (+12.8°) in 2026.
+- **Why it is needed:** a phone compass reports magnetic north, and the bearing above is from
+  true north. In Cairo the gap is 4.8° east in December 2026; ignoring it would point the
+  arrow about 110 km off at the Kaaba's distance.
+- **The heading:** from `deviceorientationabsolute` (Android, Chrome), whose alpha is measured
+  from magnetic north, so the declination above is added; or from `webkitCompassHeading`
+  (iPhone, Safari), which the system already reports as a compass heading and is used as
+  given. A `deviceorientation` event that is not marked absolute is not a compass — it only
+  knows which way the phone started — and is ignored rather than drawn. Apple's
+  `webkitCompassAccuracy` is shown when it reports worse than ±15°, and its −1 (not
+  calibrated) drops the reading.
+- **No network:** the bearing, the declination and the heading come from the position, the
+  date and the sensors. Nothing in the compass makes a request.
+
 ## Libraries
 
 - React 18.3.1, React DOM 18.3.1, React Router 6.30.6 (MIT), bundled with esbuild 0.21.5
   (MIT). No other runtime dependency.
+- World Magnetic Model 2025 coefficients and evaluation: `magvar` 2.2.0 (MIT, Copyright (c)
+  2025 Darren Yeates), vendored as `src/lib/geomag.js`. The WMM itself is published by NOAA
+  NCEI and the UK Defence Geographic Centre and is a work of the US Government.

@@ -19,14 +19,23 @@ npm ci          # or: npm install
 npm run build   # writes main.js and main.css
 ```
 
-`npm run build` is two esbuild calls:
+`npm run build` runs three steps:
 
 | Step | Command | Output |
 | --- | --- | --- |
-| JS | `esbuild src/main.tsx --bundle --minify --format=iife --target=es2019 --define:process.env.NODE_ENV='"production"' --outfile=main.js` | `main.js` |
+| JS | `esbuild src/main.tsx --bundle --splitting --format=esm --minify --target=es2019 --outdir=. --entry-names=main --chunk-names=chunk-[hash] --metafile=meta.json` | `main.js` plus the `chunk-*.js` files it imports |
+| Shell manifest | `node scripts/shell-manifest.mjs` | `chunks.json` — the entry chunks, read by the service worker |
 | CSS | `esbuild src/style.css --minify --outfile=main.css` | `main.css` |
 
-Both commands are also available separately as `npm run build:js` and `npm run build:css`.
+The three steps are also available separately as `npm run build:js`, `npm run shell-manifest`
+and `npm run build:css`.
+
+The bundle is split on purpose: the home screen does not carry the Quran text, the tajweed
+markup or the mushaf, so a first load is about 120 KB instead of 600 KB. Screens the person
+has not opened are dynamic imports; they cache themselves the moment they are opened. That
+is why the built files are `main.js` **plus** a set of `chunk-*.js` files, and why
+`chunks.json` has to be committed with them: without it the service worker cannot precache
+the entry's own chunks and an offline start comes up blank.
 
 ## Files that are served as-is (not built)
 
@@ -44,7 +53,9 @@ Both commands are also available separately as `npm run build:js` and `npm run b
 ## Deploy
 
 1. `npm run build`
-2. Commit `main.js`, `main.css` and any changed source.
+2. Commit `main.js`, `main.css`, `chunks.json`, `meta.json`, every `chunk-*.js` the build
+   wrote or removed, and any changed source. `git status` after a build on a clean tree
+   must show only the files you meant to change.
 3. Push to `main`.
 
 GitHub Pages publishes `main` at the URL above, usually within a couple of minutes.
@@ -95,9 +106,13 @@ So every deploy ends with this, and nothing is announced until it passes:
 
 ```bash
 npm ci && npm run build
-# ...push main.js, main.css, sw.js and index.html...
+npm run check:geomag
+# ...push the built files, sw.js and index.html...
 npm run release-check
 ```
+
+`npm run check:geomag` checks the on-device magnetic model in `src/lib/geomag.js` against
+NOAA's published WMM2025 test values before anything is pushed.
 
 `npm run release-check` (or `node scripts/release-check.mjs --url <site> --dir <build dir>`)
 does two passes:
