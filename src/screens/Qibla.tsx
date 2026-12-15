@@ -9,14 +9,14 @@ import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 
 const ALIGNED_WITHIN = 3;
 
-const PILL: Record<string, string> = {
-    idle: 'شغّل البوصلة',
-    asking: 'بشغّل البوصلة…',
-    on: 'بوصلة حية مفعلة',
-    relative: 'الجهاز ده مش بيبعت الشمال — اضغط للمحاولة',
-    unavailable: 'البوصلة مش متاحة على الجهاز ده',
-    denied: 'إذن الحركة مقفول — اضغط للمحاولة تاني',
-};
+function pillText(status: string, source: string | null, calibrated: boolean) {
+    if (status === 'idle') return 'شغّل البوصلة';
+    if (status === 'asking') return 'بشغّل البوصلة…';
+    if (status === 'denied') return 'إذن الحركة مقفول — اضغط للمحاولة تاني';
+    if (status === 'on') return calibrated || source === 'calibrated' ? 'بوصلة معايرة يدويًا' : 'بوصلة حية مفعلة';
+    if (status === 'relative') return 'الحساس شغال، بس مش بيقول الشمال — عايرها تحت';
+    return 'مفيش قراية من الحساسات — شوف التشخيص تحت';
+}
 
 export default function Qibla() {
     const { settings, update } = useSettings();
@@ -82,7 +82,9 @@ export default function Qibla() {
     const northText =
         compass.source === 'ios'
             ? 'والقراية جاية من نظام الآيفون نفسه محسوبة على الشمال الحقيقي.'
-            : compass.source === 'absolute'
+            : compass.source === 'calibrated'
+              ? 'والبوصلة دي معايرة يدويًا على الشمال، فهي مظبوطة طول ما الموبايل في نفس مكانه.'
+              : compass.source === 'absolute' || compass.source === 'sensor'
               ? `والبوصلة بتقيس الشمال المغناطيسي، والتطبيق بيحوّله للشمال الحقيقي بفرق ${magneticText} في مكانك.`
               : `الفرق بين الشمال المغناطيسي والحقيقي في مكانك ${magneticText}، والتطبيق بيصححه لما البوصلة تشتغل.`;
 
@@ -94,7 +96,7 @@ export default function Qibla() {
 
             <button type="button" className={`deen-compass-pill is-${compass.status}`} onClick={() => compass.start(true)} disabled={compass.status === 'on'}>
                 <span className="deen-pill-dot" aria-hidden="true" />
-                {PILL[compass.status] ?? PILL.idle}
+                {pillText(compass.status, compass.source, compass.calibrated)}
             </button>
 
             <div className="deen-dial-wrap">
@@ -200,6 +202,86 @@ export default function Qibla() {
                 <Note>حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±{ar(compass.accuracy)}°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.</Note>
             ) : null}
             {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
+
+            {compass.status === 'unavailable' || compass.status === 'denied' || compass.status === 'idle' ? (
+                <div className="deen-calibrate">
+                    <p className="deen-calibrate-title">إزاي تشغّل البوصلة</p>
+                    <ol className="deen-calibrate-steps">
+                        <li>دوس «شغّل البوصلة» فوق، ولو ظهر طلب إذن الحركة اقبل.</li>
+                        <li>لو مفيش أي طلب ظهر: افتح الرابط في كروم أو سفاري نفسه، مش جوه تطبيق تاني (فيسبوك، انستجرام، واتساب).</li>
+                        <li>ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».</li>
+                    </ol>
+                    <p className="deen-calibrate-text">وفي كل الحالات القبلة عندك على {ar(Math.round(bearing))}° من الشمال، والمسافة {ar(distance)} كم — تقدر تستخدمها ببوصلة عادية أو خريطة.</p>
+                    <div className="deen-row-actions">
+                        <button type="button" className="deen-button" onClick={() => compass.start(true)}>
+                            شغّل البوصلة
+                        </button>
+                        <a className="deen-button is-quiet" href={openInBrowserHref(env)}>
+                            افتح في المتصفح
+                        </a>
+                    </div>
+                </div>
+            ) : null}
+
+            {compass.status === 'relative' || compass.calibrated ? (
+                <div className="deen-calibrate">
+                    <p className="deen-calibrate-title">معايرة الشمال</p>
+                    <p className="deen-calibrate-text">
+                        المتصفح بيديك دوران الموبايل بس، مش اتجاه الشمال. لف الموبايل لحد ما أعلاه يبقى ناحية الشمال (استخدم خريطة أو الشمس وقت الظهر)، وبعدين دوس الزرار.
+                    </p>
+                    <div className="deen-row-actions">
+                        <button type="button" className="deen-button" onClick={compass.calibrate}>
+                            اعتبرها الشمال دلوقتي
+                        </button>
+                        {compass.calibrated ? (
+                            <button type="button" className="deen-button is-quiet" onClick={compass.clearCalibration}>
+                                إلغاء المعايرة
+                            </button>
+                        ) : null}
+                    </div>
+                </div>
+            ) : null}
+
+            <details className="deen-diag">
+                <summary>حالة الحساسات — صوّر الشاشة دي لو البوصلة مش شغالة</summary>
+                <ul>
+                    <li>الحالة: {compass.status}{compass.source ? ` · المصدر: ${compass.source}` : ''}</li>
+                    <li>قرايات مطلقة (absolute): {compass.diagnostics.absoluteEvents}</li>
+                    <li>قرايات عادية (نسبية): {compass.diagnostics.plainEvents}</li>
+                    <li>
+                        alpha / beta / gamma: {compass.diagnostics.alpha ?? '—'} / {compass.diagnostics.beta ?? '—'} / {compass.diagnostics.gamma ?? '—'}
+                    </li>
+                    <li>حساس الاتجاه المطلق (AbsoluteOrientationSensor): {compass.diagnostics.hasAbsoluteSensor ? 'موجود' : 'مش موجود'}</li>
+                    <li>إذن الحركة: {compass.diagnostics.permission}</li>
+                    {compass.diagnostics.error ? <li>خطأ: {compass.diagnostics.error}</li> : null}
+                </ul>
+                <button
+                    type="button"
+                    className="deen-button is-quiet"
+                    onClick={() => {
+                        const text = [
+                            `status=${compass.status}`,
+                            `source=${compass.source ?? 'none'}`,
+                            `absoluteEvents=${compass.diagnostics.absoluteEvents}`,
+                            `plainEvents=${compass.diagnostics.plainEvents}`,
+                            `alpha=${compass.diagnostics.alpha}`,
+                            `beta=${compass.diagnostics.beta}`,
+                            `gamma=${compass.diagnostics.gamma}`,
+                            `absoluteFlag=${String(compass.diagnostics.absoluteFlag)}`,
+                            `AbsoluteOrientationSensor=${compass.diagnostics.hasAbsoluteSensor}`,
+                            `permission=${compass.diagnostics.permission}`,
+                            `ua=${navigator.userAgent}`,
+                        ].join('\n');
+                        try {
+                            void navigator.clipboard?.writeText(text);
+                        } catch {
+                            /* clipboard blocked: the list above is already on screen */
+                        }
+                    }}
+                >
+                    انسخ التشخيص
+                </button>
+            </details>
 
             <Note>
                 الاتجاه بيتحسب على الجهاز من إحداثيات موقعك، من غير نت. {northText}

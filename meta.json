@@ -424,7 +424,7 @@
       "format": "esm"
     },
     "src/lib/heading.ts": {
-      "bytes": 8523,
+      "bytes": 15006,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -435,7 +435,7 @@
       "format": "esm"
     },
     "src/screens/Qibla.tsx": {
-      "bytes": 12037,
+      "bytes": 17873,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -948,7 +948,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 58594,
+      "bytes": 59759,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1182,7 +1182,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-FWUFOECG.js",
+          "path": "chunk-MHE6LYHC.js",
           "kind": "dynamic-import"
         },
         {
@@ -1409,7 +1409,7 @@
       },
       "bytes": 4269
     },
-    "chunk-FWUFOECG.js": {
+    "chunk-MHE6LYHC.js": {
       "imports": [
         {
           "path": "chunk-5EDR3JQV.js",
@@ -1438,16 +1438,16 @@
       "entryPoint": "src/screens/Qibla.tsx",
       "inputs": {
         "src/screens/Qibla.tsx": {
-          "bytesInOutput": 11101
+          "bytesInOutput": 18037
         },
         "src/lib/geomag.js": {
-          "bytesInOutput": 4762
+          "bytesInOutput": 4783
         },
         "src/lib/heading.ts": {
-          "bytesInOutput": 2713
+          "bytesInOutput": 5004
         }
       },
-      "bytes": 18881
+      "bytes": 28130
     },
     "chunk-5EDR3JQV.js": {
       "imports": [
@@ -1823,10 +1823,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 43047
+          "bytesInOutput": 43909
         }
       },
-      "bytes": 43048
+      "bytes": 43910
     }
   }
 }

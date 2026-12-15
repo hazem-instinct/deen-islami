@@ -3048,3 +3048,67 @@ html[data-theme='dark'] body {
 .deen-shell[data-theme='dark'] .deen-dial-north {
     fill: #6d8d85;
 }
+
+/* compass calibration and diagnostics */
+.deen-calibrate {
+    margin: 12px 0 4px;
+    padding: 12px;
+    border: 1px solid var(--deen-line);
+    border-radius: 14px;
+    background: var(--deen-accent-soft);
+    text-align: start;
+}
+
+.deen-calibrate-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.deen-calibrate-text {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ds-ink-2);
+}
+
+.deen-diag {
+    margin: 10px 0 6px;
+    text-align: start;
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-diag summary {
+    cursor: pointer;
+    padding: 8px 10px;
+    border: 1px dashed var(--deen-line);
+    border-radius: 10px;
+    color: var(--ds-ink-2);
+}
+
+.deen-diag ul {
+    margin: 8px 0;
+    padding-inline-start: 18px;
+    line-height: 1.9;
+    word-break: break-word;
+}
+
+.deen-diag .deen-button {
+    margin-top: 4px;
+}
+
+.deen-calibrate-steps {
+    margin: 0 0 10px;
+    padding-inline-start: 18px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--ds-ink);
+}
+
+a.deen-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
