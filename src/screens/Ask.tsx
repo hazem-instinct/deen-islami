@@ -8,6 +8,9 @@ import { surahLabel } from '../data';
 
 type Answer = AyahHit & { tafsir?: TafsirResult | 'loading' | 'failed' };
 
+/** Empty until the Worker is deployed and its address is set here. */
+const EXPLAIN_URL = '';
+
 const EXAMPLES = ['الصلاة في السفر', 'الربا', 'بر الوالدين', 'الغيبة', 'الوضوء'];
 
 export default function Ask() {
@@ -15,6 +18,8 @@ export default function Ask() {
     const [asked, setAsked] = useState('');
     const [answers, setAnswers] = useState<Answer[]>([]);
     const [busy, setBusy] = useState(false);
+    const [explaining, setExplaining] = useState(false);
+    const [explanation, setExplanation] = useState<string | null>(null);
 
     const run = async (text: string) => {
         const clean = text.trim();
@@ -23,6 +28,7 @@ export default function Ask() {
         setAsked(clean);
         const hits = searchQuran(clean, 6);
         setAnswers(hits.map((hit) => ({ ...hit, tafsir: 'loading' })));
+        setExplanation(null);
         setBusy(false);
         // the tafsir of the top three, one after another so the list can draw first
         for (let i = 0; i < Math.min(3, hits.length); i += 1) {
@@ -32,6 +38,32 @@ export default function Ask() {
             } catch {
                 setAnswers((current) => current.map((item, index) => (index === i ? { ...item, tafsir: 'failed' } : item)));
             }
+        }
+    };
+
+    /** Ask the Worker to explain the passages that were found. It answers only from them. */
+    const explain = async () => {
+        if (!EXPLAIN_URL || !answers.length) return;
+        setExplaining(true);
+        setExplanation(null);
+        try {
+            const response = await fetch(EXPLAIN_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    question: asked,
+                    passages: answers.map((answer) => ({
+                        ref: `${t('سورة')} ${surahLabel(answer.surahName)} · ${t('الآية')} ${ar(answer.ayah)}`,
+                        text: answer.text,
+                    })),
+                }),
+            });
+            const data = (await response.json()) as { answer?: string };
+            setExplanation(data.answer ?? t('الخدمة مش راجعة بإجابة دلوقتي.'));
+        } catch {
+            setExplanation(t('مش قادر أوصل للخدمة دلوقتي. النصوص فوق موجودة وتقدر تقراها.'));
+        } finally {
+            setExplaining(false);
         }
     };
 
@@ -104,6 +136,19 @@ export default function Ask() {
                         <a className="deen-button is-quiet" href="#/quran/mushaf/read">
                             {t('اقرأها في المصحف')}
                         </a>
+                        {EXPLAIN_URL ? (
+                            <div className="deen-ask-explain">
+                                <button type="button" className="deen-button" onClick={() => void explain()} disabled={explaining}>
+                                    {explaining ? t('بجهّز الشرح…') : t('اشرح لي من النصوص دي')}
+                                </button>
+                                {explanation ? <p className="deen-ask-answer">{explanation}</p> : null}
+                                {explanation ? <p className="deen-ask-ref">{t('الشرح من المقاطع اللي فوق بس، ومصادره تحتها.')}</p> : null}
+                            </div>
+                        ) : (
+                            <p className="deen-ask-tafsir is-muted">
+                                {t('الشرح بالذكاء الاصطناعي لسه مش متوصل. النصوص والتفسير فوق شغالين.')}
+                            </p>
+                        )}
                     </Card>
                 ) : (
                     <Card>

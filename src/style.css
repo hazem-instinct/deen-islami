@@ -3150,3 +3150,7 @@ a.deen-button {
 .deen-ask-ref { margin: 0 0 6px; font-size: 13px; color: #2f6b5e; font-weight: 600; }
 .deen-ask-tafsir { margin: 0; font-size: 15px; line-height: 1.85; }
 .deen-ask-tafsir.is-muted { color: #6b7a75; }
+
+/* ask: the explain layer */
+.deen-ask-explain { margin-top: 14px; display: grid; gap: 10px; }
+.deen-ask-answer { margin: 0; font-size: 16px; line-height: 1.9; white-space: pre-wrap; }
