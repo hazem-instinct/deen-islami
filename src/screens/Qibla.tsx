@@ -15,8 +15,8 @@ function pillText(status: string, source: string | null, calibrated: boolean) {
     if (status === 'asking') return 'بشغّل البوصلة…';
     if (status === 'denied') return 'إذن الحركة مقفول — اضغط للمحاولة تاني';
     if (status === 'on') return calibrated || source === 'calibrated' ? 'بوصلة معايرة يدويًا' : 'بوصلة حية مفعلة';
-    if (status === 'relative') return 'الحساس شغال، بس مش بيقول الشمال — عايرها تحت';
-    return 'مفيش قراية من الحساسات — شوف التشخيص تحت';
+    if (status === 'relative') return 'الحساس شغال، بس مش بيقول الشمال — عايرها من هنا';
+    return 'مفيش قراية من الحساسات — جرّب الخطوات دي';
 }
 
 export default function Qibla() {
@@ -113,6 +113,51 @@ export default function Qibla() {
                 <span className="deen-pill-dot" aria-hidden="true" />
                 {pillText(compass.status, compass.source, compass.calibrated)}
             </button>
+
+            {compass.status === 'unavailable' || compass.status === 'denied' || compass.status === 'idle' ? (
+                <div className="deen-calibrate">
+                    <p className="deen-calibrate-title">إزاي تشغّل البوصلة</p>
+                    <ol className="deen-calibrate-steps">
+                        <li>دوس «شغّل البوصلة» اللي تحت، ولو ظهر طلب إذن الحركة اقبل.</li>
+                        <li>
+                            {inApp
+                                ? `انت فاتح الصفحة جوه ${browser}، والتطبيقات دي بتمنع الحساسات غالبًا. افتح نفس الرابط في كروم.`
+                                : browser === 'كروم'
+                                  ? 'لو مفيش أي طلب ظهر خالص: اتأكد إن كروم محدَّث، وقفل التطبيق وافتحه تاني.'
+                                  : `لو مفيش أي طلب ظهر، أو البوصلة مش شغالة في ${browser}: افتح نفس الرابط في كروم.`}
+                        </li>
+                        <li>ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».</li>
+                    </ol>
+                    <p className="deen-calibrate-text">وفي كل الحالات القبلة عندك على {ar(Math.round(bearing))}° من الشمال، والمسافة {ar(distance)} كم — تقدر تستخدمها ببوصلة عادية أو خريطة.</p>
+                    <div className="deen-row-actions">
+                        <button type="button" className="deen-button" onClick={() => compass.start(true)}>
+                            شغّل البوصلة
+                        </button>
+                        <a className="deen-button is-quiet" href={openInBrowserHref(env)}>
+                            افتح في المتصفح
+                        </a>
+                    </div>
+                </div>
+            ) : null}
+
+            {compass.status === 'relative' || compass.calibrated ? (
+                <div className="deen-calibrate">
+                    <p className="deen-calibrate-title">معايرة الشمال</p>
+                    <p className="deen-calibrate-text">
+                        المتصفح بيديك دوران الموبايل بس، مش اتجاه الشمال. لف الموبايل لحد ما أعلاه يبقى ناحية الشمال (استخدم خريطة أو الشمس وقت الظهر)، وبعدين دوس الزرار.
+                    </p>
+                    <div className="deen-row-actions">
+                        <button type="button" className="deen-button" onClick={compass.calibrate}>
+                            اعتبرها الشمال دلوقتي
+                        </button>
+                        {compass.calibrated ? (
+                            <button type="button" className="deen-button is-quiet" onClick={compass.clearCalibration}>
+                                إلغاء المعايرة
+                            </button>
+                        ) : null}
+                    </div>
+                </div>
+            ) : null}
 
             <div className="deen-dial-wrap">
                 <svg
@@ -217,81 +262,6 @@ export default function Qibla() {
                 <Note>حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±{ar(compass.accuracy)}°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.</Note>
             ) : null}
             {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
-
-            <ul className="deen-qibla-facts">
-                <li>
-                    زاوية القبلة من الشمال: <b>{ar(Math.round(bearing))}°</b>
-                </li>
-                <li>
-                    المسافة إلى الكعبة: <b>{ar(distance)} كم</b>
-                </li>
-                <li>
-                    بناءً على موقعك: <b>{settings.label}</b>
-                </li>
-            </ul>
-
-            <button type="button" className="deen-button is-quiet" onClick={locate} disabled={asking}>
-                {asking ? (geo.status === 'retrying' ? 'بحاول تاني…' : 'جارٍ تحديد موقعك…') : geo.status === 'ok' ? 'حدّث موقعي' : 'حدّث الموقع'}
-            </button>
-            <div aria-live="polite">{message ? <Note>{message.text}</Note> : null}</div>
-            {message && message.browser ? (
-                <div className="deen-loc-actions">
-                    <a className="deen-loc-link" href={openInBrowserHref(env)}>
-                        افتح في المتصفح
-                    </a>
-                </div>
-            ) : null}
-
-            {compass.status === 'on' && compass.accuracy !== null && compass.accuracy > 15 ? (
-                <Note>حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±{ar(compass.accuracy)}°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.</Note>
-            ) : null}
-            {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
-
-            {compass.status === 'unavailable' || compass.status === 'denied' || compass.status === 'idle' ? (
-                <div className="deen-calibrate">
-                    <p className="deen-calibrate-title">إزاي تشغّل البوصلة</p>
-                    <ol className="deen-calibrate-steps">
-                        <li>دوس «شغّل البوصلة» فوق، ولو ظهر طلب إذن الحركة اقبل.</li>
-                        <li>
-                            {inApp
-                                ? `انت فاتح الصفحة جوه ${browser}، والتطبيقات دي بتمنع الحساسات غالبًا. افتح نفس الرابط في كروم.`
-                                : browser === 'كروم'
-                                  ? 'لو مفيش أي طلب ظهر خالص: اتأكد إن كروم محدَّث، وقفل التطبيق وافتحه تاني.'
-                                  : `لو مفيش أي طلب ظهر، أو البوصلة مش شغالة في ${browser}: افتح نفس الرابط في كروم.`}
-                        </li>
-                        <li>ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».</li>
-                    </ol>
-                    <p className="deen-calibrate-text">وفي كل الحالات القبلة عندك على {ar(Math.round(bearing))}° من الشمال، والمسافة {ar(distance)} كم — تقدر تستخدمها ببوصلة عادية أو خريطة.</p>
-                    <div className="deen-row-actions">
-                        <button type="button" className="deen-button" onClick={() => compass.start(true)}>
-                            شغّل البوصلة
-                        </button>
-                        <a className="deen-button is-quiet" href={openInBrowserHref(env)}>
-                            افتح في المتصفح
-                        </a>
-                    </div>
-                </div>
-            ) : null}
-
-            {compass.status === 'relative' || compass.calibrated ? (
-                <div className="deen-calibrate">
-                    <p className="deen-calibrate-title">معايرة الشمال</p>
-                    <p className="deen-calibrate-text">
-                        المتصفح بيديك دوران الموبايل بس، مش اتجاه الشمال. لف الموبايل لحد ما أعلاه يبقى ناحية الشمال (استخدم خريطة أو الشمس وقت الظهر)، وبعدين دوس الزرار.
-                    </p>
-                    <div className="deen-row-actions">
-                        <button type="button" className="deen-button" onClick={compass.calibrate}>
-                            اعتبرها الشمال دلوقتي
-                        </button>
-                        {compass.calibrated ? (
-                            <button type="button" className="deen-button is-quiet" onClick={compass.clearCalibration}>
-                                إلغاء المعايرة
-                            </button>
-                        ) : null}
-                    </div>
-                </div>
-            ) : null}
-
             <details className="deen-diag">
                 <summary>حالة الحساسات — صوّر الشاشة دي لو البوصلة مش شغالة</summary>
                 <ul>
