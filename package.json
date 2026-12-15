@@ -8,7 +8,8 @@
     "build:js": "rm -f chunk-*.js && esbuild src/main.tsx --bundle --splitting --format=esm --minify --target=es2019 --define:process.env.NODE_ENV='\"production\"' --outdir=. --entry-names=main --chunk-names=chunk-[hash] --metafile=meta.json --log-level=warning",
     "build:css": "esbuild src/style.css --minify --outfile=main.css --log-level=warning",
     "release-check": "node scripts/release-check.mjs",
-    "check:geomag": "node scripts/check-geomag.mjs"
+    "check:geomag": "node scripts/check-geomag.mjs",
+    "check:quiz": "node scripts/check-quiz.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

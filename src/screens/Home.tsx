@@ -7,7 +7,7 @@ import { qiblaBearing } from '../lib/qibla';
 import { settingsZone, useSettings } from '../lib/settings';
 import { useNow } from '../lib/useNow';
 import { todayKey, useKhatma, useTasbih, TOTAL_PAGES } from '../lib/store';
-import { QUESTIONS } from '../data/quiz';
+import { LEVELS } from '../data/quiz';
 
 export default function Home() {
     const now = useNow();
@@ -112,7 +112,7 @@ export default function Home() {
                 </Link>
                 <Link to="/quran/quiz" className="deen-tool">
                     <span className="deen-tool-name">أسئلة قرآن</span>
-                    <span className="deen-tool-value">{ar(QUESTIONS.length)} سؤالًا</span>
+                    <span className="deen-tool-value">{ar(LEVELS.reduce((total, level) => total + level.questions.length, 0))} سؤالًا على ٤ مستويات</span>
                 </Link>
                 <Link to="/adhkar" className="deen-tool">
                     <span className="deen-tool-name">الأذكار</span>

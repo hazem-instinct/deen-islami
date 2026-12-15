@@ -622,6 +622,82 @@ body {
     margin-top: 16px;
 }
 
+/* quiz levels */
+.deen-quiz-lead {
+    margin: 0 2px 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ds-ink-2);
+}
+
+.deen-levels {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+}
+
+.deen-level {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 14px;
+    border: 1px solid var(--deen-line);
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.deen-level:active {
+    background: var(--deen-accent-soft);
+}
+
+.deen-level-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.deen-level-name {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.deen-level-tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: #eef4f1;
+    color: #23564a;
+}
+
+.deen-level-tag.is-2 {
+    background: #edf2f6;
+    color: #2f5568;
+}
+
+.deen-level-tag.is-3 {
+    background: #f6efe6;
+    color: #7a5a2c;
+}
+
+.deen-level-tag.is-4 {
+    background: #f6e9e7;
+    color: #8a3b2c;
+}
+
+.deen-level-count {
+    font-size: 13px;
+    color: var(--ds-ink-3);
+    flex: 0 0 auto;
+}
+
 /* tasbih */
 .deen-counter-card {
     text-align: center;

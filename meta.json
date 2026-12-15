@@ -239,12 +239,12 @@
       "format": "esm"
     },
     "src/data/quiz.ts": {
-      "bytes": 4162,
+      "bytes": 26596,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Home.tsx": {
-      "bytes": 6472,
+      "bytes": 6544,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -612,7 +612,7 @@
       "format": "esm"
     },
     "src/screens/Quiz.tsx": {
-      "bytes": 4089,
+      "bytes": 6636,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -922,7 +922,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 55137,
+      "bytes": 56348,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1140,7 +1140,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-TONB7A7Z.js",
+          "path": "chunk-E2NCJX6W.js",
           "kind": "import-statement"
         },
         {
@@ -1172,7 +1172,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-JKBP2GRB.js",
+          "path": "chunk-O2GRKZM7.js",
           "kind": "dynamic-import"
         },
         {
@@ -1221,7 +1221,7 @@
           "bytesInOutput": 1157
         },
         "src/screens/Home.tsx": {
-          "bytesInOutput": 5812
+          "bytesInOutput": 5914
         },
         "src/lib/reminder-voice.js": {
           "bytesInOutput": 552
@@ -1230,7 +1230,7 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 13320
+      "bytes": 13422
     },
     "chunk-ABB56OIE.js": {
       "imports": [
@@ -1665,10 +1665,10 @@
       },
       "bytes": 1280
     },
-    "chunk-JKBP2GRB.js": {
+    "chunk-O2GRKZM7.js": {
       "imports": [
         {
-          "path": "chunk-TONB7A7Z.js",
+          "path": "chunk-E2NCJX6W.js",
           "kind": "import-statement"
         },
         {
@@ -1686,22 +1686,22 @@
       "entryPoint": "src/screens/Quiz.tsx",
       "inputs": {
         "src/screens/Quiz.tsx": {
-          "bytesInOutput": 2597
+          "bytesInOutput": 5094
         }
       },
-      "bytes": 2774
+      "bytes": 5278
     },
-    "chunk-TONB7A7Z.js": {
+    "chunk-E2NCJX6W.js": {
       "imports": [],
       "exports": [
         "a"
       ],
       "inputs": {
         "src/data/quiz.ts": {
-          "bytesInOutput": 7497
+          "bytesInOutput": 52975
         }
       },
-      "bytes": 7513
+      "bytes": 52991
     },
     "chunk-X6S2EC5B.js": {
       "imports": [
@@ -1790,10 +1790,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 40506
+          "bytesInOutput": 41387
         }
       },
-      "bytes": 40507
+      "bytes": 41388
     }
   }
 }
