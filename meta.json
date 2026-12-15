@@ -435,7 +435,7 @@
       "format": "esm"
     },
     "src/screens/Qibla.tsx": {
-      "bytes": 17873,
+      "bytes": 20536,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -466,6 +466,11 @@
           "path": "src/lib/heading.ts",
           "kind": "import-statement",
           "original": "../lib/heading"
+        },
+        {
+          "path": "src/lib/location.ts",
+          "kind": "import-statement",
+          "original": "../lib/location"
         },
         {
           "path": "src/lib/settings.tsx",
@@ -1178,11 +1183,11 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-H3TEZQKJ.js",
+          "path": "chunk-T5ZREH3V.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-MHE6LYHC.js",
+          "path": "chunk-XN2P4I66.js",
           "kind": "dynamic-import"
         },
         {
@@ -1294,7 +1299,7 @@
       "inputs": {},
       "bytes": 372
     },
-    "chunk-H3TEZQKJ.js": {
+    "chunk-T5ZREH3V.js": {
       "imports": [
         {
           "path": "chunk-IMVEGZZW.js",
@@ -1309,7 +1314,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-5EDR3JQV.js",
+          "path": "chunk-HU3LIGYI.js",
           "kind": "import-statement"
         },
         {
@@ -1409,10 +1414,10 @@
       },
       "bytes": 4269
     },
-    "chunk-MHE6LYHC.js": {
+    "chunk-XN2P4I66.js": {
       "imports": [
         {
-          "path": "chunk-5EDR3JQV.js",
+          "path": "chunk-HU3LIGYI.js",
           "kind": "import-statement"
         },
         {
@@ -1438,18 +1443,18 @@
       "entryPoint": "src/screens/Qibla.tsx",
       "inputs": {
         "src/screens/Qibla.tsx": {
-          "bytesInOutput": 18037
+          "bytesInOutput": 21251
         },
         "src/lib/geomag.js": {
-          "bytesInOutput": 4783
+          "bytesInOutput": 4789
         },
         "src/lib/heading.ts": {
-          "bytesInOutput": 5004
+          "bytesInOutput": 5002
         }
       },
-      "bytes": 28130
+      "bytes": 31356
     },
-    "chunk-5EDR3JQV.js": {
+    "chunk-HU3LIGYI.js": {
       "imports": [
         {
           "path": "chunk-ZYIMMS4B.js",
@@ -1459,14 +1464,15 @@
       "exports": [
         "a",
         "b",
-        "c"
+        "c",
+        "d"
       ],
       "inputs": {
         "src/lib/location.ts": {
           "bytesInOutput": 9185
         }
       },
-      "bytes": 9269
+      "bytes": 9276
     },
     "chunk-MN5Y6GGT.js": {
       "imports": [],

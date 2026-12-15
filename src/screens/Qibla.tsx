@@ -4,6 +4,7 @@ import { ar } from '../lib/format';
 import { compassLabel, qiblaBearing, qiblaDistance, signedAngle } from '../lib/qibla';
 import { declination } from '../lib/geomag';
 import { screenAngle, useCompass, wrap360 } from '../lib/heading';
+import { readGeoEnv } from '../lib/location';
 import { deviceTimeZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 
@@ -77,6 +78,20 @@ export default function Qibla() {
               : { big: `لف ${ar(Math.round(Math.abs(delta)))}°`, sub: delta > 0 ? 'ناحية اليمين · مع عقارب الساعة' : 'ناحية اليسار · عكس عقارب الساعة' };
 
     const tiltOff = compass.status === 'on' && compass.tilt !== null && Math.abs(compass.tilt) > 45;
+
+    // what this browser is, in plain words, so the advice matches the thing in his hand
+    const browser = (() => {
+        const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+        if (/SamsungBrowser/.test(ua)) return 'سامسونج إنترنت';
+        if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'فيسبوك';
+        if (/Instagram/.test(ua)) return 'انستجرام';
+        if (/; wv\)/.test(ua)) return 'تطبيق تاني';
+        if (/EdgA|EdgiOS/.test(ua)) return 'إيدج';
+        if (/Firefox|FxiOS/.test(ua)) return 'فايرفوكس';
+        if (/CriOS|Chrome/.test(ua)) return 'كروم';
+        return 'المتصفح ده';
+    })();
+    const inApp = readGeoEnv().webview;
 
     const magneticText = `${ar(Math.abs(magnetic).toFixed(1))}° ${magnetic >= 0 ? 'شرق' : 'غرب'}`;
     const northText =
@@ -203,12 +218,45 @@ export default function Qibla() {
             ) : null}
             {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
 
+            <ul className="deen-qibla-facts">
+                <li>
+                    زاوية القبلة من الشمال: <b>{ar(Math.round(bearing))}°</b>
+                </li>
+                <li>
+                    المسافة إلى الكعبة: <b>{ar(distance)} كم</b>
+                </li>
+                <li>
+                    بناءً على موقعك: <b>{settings.label}</b>
+                </li>
+            </ul>
+
+            <button type="button" className="deen-button is-quiet" onClick={locate} disabled={asking}>
+                {asking ? (geo.status === 'retrying' ? 'بحاول تاني…' : 'جارٍ تحديد موقعك…') : geo.status === 'ok' ? 'حدّث موقعي' : 'حدّث الموقع'}
+            </button>
+            <div aria-live="polite">{message ? <Note>{message.text}</Note> : null}</div>
+            {message && message.browser ? (
+                <div className="deen-loc-actions">
+                    <a className="deen-loc-link" href={openInBrowserHref(env)}>
+                        افتح في المتصفح
+                    </a>
+                </div>
+            ) : null}
+
+            {compass.status === 'on' && compass.accuracy !== null && compass.accuracy > 15 ? (
+                <Note>حساس الجهاز بيقول إن قراية البوصلة ممكن تكون بعيدة ±{ar(compass.accuracy)}°، فحرّك الموبايل على شكل ٨ وشوف لو المؤشر اتصحح.</Note>
+            ) : null}
+            {tiltOff ? <Note>خلي الموبايل نايم في إيدك، كده القراية بتظبط أكتر.</Note> : null}
+
             {compass.status === 'unavailable' || compass.status === 'denied' || compass.status === 'idle' ? (
                 <div className="deen-calibrate">
                     <p className="deen-calibrate-title">إزاي تشغّل البوصلة</p>
                     <ol className="deen-calibrate-steps">
                         <li>دوس «شغّل البوصلة» فوق، ولو ظهر طلب إذن الحركة اقبل.</li>
-                        <li>لو مفيش أي طلب ظهر: افتح الرابط في كروم أو سفاري نفسه، مش جوه تطبيق تاني (فيسبوك، انستجرام، واتساب).</li>
+                        <li>
+                            {inApp
+                                ? `انت فاتح الصفحة جوه ${browser}، والتطبيقات دي بتمنع الحساسات غالبًا. افتح نفس الرابط في كروم.`
+                                : `لو مفيش أي طلب ظهر، أو البوصلة مش شغالة في ${browser}: افتح نفس الرابط في كروم.`}
+                        </li>
                         <li>ولو لسه: قفل الرابط وافتحه من جديد، وبعدين دوس «شغّل البوصلة».</li>
                     </ol>
                     <p className="deen-calibrate-text">وفي كل الحالات القبلة عندك على {ar(Math.round(bearing))}° من الشمال، والمسافة {ar(distance)} كم — تقدر تستخدمها ببوصلة عادية أو خريطة.</p>
