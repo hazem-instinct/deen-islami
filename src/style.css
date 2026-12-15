@@ -91,14 +91,22 @@ body {
 
 .deen-tabs {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 2px;
     padding: 8px 0;
     border-bottom: 1px solid var(--deen-line);
+    /* the row stays on one line and scrolls sideways instead of pushing a tab onto a second line */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
 }
+.deen-tabs::-webkit-scrollbar { display: none; }
 
 .deen-tabs a {
     flex: 0 0 auto;
+    scroll-snap-align: center;
     display: inline-flex;
     align-items: center;
     min-height: 44px;

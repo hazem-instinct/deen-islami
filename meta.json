@@ -1050,7 +1050,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 61788,
+      "bytes": 62130,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1976,10 +1976,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 45570
+          "bytesInOutput": 45769
         }
       },
-      "bytes": 45571
+      "bytes": 45770
     }
   }
 }

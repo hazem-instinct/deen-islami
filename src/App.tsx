@@ -26,11 +26,11 @@ const Ask = lazy(() => import('./screens/Ask'));
 const TABS = [
     { to: '/', label: 'الرئيسية', end: true },
     { to: '/salah', label: 'الصلاة' },
-    { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran', label: 'القرآن' },
+    { to: '/ask', label: 'اسأل' },
+    { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
-    { to: '/ask', label: 'اسأل' },
 ];
 
 /** The adhan engine is not needed to draw the first screen, so it loads after it. */
