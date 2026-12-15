@@ -144,11 +144,7 @@ export default function Ask() {
                                 {explanation ? <p className="deen-ask-answer">{explanation}</p> : null}
                                 {explanation ? <p className="deen-ask-ref">{t('الشرح من المقاطع اللي فوق بس، ومصادره تحتها.')}</p> : null}
                             </div>
-                        ) : (
-                            <p className="deen-ask-tafsir is-muted">
-                                {t('الشرح بالذكاء الاصطناعي لسه مش متوصل. النصوص والتفسير فوق شغالين.')}
-                            </p>
-                        )}
+                        ) : null}
                     </Card>
                 ) : (
                     <Card>

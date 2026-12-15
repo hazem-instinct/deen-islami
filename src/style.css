@@ -92,25 +92,21 @@ body {
 .deen-tabs {
     display: flex;
     flex-wrap: nowrap;
-    gap: 2px;
+    gap: 0;
     padding: 8px 0;
     border-bottom: 1px solid var(--deen-line);
-    /* the row stays on one line and scrolls sideways instead of pushing a tab onto a second line */
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
+    /* all seven tabs share one row: they shrink to fit instead of scrolling, so nothing hides */
+    justify-content: space-between;
 }
-.deen-tabs::-webkit-scrollbar { display: none; }
 
 .deen-tabs a {
-    flex: 0 0 auto;
-    scroll-snap-align: center;
+    flex: 0 1 auto;
+    min-width: 0;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
-    padding: 0 8px;
+    padding: 0 5px;
     border-radius: 999px;
     color: var(--ds-ink-2);
     text-decoration: none;
@@ -1157,8 +1153,8 @@ body {
         max-width: 640px;
     }
     .deen-tabs a {
-        font-size: 15px;
-        padding: 0 14px;
+        font-size: 14px;
+        padding: 0 8px;
     }
 }
 
@@ -3154,3 +3150,15 @@ a.deen-button {
 /* ask: the explain layer */
 .deen-ask-explain { margin-top: 14px; display: grid; gap: 10px; }
 .deen-ask-answer { margin: 0; font-size: 16px; line-height: 1.9; white-space: pre-wrap; }
+
+
+/* seven tabs, one row, nothing off-screen on a 360-430px phone */
+@media (max-width: 480px) {
+    .deen-tabs { gap: 0; }
+    .deen-tabs a {
+        font-size: 12.5px;
+        padding: 0 4px;
+        letter-spacing: -0.2px;
+        white-space: nowrap;
+    }
+}
