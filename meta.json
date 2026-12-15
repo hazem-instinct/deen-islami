@@ -239,7 +239,7 @@
       "format": "esm"
     },
     "src/data/quiz.ts": {
-      "bytes": 26596,
+      "bytes": 26729,
       "imports": [],
       "format": "esm"
     },
@@ -1140,7 +1140,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-E2NCJX6W.js",
+          "path": "chunk-F6JRKN6A.js",
           "kind": "import-statement"
         },
         {
@@ -1172,7 +1172,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-O2GRKZM7.js",
+          "path": "chunk-EP3JDERH.js",
           "kind": "dynamic-import"
         },
         {
@@ -1665,10 +1665,10 @@
       },
       "bytes": 1280
     },
-    "chunk-O2GRKZM7.js": {
+    "chunk-EP3JDERH.js": {
       "imports": [
         {
-          "path": "chunk-E2NCJX6W.js",
+          "path": "chunk-F6JRKN6A.js",
           "kind": "import-statement"
         },
         {
@@ -1691,17 +1691,17 @@
       },
       "bytes": 5278
     },
-    "chunk-E2NCJX6W.js": {
+    "chunk-F6JRKN6A.js": {
       "imports": [],
       "exports": [
         "a"
       ],
       "inputs": {
         "src/data/quiz.ts": {
-          "bytesInOutput": 52975
+          "bytesInOutput": 53344
         }
       },
-      "bytes": 52991
+      "bytes": 53360
     },
     "chunk-X6S2EC5B.js": {
       "imports": [
