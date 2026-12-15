@@ -3162,3 +3162,23 @@ a.deen-button {
         white-space: nowrap;
     }
 }
+
+/* ---- the chat screen ---- */
+.deen-chat-question {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 14px 14px 4px 14px;
+    background: #eef4f2;
+    font-size: 16px;
+    line-height: 1.7;
+    font-weight: 600;
+}
+.deen-chat-wait { margin: 0; font-size: 15px; color: #6b7a75; }
+.deen-chat-answer { display: grid; gap: 14px; }
+.deen-chat-head { margin: 0; font-size: 13px; font-weight: 700; color: #2f6b5e; letter-spacing: 0; }
+.deen-chat-quote { border-inline-start: 3px solid #d7e3df; padding-inline-start: 12px; }
+.deen-chat-text { margin: 0 0 6px; font-size: 16px; line-height: 1.95; }
+.deen-src-work { margin-top: 10px; border-top: 1px dashed #e6e9e7; padding-top: 8px; }
+.deen-src-name { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #2f6b5e; }
+.deen-src-quote { margin: 0 0 6px; font-size: 15px; line-height: 1.9; }
+.deen-src-lead { margin: 0; font-size: 14px; line-height: 1.85; color: #4a5a55; }
