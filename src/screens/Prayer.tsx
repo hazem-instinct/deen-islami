@@ -7,6 +7,7 @@ import { FIVE, METHODS, PRAYER_NAMES, PRAYER_ORDER, nextPrayer, prayerHours } fr
 import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
+import { t } from '../lib/i18n';
 import { useNow } from '../lib/useNow';
 import { ADHANS, adhanById, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
 
@@ -39,27 +40,44 @@ export default function Prayer() {
     const message = geoMessage(geo, env);
     const locateLabel = asking
         ? geo.status === 'retrying'
-            ? 'بحاول تاني…'
+            ? t('بحاول تاني…')
             : 'جارٍ تحديد موقعك…'
         : geo.status === 'idle'
-          ? 'استخدم موقعي الحالي'
+          ? t('استخدم موقعي الحالي')
           : geo.status === 'ok'
-            ? 'حدّد موقعي'
-            : 'حاول تاني';
+            ? t('حدّد موقعي')
+            : t('حاول تاني');
 
     return (
         <>
             <Card>
-                <CardTitle hint={settings.cityId === 'current' ? 'بتوقيت جهازك' : 'بتوقيت المدينة'}>{settings.label}</CardTitle>
+                <CardTitle>{t('الإعدادات')}</CardTitle>
+                <Field label={t('اللغة')}>
+                    <select value={settings.lang} onChange={(event) => update({ lang: event.target.value === 'en' ? 'en' : 'ar' })}>
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                    </select>
+                </Field>
+                <Field label={t('المظهر')}>
+                    <select value={settings.theme} onChange={(event) => update({ theme: event.target.value === 'dark' ? 'dark' : 'light' })}>
+                        <option value="light">{t('فاتح')}</option>
+                        <option value="dark">{t('غامق')}</option>
+                    </select>
+                </Field>
+                <Note>{t('النصوص الدينية زي القرآن والتفسير والأذكار والأدعية بتفضل عربي في اللغتين.')}</Note>
+            </Card>
+
+            <Card>
+                <CardTitle hint={settings.cityId === 'current' ? t('بتوقيت جهازك') : t('بتوقيت المدينة')}>{settings.label}</CardTitle>
                 <div className="deen-next-row deen-inline">
-                    <p className="deen-next-name deen-md">{PRAYER_NAMES[next.key]}</p>
+                    <p className="deen-next-name deen-md">{t(PRAYER_NAMES[next.key])}</p>
                     <p className="deen-next-time deen-md">{clockText(times[next.key])}</p>
                 </div>
                 <p className="deen-next-count">بعد {durationText(next.at.getTime() - now.getTime())}</p>
                 <ul className="deen-times">
                     {PRAYER_ORDER.map((key) => (
                         <li key={key} className={key === next.key ? 'is-next' : ''}>
-                            <span className="deen-time-name">{PRAYER_NAMES[key]}</span>
+                            <span className="deen-time-name">{t(PRAYER_NAMES[key])}</span>
                             <span className="deen-time-value">{clockText(times[key])}</span>
                         </li>
                     ))}
@@ -67,8 +85,8 @@ export default function Prayer() {
             </Card>
 
             <Card>
-                <CardTitle>الموقع</CardTitle>
-                <Field label="المدينة" hint="المواعيد تُحسب على إحداثيات المدينة وتظهر بتوقيتها المحلي.">
+                <CardTitle>{t('الموقع')}</CardTitle>
+                <Field label={t('المدينة')} hint={t('المواعيد تُحسب على إحداثيات المدينة وتظهر بتوقيتها المحلي.')}>
                     <select
                         value={settings.cityId}
                         onChange={(event) => {
@@ -98,8 +116,8 @@ export default function Prayer() {
             </Card>
 
             <Card>
-                <CardTitle>طريقة الحساب</CardTitle>
-                <Field label="الهيئة">
+                <CardTitle>{t('طريقة الحساب')}</CardTitle>
+                <Field label={t('الهيئة')}>
                     <select value={settings.method} onChange={(event) => update({ method: event.target.value })}>
                         {METHODS.map((method) => (
                             <option key={method.id} value={method.id}>
@@ -108,13 +126,13 @@ export default function Prayer() {
                         ))}
                     </select>
                 </Field>
-                <Field label="وقت العصر">
+                <Field label={t('وقت العصر')}>
                     <select value={String(settings.asr)} onChange={(event) => update({ asr: Number(event.target.value) })}>
-                        <option value="1">الشافعي: ظل المثل</option>
-                        <option value="2">الحنفي: ظل المثلين</option>
+                        <option value="1">{t('الشافعي: ظل المثل')}</option>
+                        <option value="2">{t('الحنفي: ظل المثلين')}</option>
                     </select>
                 </Field>
-                <Note>الحساب فلكي على جهازك بدون إنترنت، والفارق عن مسجدك قد يكون دقيقة أو دقيقتين.</Note>
+                <Note>{t('الحساب فلكي على جهازك بدون إنترنت، والفارق عن مسجدك قد يكون دقيقة أو دقيقتين.')}</Note>
             </Card>
 
             <Card>

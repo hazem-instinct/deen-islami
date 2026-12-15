@@ -150,7 +150,7 @@ body {
 }
 
 .deen-card {
-    background: #fff;
+    background: var(--deen-card, #fff);
     border: 1px solid var(--deen-line);
     border-radius: 18px;
     padding: 16px;
@@ -517,7 +517,7 @@ body {
     padding: 7px 14px;
     border: 1px solid var(--deen-line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font: inherit;
     font-size: 13px;
@@ -2765,7 +2765,7 @@ body.deen-reading .deen-update {
     padding: 0 12px;
     border: 1px solid var(--deen-line);
     border-radius: 999px;
-    background: #fff;
+    background: var(--deen-card, #fff);
     color: var(--ds-ink-2);
     font: inherit;
     font-size: 13px;
@@ -2957,4 +2957,94 @@ body.deen-reading .deen-update {
     background: var(--deen-accent-soft);
     color: var(--deen-accent);
     font-weight: 600;
+}
+
+
+/* dark theme: the same calm palette, inverted. The mushaf page keeps its paper face on
+   purpose: a printed mushaf is paper, and a black page of Quran text would be a different
+   object, not a dark version of this one. */
+html[data-theme='dark'] {
+    --ds-page: #0e1211;
+    --ds-ink: #ece8e4;
+    --ds-ink-2: #a7a29e;
+    --ds-ink-3: #7d7874;
+    --ds-ink-4: #514c49;
+    --ds-hairline: #232726;
+    --ds-raised: #1a1e1d;
+    --ds-teal: #8fc4b4;
+    background: #0e1211;
+}
+
+html[data-theme='dark'] body {
+    background: #0e1211;
+}
+
+.deen-shell[data-theme='dark'] {
+    --deen-accent: #74b3a1;
+    --deen-accent-soft: #16241f;
+    --deen-paper: #121615;
+    --deen-line: #2b302e;
+    --deen-card: #171b1a;
+    color: var(--ds-ink);
+}
+
+.deen-shell[data-theme='dark'] .deen-head {
+    background: linear-gradient(180deg, #131a17 0%, rgba(19, 26, 23, 0) 100%);
+}
+
+.deen-shell[data-theme='dark'] .deen-mark {
+    background: #2c5f53;
+    color: #f2f7f5;
+}
+
+.deen-shell[data-theme='dark'] .deen-button {
+    background: #2c5f53;
+    color: #f4faf8;
+}
+
+.deen-shell[data-theme='dark'] .deen-button.is-quiet {
+    background: transparent;
+    border-color: var(--deen-line);
+    color: var(--ds-ink);
+}
+
+.deen-shell[data-theme='dark'] .deen-option {
+    background: var(--deen-card);
+    border-color: var(--deen-line);
+    color: var(--ds-ink);
+}
+
+.deen-shell[data-theme='dark'] .deen-option.is-right {
+    background: #16302a;
+    border-color: #3f7f6f;
+    color: #d8f0e8;
+}
+
+.deen-shell[data-theme='dark'] .deen-option.is-wrong {
+    background: #331d1a;
+    border-color: #8a4b3f;
+    color: #f4d8d2;
+}
+
+.deen-shell[data-theme='dark'] .deen-level-tag,
+.deen-shell[data-theme='dark'] .deen-level-tag.is-2,
+.deen-shell[data-theme='dark'] .deen-level-tag.is-3,
+.deen-shell[data-theme='dark'] .deen-level-tag.is-4 {
+    background: #22302c;
+    color: #bfe3d8;
+}
+
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-on {
+    background: var(--deen-accent-soft);
+    border-color: #2f4a43;
+    color: #bfe3d8;
+}
+
+.deen-shell[data-theme='dark'] .deen-dial circle:first-of-type {
+    fill: #121716;
+    stroke: #2b302e;
+}
+
+.deen-shell[data-theme='dark'] .deen-dial-north {
+    fill: #6d8d85;
 }

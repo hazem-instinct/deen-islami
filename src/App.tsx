@@ -1,7 +1,8 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { FileCard, NavLink, Route, Routes } from './shim';
-import { SettingsProvider } from './lib/settings';
+import { SettingsProvider, useSettings } from './lib/settings';
 import { gregorianText, hijriText } from './lib/format';
+import { setLang, t, isEnglish } from './lib/i18n';
 import { useNow } from './lib/useNow';
 import { APP_VERSION, useAppUpdate } from './lib/updates';
 import Home from './screens/Home';
@@ -41,12 +42,28 @@ const PrayerAudioEngine = lazy(async () => {
     };
 });
 
-export function App() {
+function Shell() {
     const now = useNow(60000);
     const update = useAppUpdate();
+    const { settings } = useSettings();
+    const lang = settings.lang;
+    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+    // the whole tree reads the language from here, so every t() call in this render is
+    // already in the chosen language
+    setLang(lang);
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = dir;
+        document.documentElement.setAttribute('data-theme', settings.theme);
+        const theme = document.querySelector('meta[name="theme-color"]');
+        if (theme) theme.setAttribute('content', settings.theme === 'dark' ? '#0f1412' : '#2f6b5e');
+    }, [lang, dir, settings.theme]);
+
     return (
-        <FileCard lang="ar" dir="rtl">
-            <div className="deen-shell">
+        <FileCard lang={lang} dir={dir}>
+            <div className={`deen-shell is-${settings.theme}`} data-theme={settings.theme}>
                 <header className="deen-head">
                     <div className="deen-brand">
                         <span className="deen-mark" aria-hidden="true">
@@ -58,21 +75,20 @@ export function App() {
                     <p className="deen-date deen-date-2">{gregorianText(now)}</p>
                 </header>
 
-                <nav className="deen-tabs" aria-label="أقسام التطبيق">
+                <nav className="deen-tabs" aria-label={t('أقسام التطبيق')}>
                     {TABS.map((tab) => (
                         <NavLink key={tab.to} to={tab.to} end={tab.end}>
-                            {tab.label}
+                            {t(tab.label)}
                         </NavLink>
                     ))}
                 </nav>
 
                 <main className="deen-main">
-                    <SettingsProvider>
-                        <Suspense fallback={null}>
-                            <PrayerAudioEngine />
-                        </Suspense>
-                        <Suspense fallback={null}>
-                            <Routes>
+                    <Suspense fallback={null}>
+                        <PrayerAudioEngine />
+                    </Suspense>
+                    <Suspense fallback={null}>
+                        <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/salah" element={<Prayer />} />
                             <Route path="/qibla" element={<Qibla />} />
@@ -85,27 +101,34 @@ export function App() {
                             <Route path="/quran/quiz" element={<Quiz />} />
                             <Route path="/adhkar" element={<Adhkar />} />
                             <Route path="/adhkar/duas" element={<Duas />} />
-                            </Routes>
-                        </Suspense>
-                    </SettingsProvider>
+                        </Routes>
+                    </Suspense>
                 </main>
 
                 {update.ready ? (
                     <div className="deen-update" role="status">
-                        <span className="deen-update-text">في تحديث جديد</span>
+                        <span className="deen-update-text">{t('في تحديث جديد')}</span>
                         <button type="button" className="deen-update-btn" onClick={update.reload}>
-                            تحديث
+                            {t('تحديث')}
                         </button>
                     </div>
                 ) : null}
 
                 <footer className="deen-foot">
-                    <p>المواعيد تُحسب على جهازك من إحداثيات موقعك، فطابقها مع مسجدك.</p>
-                    <p>القبلة اتجاه حسابي من موقعك إلى الكعبة.</p>
-                    <p>التحفيظ: تسمع وتقارن، والتصحيح بيقارن الكلمات اللي اتعرّف عليها من كلامك، مش التجويد ولا المخارج.</p>
-                    <p className="deen-version">{`النسخة ${APP_VERSION}`}</p>
+                    <p>{t('المواعيد تُحسب على جهازك من إحداثيات موقعك، فطابقها مع مسجدك.')}</p>
+                    <p>{t('القبلة اتجاه حسابي من موقعك إلى الكعبة.')}</p>
+                    <p>{t('التحفيظ: تسمع وتقارن، والتصحيح بيقارن الكلمات اللي اتعرّف عليها من كلامك، مش التجويد ولا المخارج.')}</p>
+                    <p className="deen-version">{isEnglish() ? `Version ${APP_VERSION}` : `النسخة ${APP_VERSION}`}</p>
                 </footer>
             </div>
         </FileCard>
+    );
+}
+
+export function App() {
+    return (
+        <SettingsProvider>
+            <Shell />
+        </SettingsProvider>
     );
 }

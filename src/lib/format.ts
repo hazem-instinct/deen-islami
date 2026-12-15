@@ -33,18 +33,21 @@ export function durationText(ms: number) {
     return parts.join(' و');
 }
 
-const hijriFormat = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
-const gregorianFormat = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+import { isEnglish } from './i18n';
+
+const hijriFormat = () => new Intl.DateTimeFormat(isEnglish() ? 'en-GB-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' });
+const gregorianFormat = () => new Intl.DateTimeFormat(isEnglish() ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
 
 const toLatinDigits = (text: string) => text.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660));
 
 export function hijriText(date: Date) {
-    const text = toLatinDigits(hijriFormat.format(date));
+    const text = toLatinDigits(hijriFormat().format(date));
+    if (isEnglish()) return text.includes('AH') ? text : `${text} AH`;
     return text.includes('هـ') ? text : `${text} هـ`;
 }
 
 export function gregorianText(date: Date) {
-    return toLatinDigits(gregorianFormat.format(date));
+    return toLatinDigits(gregorianFormat().format(date));
 }
 
 export function percentText(part: number, whole: number) {

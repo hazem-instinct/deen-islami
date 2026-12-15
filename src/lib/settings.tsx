@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext } from 'react';
 import { useLocalState } from '../shim';
 import { CITIES, DEFAULT_CITY } from '../data/cities';
 
-export type Settings = { cityId: string; lat: number; lon: number; label: string; method: string; asr: number; tz: string };
+export type Settings = { cityId: string; lat: number; lon: number; label: string; method: string; asr: number; tz: string; lang: 'ar' | 'en'; theme: 'light' | 'dark' };
 
 const DEVICE_TZ = (() => {
     try {
@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
     method: 'egypt',
     asr: 1,
     tz: DEFAULT_CITY.tz,
+    lang: 'ar',
+    theme: 'light',
 };
 
 export type Saved = { ready?: boolean; message?: string };

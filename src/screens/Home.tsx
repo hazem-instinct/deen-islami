@@ -8,6 +8,7 @@ import { settingsZone, useSettings } from '../lib/settings';
 import { useNow } from '../lib/useNow';
 import { todayKey, useKhatma, useTasbih, TOTAL_PAGES } from '../lib/store';
 import { LEVELS } from '../data/quiz';
+import { t, t2 } from '../lib/i18n';
 
 export default function Home() {
     const now = useNow();
@@ -35,29 +36,29 @@ export default function Home() {
     return (
         <>
             <Card className="deen-next">
-                <p className="deen-next-label">الصلاة القادمة</p>
+                <p className="deen-next-label">{t('الصلاة القادمة')}</p>
                 <div className="deen-next-row">
-                    <p className="deen-next-name">{PRAYER_NAMES[next.key]}</p>
+                    <p className="deen-next-name">{t(PRAYER_NAMES[next.key])}</p>
                     <p className="deen-next-time">{clockText(times[next.key])}</p>
                 </div>
-                <p className="deen-next-count">بعد {durationText(next.at.getTime() - now.getTime())}</p>
-                <Bar value={next.progress} label="ما مضى من الوقت بين الصلاتين" />
-                <p className="deen-next-where">{settings.label} · {settings.cityId === 'current' ? 'بتوقيت جهازك' : 'بتوقيت المدينة'}</p>
+                <p className="deen-next-count">{t2('بعد', 'in')} {durationText(next.at.getTime() - now.getTime())}</p>
+                <Bar value={next.progress} label={t('ما مضى من الوقت بين الصلاتين')} />
+                <p className="deen-next-where">{settings.label} · {settings.cityId === 'current' ? t('بتوقيت جهازك') : t('بتوقيت المدينة')}</p>
             </Card>
 
             <Card className="deen-today">
-                <p className="deen-next-label">ورد النهاردة</p>
+                <p className="deen-next-label">{t('ورد النهاردة')}</p>
                 <p className="deen-today-main">
                     {khatmaStarted
                         ? todayLeft === 0
-                            ? 'خلصت ورد النهاردة ✓'
-                            : `${ar(todayLeft)} صفحة عليك`
-                        : 'لسه ما بدأتش الختمة'}
+                            ? t('خلصت ورد النهاردة ✓')
+                            : `${ar(todayLeft)} ${t2('صفحة عليك', 'pages left')}`
+                        : t('لسه ما بدأتش الختمة')}
                 </p>
                 <p className="deen-next-count">
                     {khatmaStarted
-                        ? `قريت ${ar(todayPages)} من ${ar(daily)} صفحة · تبدأ من صفحة ${ar(nextPage)}`
-                        : 'اختار وردك وأنا أحسب لك كل يوم'}
+                        ? t2(`قريت ${ar(todayPages)} من ${ar(daily)} صفحة · تبدأ من صفحة ${ar(nextPage)}`, `Read ${ar(todayPages)} of ${ar(daily)} pages · next is page ${ar(nextPage)}`)
+                        : t('اختار وردك وأنا أحسب لك كل يوم')}
                 </p>
                 <Link
                     to={khatmaStarted ? '/quran/mushaf/read' : '/quran'}
@@ -95,27 +96,27 @@ export default function Home() {
             <CardTitle hint="اضغط للفتح">أدوات</CardTitle>
             <div className="deen-tools">
                 <Link to="/qibla" className="deen-tool">
-                    <span className="deen-tool-name">القبلة</span>
+                    <span className="deen-tool-name">{t('القبلة')}</span>
                     <span className="deen-tool-value">{ar(bearing)}° من الشمال</span>
                 </Link>
                 <Link to="/tasbih" className="deen-tool">
-                    <span className="deen-tool-name">التسبيح</span>
+                    <span className="deen-tool-name">{t('التسبيح')}</span>
                     <span className="deen-tool-value">{ar(tasbih.value.count)} تسبيحة</span>
                 </Link>
                 <Link to="/quran" className="deen-tool">
-                    <span className="deen-tool-name">الخاتمة</span>
+                    <span className="deen-tool-name">{t('الخاتمة')}</span>
                     <span className="deen-tool-value">{percentText(khatma.value.pages, TOTAL_PAGES)} من المصحف</span>
                 </Link>
                 <Link to="/quran/hifz" className="deen-tool">
-                    <span className="deen-tool-name">التحفيظ</span>
+                    <span className="deen-tool-name">{t('التحفيظ')}</span>
                     <span className="deen-tool-value">اسمع الآية وسجّل صوتك</span>
                 </Link>
                 <Link to="/quran/quiz" className="deen-tool">
-                    <span className="deen-tool-name">أسئلة قرآن</span>
+                    <span className="deen-tool-name">{t('أسئلة قرآن')}</span>
                     <span className="deen-tool-value">{ar(LEVELS.reduce((total, level) => total + level.questions.length, 0))} سؤالًا على ٤ مستويات</span>
                 </Link>
                 <Link to="/adhkar" className="deen-tool">
-                    <span className="deen-tool-name">الأذكار</span>
+                    <span className="deen-tool-name">{t('الأذكار')}</span>
                     <span className="deen-tool-value">الصباح والمساء والأدعية</span>
                 </Link>
             </div>
