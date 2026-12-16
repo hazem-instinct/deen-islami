@@ -90,6 +90,11 @@ body {
 }
 
 .deen-tabs {
+    /* the tabs stay reachable while a long page is being read */
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--deen-card, #fff);
     display: flex;
     flex-wrap: nowrap;
     gap: 0;
@@ -3300,27 +3305,28 @@ a.deen-button {
 .deen-story .deen-sources { padding-top: 8px; border-top: 0; }
 
 /* ---- the reading surface: chapters down the page, one continuous block each ---- */
-.deen-reader {
+.deen-book {
     margin: 14px -4px 0;
-    padding: 20px 16px 26px;
+    /* room for the playing bar, so the last chapter is never under it */
+    padding: 20px 16px 92px;
     border-radius: 18px;
     background: #0d1a16;
     color: #f2efe6;
 }
-.deen-reader-intro {
+.deen-book-intro {
     margin: 0 0 18px;
     font-size: 15px;
     line-height: 2;
     color: #b9c7bd;
 }
-.deen-reader-chapter + .deen-reader-chapter { margin-top: 30px; }
-.deen-reader-head {
+.deen-book-chapter + .deen-book-chapter { margin-top: 30px; }
+.deen-book-head {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: 0 0 12px;
 }
-.deen-reader-n {
+.deen-book-n {
     flex: 0 0 auto;
     width: 34px;
     height: 34px;
@@ -3332,20 +3338,20 @@ a.deen-button {
     color: #d9b455;
     font-size: 14px;
 }
-.deen-reader-head h3 {
+.deen-book-head h3 {
     margin: 0;
     font-size: 20px;
     font-weight: 700;
     color: #d9b455;
 }
-.deen-reader-para + .deen-reader-para { margin-top: 16px; }
-.deen-reader-para > p {
+.deen-book-para + .deen-book-para { margin-top: 16px; }
+.deen-book-para > p {
     margin: 0;
     font-size: 18px;
     line-height: 2.35;
     color: #f2efe6;
 }
-.deen-reader-src {
+.deen-book-src {
     margin: 6px 0 0;
     font-size: 12px;
     line-height: 1.7;

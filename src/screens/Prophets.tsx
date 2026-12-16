@@ -387,21 +387,21 @@ export function ProphetRead() {
             ) : null}
 
             {full ? (
-                <div className="deen-reader">
-                    <p className="deen-reader-intro">{full.intro}</p>
+                <div className="deen-book">
+                    <p className="deen-book-intro">{full.intro}</p>
                     {full.sections.map((section, index) => (
-                        <section key={section.title} className="deen-reader-chapter">
-                            <header className="deen-reader-head">
-                                <span className="deen-reader-n" aria-hidden="true">
+                        <section key={section.title} className="deen-book-chapter">
+                            <header className="deen-book-head">
+                                <span className="deen-book-n" aria-hidden="true">
                                     {ar(index + 1)}
                                 </span>
                                 <h3>{section.title}</h3>
                             </header>
                             {section.paras.map((para, position) => (
-                                <div key={position} className="deen-reader-para">
+                                <div key={position} className="deen-book-para">
                                     <p>{para.text}</p>
                                     {para.sources && para.sources.length ? (
-                                        <p className="deen-reader-src">
+                                        <p className="deen-book-src">
                                             {para.from ? `${para.from} · ` : ''}
                                             {para.sources.join(' · ')}
                                         </p>
