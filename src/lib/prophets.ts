@@ -143,18 +143,30 @@ export async function episodeSource(episode: Episode): Promise<{ src: string; lo
 }
 
 /** Downloads the whole series, one episode at a time. Anything already on the device is skipped,
- *  so a run that stopped in the middle continues where it stopped. */
+ *  so a run that stopped in the middle continues where it stopped. One episode that will not
+ *  arrive is retried once and then left for the next run, instead of throwing the run away. */
 export async function downloadAllEpisodes(
-    onProgress: (progress: { index: number; total: number; bytes: number }) => void,
-): Promise<void> {
+    onProgress: (progress: { index: number; total: number; bytes: number; failed: number[] }) => void,
+): Promise<number[]> {
     const total = SERIES.episodes.length;
+    const failed: number[] = [];
     let index = 0;
     for (const episode of SERIES.episodes) {
         index += 1;
-        onProgress({ index, total, bytes: totalStoredBytes() });
-        await downloadEpisode(episode, () => undefined);
+        onProgress({ index, total, bytes: totalStoredBytes(), failed: [...failed] });
+        try {
+            await downloadEpisode(episode, () => undefined);
+        } catch {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            try {
+                await downloadEpisode(episode, () => undefined);
+            } catch {
+                failed.push(episode.n);
+            }
+        }
     }
-    onProgress({ index: total, total, bytes: totalStoredBytes() });
+    onProgress({ index: total, total, bytes: totalStoredBytes(), failed: [...failed] });
+    return failed;
 }
 
 export async function deleteAllEpisodes(): Promise<void> {

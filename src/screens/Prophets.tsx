@@ -177,24 +177,25 @@ export function ProphetsList() {
 export function ProphetsSeries() {
     const [stored, setStored] = useState<Record<number, number>>(() => storedEpisodes());
     const [working, setWorking] = useState<{ index: number; total: number } | null>(null);
-    const [failed, setFailed] = useState(false);
+    const [failed, setFailed] = useState<number[]>([]);
 
     const done = SERIES.episodes.filter((episode) => stored[episode.n]).length;
     const ready = done === SERIES.episodes.length;
 
     const startAll = async () => {
-        setFailed(false);
+        setFailed([]);
         try {
-            await downloadAllEpisodes((progress) => {
+            const left = await downloadAllEpisodes((progress) => {
                 setWorking({ index: progress.index, total: progress.total });
                 setStored(storedEpisodes());
             });
             setStored(storedEpisodes());
             setWorking(null);
+            setFailed(left);
         } catch {
             setWorking(null);
             setStored(storedEpisodes());
-            setFailed(true);
+            setFailed(SERIES.episodes.filter((episode) => !storedEpisodes()[episode.n]).map((episode) => episode.n));
         }
     };
 
@@ -223,13 +224,15 @@ export function ProphetsSeries() {
                         <button type="button" className="deen-button" disabled={!!working} onClick={() => void startAll()}>
                             {working
                                 ? `${t('بينزّل')} ${ar(working.index)} / ${ar(working.total)}`
-                                : failed
-                                  ? t('حاول تاني')
-                                  : `${t('نزّل الكل')} · ${sizeText(SERIES_MB)}`}
+                                : `${t('نزّل الكل')} · ${sizeText(SERIES_MB)}`}
                         </button>
                     )}
                 </div>
-                {failed ? <Note>{t('التنزيل وقف في النص. اللي نزل محفوظ، وتقدر تكمل من غير ما يبدأ من الأول.')}</Note> : null}
+                {failed.length ? (
+                    <Note>
+                        {`${t('نزل')} ${ar(done)} ${t('من')} ${ar(SERIES.episodes.length)}. ${t('اللي ما نزلش')}: ${failed.map((n) => ar(n)).join('، ')}. ${t('اللي نزل محفوظ، ودوس تاني وبيكمّل من غير ما يبدأ من الأول.')}`}
+                    </Note>
+                ) : null}
                 <ul className="deen-eps">
                     {SERIES.episodes.map((episode) => (
                         <EpisodeRow
