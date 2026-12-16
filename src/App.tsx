@@ -69,7 +69,18 @@ function Shell() {
                 <header className="deen-head">
                     <div className="deen-brand">
                         <span className="deen-mark" aria-hidden="true">
-                            ۞
+                            <svg viewBox="0 0 100 100" width="21" height="21" focusable="false">
+                                <path
+                                    d="M29 79 L29 53 C29 39 39 30 50 22 C61 30 71 39 71 53 L71 79 Z"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeOpacity="0.62"
+                                    strokeWidth="4.6"
+                                    strokeLinejoin="round"
+                                />
+                                <path d="M38 51 C43 47 48 47 53 51" fill="none" stroke="currentColor" strokeWidth="6.4" strokeLinecap="round" />
+                                <path d="M38 63 C44 58 50 58 56 63" fill="none" stroke="currentColor" strokeWidth="6.4" strokeLinecap="round" />
+                            </svg>
                         </span>
                         <p className="deen-name">نسائم</p>
                     </div>

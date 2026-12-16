@@ -935,7 +935,7 @@
       "format": "esm"
     },
     "src/App.tsx": {
-      "bytes": 6384,
+      "bytes": 7225,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1393,7 +1393,7 @@
           "bytesInOutput": 294
         },
         "src/App.tsx": {
-          "bytesInOutput": 5512
+          "bytesInOutput": 6070
         },
         "src/lib/updates.ts": {
           "bytesInOutput": 1157
@@ -1408,7 +1408,7 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 14324
+      "bytes": 14882
     },
     "chunk-CDOJBLB2.js": {
       "imports": [
