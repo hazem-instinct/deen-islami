@@ -1,5 +1,5 @@
 /**
- * The «اسأل» backend for دينك اسلامي.
+ * The «اسأل» backend for نسائم.
  *
  * Nothing here writes wording of its own. It retrieves from a fixed list of sources and
  * returns their words with their references:

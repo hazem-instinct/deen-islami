@@ -4,7 +4,7 @@ A small Arabic (RTL) Islamic web app: prayer times and qibla, tasbih, morning an
 adhkar, duas, a khatma tracker, a Quran quiz, memorisation with recitation playback, and a
 604-page mushaf reader with tajweed colouring.
 
-Live: https://hazem-instinct.github.io/deen-islami/
+Live: https://hazem-instinct.github.io/nasayem/
 
 It is a static site. `index.html` loads `main.js` and `main.css`, both built from `src/`.
 No server, no accounts, no network calls for scripture: the Quran text, the page breaks

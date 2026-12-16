@@ -1,7 +1,7 @@
 # Build and deploy
 
 The live site is this repository's `main` branch served by GitHub Pages:
-https://hazem-instinct.github.io/deen-islami/
+https://hazem-instinct.github.io/nasayem/
 
 There is no server and no backend. `index.html` loads `main.js` and `main.css`, which are
 built from `src/`. The same commit that holds the source also holds the built files, so
@@ -43,7 +43,7 @@ the entry's own chunks and an offline start comes up blank.
   rule there. esbuild cannot resolve the font URL from `src/style.css`, so a font-face
   moved into the stylesheet breaks the build.
 - `sw.js` — the offline service worker. It caches the app shell. Bump `CACHE`
-  (`deen-islami-vN`) whenever you ship new built files, otherwise installed copies keep
+  (`nasayem-vN`) whenever you ship new built files, otherwise installed copies keep
   serving the old `main.js` from the cache.
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
   `apple-touch-icon.png` — install metadata.
@@ -63,7 +63,7 @@ To confirm the deploy landed, fetch `main.js` with a cache-busting query and che
 byte size matches the file you built:
 
 ```bash
-curl -s -o /dev/null -w '%{size_download}\n' "https://hazem-instinct.github.io/deen-islami/main.js?cb=$RANDOM"
+curl -s -o /dev/null -w '%{size_download}\n' "https://hazem-instinct.github.io/nasayem/main.js?cb=$RANDOM"
 ```
 
 ## Source map
