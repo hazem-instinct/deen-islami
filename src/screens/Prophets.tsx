@@ -31,8 +31,19 @@ const sizeText = (mb: number) => `${ar(mb.toFixed(1)).replace('.', '٫')} م.ب`
 
 /** One episode. Nothing is streamed: the row shows its size, the download puts it on the phone,
  *  and from then on the player reads the copy on the device. */
-export function EpisodeRow({ episode, onChange }: { episode: Episode; onChange?: () => void }) {
-    const [stored, setStored] = useState<Record<number, number>>(() => storedEpisodes());
+export function EpisodeRow({
+    episode,
+    onChange,
+    storedOverride,
+}: {
+    episode: Episode;
+    onChange?: () => void;
+    /** the whole series downloads from the card above, so the list of what is on the device is
+     *  handed down: a row never keeps its own idea of it when the parent has one */
+    storedOverride?: Record<number, number>;
+}) {
+    const [ownStored, setStored] = useState<Record<number, number>>(() => storedEpisodes());
+    const stored = storedOverride ?? ownStored;
     const [progress, setProgress] = useState<number | null>(null);
     const [failed, setFailed] = useState(false);
     const [source, setSource] = useState<string | null>(null);
@@ -221,7 +232,12 @@ export function ProphetsSeries() {
                 {failed ? <Note>{t('التنزيل وقف في النص. اللي نزل محفوظ، وتقدر تكمل من غير ما يبدأ من الأول.')}</Note> : null}
                 <ul className="deen-eps">
                     {SERIES.episodes.map((episode) => (
-                        <EpisodeRow key={episode.n} episode={episode} onChange={() => setStored(storedEpisodes())} />
+                        <EpisodeRow
+                            key={`${episode.n}-${stored[episode.n] ? 'on' : 'off'}`}
+                            episode={episode}
+                            storedOverride={stored}
+                            onChange={() => setStored(storedEpisodes())}
+                        />
                     ))}
                 </ul>
             </Card>
