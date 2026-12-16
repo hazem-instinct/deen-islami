@@ -71,7 +71,7 @@ function Shell() {
                         <span className="deen-mark" aria-hidden="true">
                             ۞
                         </span>
-                        <p className="deen-name">دينك اسلامي</p>
+                        <p className="deen-name">نسائم</p>
                     </div>
                     <p className="deen-date">{hijriText(now)}</p>
                     <p className="deen-date deen-date-2">{gregorianText(now)}</p>

@@ -1,4 +1,4 @@
-# دينك اسلامي
+# نسائم
 
 A small Arabic (RTL) Islamic web app: prayer times and qibla, tasbih, morning and evening
 adhkar, duas, a khatma tracker, a Quran quiz, memorisation with recitation playback, and a

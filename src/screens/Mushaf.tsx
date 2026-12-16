@@ -456,7 +456,7 @@ export function MushafRead() {
 
     const sharePage = () => {
         const url = `${window.location.origin}${window.location.pathname}#/quran/mushaf/p${page}`;
-        const data = { title: t('دينك اسلامي'), text: `${t('صفحة')} ${page} ${t('من المصحف')}`, url };
+        const data = { title: t('نسائم'), text: `${t('صفحة')} ${page} ${t('من المصحف')}`, url };
         if (navigator.share) {
             void navigator.share(data).catch(() => {});
             return;

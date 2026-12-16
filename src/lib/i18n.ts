@@ -54,7 +54,7 @@ const EN: Record<string, string> = {
     'بتوقيت جهازك': "your device's time",
     'بتوقيت المدينة': "the city's time",
     // shell
-    'دينك اسلامي': 'Deen Islami',
+    'نسائم': 'Nasayem',
     'الرئيسية': 'Home',
     'الصلاة': 'Prayer',
     'التسبيح': 'Tasbih',
