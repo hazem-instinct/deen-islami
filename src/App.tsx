@@ -23,12 +23,16 @@ const Listen = lazy(() => import('./screens/Listen'));
 const Adhkar = lazy(() => import('./screens/Adhkar'));
 const Duas = lazy(() => import('./screens/Duas'));
 const Ask = lazy(() => import('./screens/Ask'));
+const HadithList = lazy(() => import('./screens/Hadith').then((mod) => ({ default: mod.HadithList })));
+const HadithRead = lazy(() => import('./screens/Hadith').then((mod) => ({ default: mod.HadithRead })));
+
 
 const TABS = [
     { to: '/', label: 'الرئيسية', end: true },
     { to: '/salah', label: 'الصلاة' },
     { to: '/quran', label: 'القرآن' },
     { to: '/ask', label: 'اسأل' },
+    { to: '/hadith', label: 'الحديث' },
     { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
@@ -114,6 +118,8 @@ function Shell() {
                             <Route path="/quran/listen" element={<Listen />} />
                             <Route path="/quran/hifz" element={<Memorise />} />
                             <Route path="/quran/quiz" element={<Quiz />} />
+                            <Route path="/hadith" element={<HadithList />} />
+                            <Route path="/hadith/:id" element={<HadithRead />} />
                             <Route path="/adhkar" element={<Adhkar />} />
                             <Route path="/adhkar/duas" element={<Duas />} />
                         </Routes>

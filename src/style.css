@@ -3192,3 +3192,28 @@ a.deen-button {
 .deen-boot-fail h1 { font-size: 21px; margin: 0 0 12px; }
 .deen-boot-fail p { font-size: 15px; line-height: 1.9; color: #4a5a55; margin: 0 0 20px; }
 .deen-boot-fail button { display: block; width: 100%; padding: 13px; border: 0; border-radius: 999px; background: #2f6b5e; color: #fff; font-size: 15px; font-weight: 600; }
+
+/* ---- hadith ---- */
+.deen-hadith-list { list-style: none; margin: 0; padding: 0; }
+.deen-hadith-row { border-top: 1px solid rgba(47, 107, 94, 0.14); padding: 14px 0; }
+.deen-hadith-row:first-child { border-top: 0; }
+.deen-hadith-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; }
+.deen-hadith-name { font-size: 17px; font-weight: 700; color: #22302c; text-decoration: none; }
+.deen-hadith-meta { font-size: 13px; color: #5b6b66; }
+.deen-hadith-row-actions { display: flex; gap: 8px; margin-top: 10px; }
+.deen-hadith-row-actions .deen-button { margin: 0; }
+.deen-hadith-tools { display: flex; flex-direction: column; gap: 10px; }
+.deen-hadith-filter { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3c4a45; }
+.deen-hadith-filter input { width: 18px; height: 18px; accent-color: #2f6b5e; }
+.deen-hadith-items { list-style: none; margin: 0; padding: 0; }
+.deen-hadith-item { border-top: 1px solid rgba(47, 107, 94, 0.14); padding: 16px 0; }
+.deen-hadith-item:first-child { border-top: 0; padding-top: 0; }
+.deen-hadith-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.deen-hadith-number { font-size: 13px; font-weight: 700; color: #2f6b5e; background: rgba(47, 107, 94, 0.1); border-radius: 999px; padding: 3px 10px; }
+.deen-hadith-grades { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.deen-grade { font-size: 12px; border-radius: 999px; padding: 3px 9px; background: rgba(180, 83, 9, 0.12); color: #8a4a09; display: inline-flex; gap: 5px; align-items: baseline; }
+.deen-grade.is-sound { background: rgba(47, 107, 94, 0.12); color: #235a4e; }
+.deen-grade.is-sahihayn { background: rgba(47, 107, 94, 0.08); color: #2f6b5e; }
+.deen-grade em { font-style: normal; font-size: 11px; opacity: 0.75; }
+.deen-hadith-text { font-size: 17px; line-height: 2; color: #1f2b27; margin: 0 0 10px; }
+.deen-hadith-copy { width: auto; padding: 8px 18px; font-size: 13px; }

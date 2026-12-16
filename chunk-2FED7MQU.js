@@ -1,0 +1,1 @@
+import{b as s,d as u}from"./chunk-UYYDY55J.js";var e=s(u());function a(t=1e3){let[n,r]=(0,e.useState)(()=>new Date);return(0,e.useEffect)(()=>{let o=setInterval(()=>r(new Date),t);return()=>clearInterval(o)},[t]),n}export{a};
