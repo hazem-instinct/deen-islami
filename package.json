@@ -9,7 +9,8 @@
     "build:css": "esbuild src/style.css --minify --outfile=main.css --log-level=warning",
     "release-check": "node scripts/release-check.mjs",
     "check:geomag": "node scripts/check-geomag.mjs",
-    "check:quiz": "node scripts/check-quiz.mjs"
+    "check:quiz": "node scripts/check-quiz.mjs",
+        "check:prophets": "node scripts/check-prophets.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

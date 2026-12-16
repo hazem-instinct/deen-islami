@@ -341,21 +341,26 @@ export function ProphetRead() {
         );
     }
 
-    const body = level === 'simple' ? prophet.simple : prophet.detailed;
+    const full = prophet.full;
+    const body = full ? prophet.simple : level === 'simple' ? prophet.simple : prophet.detailed;
 
     return (
         <>
             <RouteTabs items={TABS} />
             <Card>
                 <CardTitle>{prophet.name}</CardTitle>
-                <div className="deen-chips" role="group" aria-label={t('مستوى الشرح')}>
-                    <button type="button" className={`deen-chip ${level === 'simple' ? 'is-on' : ''}`} aria-pressed={level === 'simple'} onClick={() => pick('simple')}>
-                        {t('مختصر')}
-                    </button>
-                    <button type="button" className={`deen-chip ${level === 'detailed' ? 'is-on' : ''}`} aria-pressed={level === 'detailed'} onClick={() => pick('detailed')}>
-                        {t('مفصّل')}
-                    </button>
-                </div>
+                {full ? (
+                    <p className="deen-story-label">{t('المختصر')}</p>
+                ) : (
+                    <div className="deen-chips" role="group" aria-label={t('مستوى الشرح')}>
+                        <button type="button" className={`deen-chip ${level === 'simple' ? 'is-on' : ''}`} aria-pressed={level === 'simple'} onClick={() => pick('simple')}>
+                            {t('مختصر')}
+                        </button>
+                        <button type="button" className={`deen-chip ${level === 'detailed' ? 'is-on' : ''}`} aria-pressed={level === 'detailed'} onClick={() => pick('detailed')}>
+                            {t('مفصّل')}
+                        </button>
+                    </div>
+                )}
                 <p className="deen-prophet-text">{body}</p>
                 <div className="deen-sources">
                     <span className="deen-sources-label">{t('المصدر')}</span>
@@ -367,6 +372,33 @@ export function ProphetRead() {
                 </div>
                 {prophet.note ? <Note>{t(prophet.note)}</Note> : null}
             </Card>
+
+            {full ? (
+                <div className="deen-reader">
+                    <p className="deen-reader-intro">{full.intro}</p>
+                    {full.sections.map((section, index) => (
+                        <section key={section.title} className="deen-reader-chapter">
+                            <header className="deen-reader-head">
+                                <span className="deen-reader-n" aria-hidden="true">
+                                    {ar(index + 1)}
+                                </span>
+                                <h3>{section.title}</h3>
+                            </header>
+                            {section.paras.map((para, position) => (
+                                <div key={position} className="deen-reader-para">
+                                    <p>{para.text}</p>
+                                    {para.sources && para.sources.length ? (
+                                        <p className="deen-reader-src">
+                                            {para.from ? `${para.from} · ` : ''}
+                                            {para.sources.join(' · ')}
+                                        </p>
+                                    ) : null}
+                                </div>
+                            ))}
+                        </section>
+                    ))}
+                </div>
+            ) : null}
 
             {episodes.length ? (
                 <Card>

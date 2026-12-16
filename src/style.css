@@ -3292,3 +3292,62 @@ a.deen-button {
 .deen-playbar-text { flex: 0 0 auto; font-size: 12.5px; color: var(--deen-accent); font-weight: 600; }
 .deen-playbar-title { flex: 1 1 auto; min-width: 0; font-size: 13px; color: #3c4a45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deen-playbar .deen-ep-btn { flex: 0 0 auto; min-height: 36px; }
+
+.deen-story-label { margin: 4px 2px 0; font-size: 12.5px; font-weight: 600; color: var(--deen-accent); letter-spacing: 0.2px; }
+.deen-story-para { border-top: 1px solid rgba(47, 107, 94, 0.12); padding: 14px 0 4px; }
+.deen-story-para:first-child { border-top: 0; padding-top: 4px; }
+.deen-story-para > p { margin: 0 0 10px; font-size: 16.5px; line-height: 2.05; color: #1f2b27; }
+.deen-story .deen-sources { padding-top: 8px; border-top: 0; }
+
+/* ---- the reading surface: chapters down the page, one continuous block each ---- */
+.deen-reader {
+    margin: 14px -4px 0;
+    padding: 20px 16px 26px;
+    border-radius: 18px;
+    background: #0d1a16;
+    color: #f2efe6;
+}
+.deen-reader-intro {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 2;
+    color: #b9c7bd;
+}
+.deen-reader-chapter + .deen-reader-chapter { margin-top: 30px; }
+.deen-reader-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+.deen-reader-n {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid #b08c2e;
+    color: #d9b455;
+    font-size: 14px;
+}
+.deen-reader-head h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #d9b455;
+}
+.deen-reader-para + .deen-reader-para { margin-top: 16px; }
+.deen-reader-para > p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 2.35;
+    color: #f2efe6;
+}
+.deen-reader-src {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #9fb3a6;
+}

@@ -4,6 +4,16 @@ import raw from '../data/prophets.json';
 
 export type Level = 'simple' | 'detailed';
 
+export type Para = {
+    text: string;
+    /** the ayat, the named tafsir or the graded hadith this paragraph rests on */
+    sources?: string[];
+    /** shown when the material here is not from the Quran, so the reader knows where it came from */
+    from?: string;
+};
+
+export type Section = { title: string; paras: Para[] };
+
 export type Prophet = {
     id: string;
     name: string;
@@ -12,6 +22,8 @@ export type Prophet = {
     ayat: string[];
     audio: number[];
     note?: string;
+    /** the full story, section by section; the short text above it stays as the quick entry */
+    full?: { intro?: string; sections: Section[] };
 };
 
 export type Episode = { n: number; title: string; url: string; mb: number; minutes: number };

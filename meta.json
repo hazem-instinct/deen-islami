@@ -1002,11 +1002,11 @@
       "format": "esm"
     },
     "src/data/prophets.json": {
-      "bytes": 43396,
+      "bytes": 63474,
       "imports": []
     },
     "src/lib/prophets.ts": {
-      "bytes": 6084,
+      "bytes": 6560,
       "imports": [
         {
           "path": "src/data/prophets.json",
@@ -1017,7 +1017,7 @@
       "format": "esm"
     },
     "src/screens/Prophets.tsx": {
-      "bytes": 15476,
+      "bytes": 17106,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1203,7 +1203,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 70097,
+      "bytes": 71670,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1464,7 +1464,7 @@
       },
       "bytes": 16639
     },
-    "chunk-PGNHFPJX.js": {
+    "chunk-G3SOLEEC.js": {
       "imports": [
         {
           "path": "chunk-JLMSQRRE.js",
@@ -1484,16 +1484,16 @@
       "entryPoint": "src/screens/Prophets.tsx",
       "inputs": {
         "src/screens/Prophets.tsx": {
-          "bytesInOutput": 10530
+          "bytesInOutput": 11359
         },
         "src/data/prophets.json": {
-          "bytesInOutput": 107074
+          "bytesInOutput": 152422
         },
         "src/lib/prophets.ts": {
           "bytesInOutput": 1990
         }
       },
-      "bytes": 119823
+      "bytes": 166000
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1597,15 +1597,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PGNHFPJX.js",
+          "path": "chunk-G3SOLEEC.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PGNHFPJX.js",
+          "path": "chunk-G3SOLEEC.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PGNHFPJX.js",
+          "path": "chunk-G3SOLEEC.js",
           "kind": "dynamic-import"
         },
         {
@@ -2219,10 +2219,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 51941
+          "bytesInOutput": 53112
         }
       },
-      "bytes": 51942
+      "bytes": 53113
     }
   }
 }
