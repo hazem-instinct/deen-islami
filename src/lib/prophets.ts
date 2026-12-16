@@ -24,6 +24,8 @@ export type Prophet = {
     note?: string;
     /** the full story, section by section; the short text above it stays as the quick entry */
     full?: { intro?: string; sections: Section[] };
+    /** the story read aloud from this page's own text, served with the app */
+    narration?: { url: string; mb: number; minutes: number };
 };
 
 export type Episode = { n: number; title: string; url: string; mb: number; minutes: number };

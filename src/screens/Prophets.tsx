@@ -57,7 +57,7 @@ function PlayBar() {
     return (
         <div className="deen-playbar" role="status">
             <span className="deen-playbar-text">
-                {t('بيتشغّل')} · {t('درس')} {ar(now.n)}
+                {now.n ? `${t('بيتشغّل')} · ${t('درس')} ${ar(now.n)}` : t('بيتشغّل')}
             </span>
             <span className="deen-playbar-title">{now.title}</span>
             <button type="button" className="deen-button deen-ep-btn is-quiet" onClick={() => currentAudio && currentAudio.pause()}>
@@ -139,7 +139,7 @@ export function EpisodeRow({
     return (
         <li className="deen-ep" id={`ep-${episode.n}`}>
             <div className="deen-ep-head">
-                <span className="deen-ep-n">{ar(episode.n)}</span>
+                {episode.n ? <span className="deen-ep-n">{ar(episode.n)}</span> : null}
                 <div className="deen-ep-title">
                     <p>{episode.title}</p>
                     <p className="deen-ep-meta">
@@ -372,6 +372,19 @@ export function ProphetRead() {
                 </div>
                 {prophet.note ? <Note>{t(prophet.note)}</Note> : null}
             </Card>
+
+            {prophet.narration ? (
+                <Card>
+                    <CardTitle hint={sizeText(prophet.narration.mb)}>{t('القصة صوت')}</CardTitle>
+                    <Note>{t('نفس النص اللي تحت، مقروء بصوت واحد. تسمعه من هنا على طول أو تنزّله يفضل على تليفونك.')}</Note>
+                    <ul className="deen-eps">
+                        <EpisodeRow
+                            episode={{ n: 0, title: `قصة ${prophet.name}`, url: prophet.narration.url, mb: prophet.narration.mb, minutes: prophet.narration.minutes }}
+                            onChange={() => undefined}
+                        />
+                    </ul>
+                </Card>
+            ) : null}
 
             {full ? (
                 <div className="deen-reader">

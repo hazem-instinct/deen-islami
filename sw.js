@@ -1,4 +1,4 @@
-const VERSION = 'v81';
+const VERSION = 'v82';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -58,6 +58,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     // Recitation audio is not cached here: it lives in the page's own store.
     if (url.origin !== self.location.origin) return;
+    // Neither is the narration that ships with the app. A media request that arrives as a range
+    // must reach the network as it is: caching a 206 would leave the player with half a file.
+    if (url.pathname.endsWith('.mp3') || request.headers.has('range')) return;
 
     const fresh = request.mode === 'navigate' || FRESH.some((name) => url.pathname.endsWith(name));
 
