@@ -122,18 +122,21 @@ body {
 }
 
 
-/* A narrow phone cannot hold the row at a readable size: two rows instead of shrinking the
-   words, so no tab is ever smaller than its own name and none scrolls out of sight. */
+/* A narrow phone cannot hold eight tabs on one row at a readable size, so below 400px they
+   become a balanced grid: four equal columns, two rows, the same gap everywhere. Every tab is
+   the same width, nothing is smaller than its own name, and nothing scrolls out of sight. */
 @media (max-width: 400px) {
     .deen-tabs {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 4px 2px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        justify-content: normal;
+        gap: 6px 4px;
     }
     .deen-tabs a {
-        flex: 0 0 auto;
+        width: 100%;
+        box-sizing: border-box;
         font-size: 13px;
-        padding: 0 7px;
+        padding: 0 4px;
         min-height: 40px;
     }
 }
