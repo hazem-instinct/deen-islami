@@ -208,6 +208,35 @@ function interleave(perCollection: Hit[][], limit: number): Hit[] {
 }
 
 /** The collection as it sits on the device, or null when it was never downloaded. */
+type Loaded = { hadiths: Hadith[]; norm: string[] };
+
+/* Parsed collections stay in memory for the session: reading 9 MB back out of Cache Storage on
+   every keystroke would cost more than the search itself. */
+const memo = new Map<string, Loaded>();
+
+async function load(id: string): Promise<Loaded | null> {
+    const ready = memo.get(id);
+    if (ready) return ready;
+    try {
+        const cache = await caches.open(CACHE);
+        const hit = await cache.match(key(id));
+        if (!hit) return null;
+        const data = (await hit.json()) as { hadiths?: Hadith[]; norm?: string[] };
+        if (!Array.isArray(data.hadiths)) return null;
+        const loaded: Loaded = {
+            hadiths: data.hadiths,
+            norm:
+                Array.isArray(data.norm) && data.norm.length === data.hadiths.length
+                    ? data.norm
+                    : data.hadiths.map((hadith) => normalise(hadith.text)),
+        };
+        memo.set(id, loaded);
+        return loaded;
+    } catch {
+        return null;
+    }
+}
+
 export async function read(id: string): Promise<Hadith[] | null> {
     const loaded = await load(id);
     return loaded ? loaded.hadiths : null;
