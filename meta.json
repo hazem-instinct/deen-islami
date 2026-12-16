@@ -212,6 +212,17 @@
       ],
       "format": "esm"
     },
+    "src/lib/repair.ts": {
+      "bytes": 7468,
+      "imports": [
+        {
+          "path": "src/lib/settings.tsx",
+          "kind": "import-statement",
+          "original": "./settings"
+        }
+      ],
+      "format": "esm"
+    },
     "src/components/ui.tsx": {
       "bytes": 2687,
       "imports": [
@@ -945,7 +956,7 @@
       "format": "esm"
     },
     "src/App.tsx": {
-      "bytes": 8708,
+      "bytes": 9162,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -981,6 +992,11 @@
           "path": "src/lib/updates.ts",
           "kind": "import-statement",
           "original": "./lib/updates"
+        },
+        {
+          "path": "src/lib/repair.ts",
+          "kind": "import-statement",
+          "original": "./lib/repair"
         },
         {
           "path": "src/screens/Home.tsx",
@@ -1073,7 +1089,7 @@
       "imports": []
     },
     "src/main.tsx": {
-      "bytes": 970,
+      "bytes": 1400,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1094,6 +1110,11 @@
           "path": "src/App.tsx",
           "kind": "import-statement",
           "original": "./App"
+        },
+        {
+          "path": "src/lib/repair.ts",
+          "kind": "import-statement",
+          "original": "./lib/repair"
         },
         {
           "path": "src/lib/reminder-voice.js",
@@ -1321,7 +1342,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-3LE7IDFW.js",
+          "path": "chunk-EOHTCUO7.js",
           "kind": "import-statement"
         },
         {
@@ -1341,11 +1362,11 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-7ZQ4QWSZ.js",
+          "path": "chunk-2OPMMN6P.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-ODMPF2IS.js",
+          "path": "chunk-3IYAT2N2.js",
           "kind": "dynamic-import"
         },
         {
@@ -1389,7 +1410,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-MTT7TO3Q.js",
+          "path": "chunk-F64XXKL6.js",
           "kind": "dynamic-import"
         },
         {
@@ -1405,16 +1426,19 @@
           "bytesInOutput": 104
         },
         "src/main.tsx": {
-          "bytesInOutput": 294
+          "bytesInOutput": 343
         },
         "src/App.tsx": {
-          "bytesInOutput": 7494
+          "bytesInOutput": 7526
         },
         "src/lib/updates.ts": {
           "bytesInOutput": 1157
         },
+        "src/lib/repair.ts": {
+          "bytesInOutput": 3146
+        },
         "src/screens/Home.tsx": {
-          "bytesInOutput": 6179
+          "bytesInOutput": 6181
         },
         "src/lib/reminder-voice.js": {
           "bytesInOutput": 552
@@ -1423,12 +1447,12 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 16317
+      "bytes": 19572
     },
-    "chunk-MTT7TO3Q.js": {
+    "chunk-F64XXKL6.js": {
       "imports": [
         {
-          "path": "chunk-UPZJX7ZO.js",
+          "path": "chunk-XSPP5K55.js",
           "kind": "import-statement"
         },
         {
@@ -1436,7 +1460,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-3LE7IDFW.js",
+          "path": "chunk-EOHTCUO7.js",
           "kind": "import-statement"
         },
         {
@@ -1461,14 +1485,14 @@
       "inputs": {},
       "bytes": 372
     },
-    "chunk-7ZQ4QWSZ.js": {
+    "chunk-2OPMMN6P.js": {
       "imports": [
         {
           "path": "chunk-IMVEGZZW.js",
           "kind": "import-statement"
         },
         {
-          "path": "chunk-UPZJX7ZO.js",
+          "path": "chunk-XSPP5K55.js",
           "kind": "import-statement"
         },
         {
@@ -1484,7 +1508,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-3LE7IDFW.js",
+          "path": "chunk-EOHTCUO7.js",
           "kind": "import-statement"
         },
         {
@@ -1527,14 +1551,14 @@
       },
       "bytes": 226
     },
-    "chunk-UPZJX7ZO.js": {
+    "chunk-XSPP5K55.js": {
       "imports": [
         {
           "path": "chunk-4EEI3FSU.js",
           "kind": "import-statement"
         },
         {
-          "path": "chunk-3LE7IDFW.js",
+          "path": "chunk-EOHTCUO7.js",
           "kind": "import-statement"
         },
         {
@@ -1579,7 +1603,7 @@
       },
       "bytes": 4269
     },
-    "chunk-ODMPF2IS.js": {
+    "chunk-3IYAT2N2.js": {
       "imports": [
         {
           "path": "chunk-HU3LIGYI.js",
@@ -1590,7 +1614,7 @@
           "kind": "import-statement"
         },
         {
-          "path": "chunk-3LE7IDFW.js",
+          "path": "chunk-EOHTCUO7.js",
           "kind": "import-statement"
         },
         {
@@ -1654,7 +1678,7 @@
       },
       "bytes": 963
     },
-    "chunk-3LE7IDFW.js": {
+    "chunk-EOHTCUO7.js": {
       "imports": [
         {
           "path": "chunk-ZYIMMS4B.js",
@@ -1666,7 +1690,8 @@
         "b",
         "c",
         "d",
-        "e"
+        "e",
+        "f"
       ],
       "inputs": {
         "src/data/cities.ts": {
@@ -1676,7 +1701,7 @@
           "bytesInOutput": 1422
         }
       },
-      "bytes": 6818
+      "bytes": 6825
     },
     "chunk-RLB3WPR3.js": {
       "imports": [

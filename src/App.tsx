@@ -5,6 +5,7 @@ import { gregorianText, hijriText } from './lib/format';
 import { setLang, t, isEnglish } from './lib/i18n';
 import { useNow } from './lib/useNow';
 import { APP_VERSION, useAppUpdate } from './lib/updates';
+import { repairStorage } from './lib/repair';
 import Home from './screens/Home';
 
 /* The home screen is the only screen that has to be in the first download. Everything
@@ -150,16 +151,27 @@ function AppInner() {
 /** Last line of defence: if a screen throws while drawing, say so in Arabic and offer the way
  *  back, instead of leaving an empty page. The khatma, the bookmark and the tasbih are not
  *  touched: only the settings that failed to read are cleared. */
-class BootBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-    state = { failed: false };
+class BootBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean; retried: boolean }> {
+    state = { failed: false, retried: false };
     static getDerivedStateFromError() {
         return { failed: true };
+    }
+    componentDidCatch() {
+        /* A crash is usually a stored value with a shape this build cannot read. Repair it and
+           draw again once; the message is only for a crash that survives that. */
+        if (this.state.retried) return;
+        try {
+            repairStorage();
+        } catch {
+            /* nothing else to do */
+        }
+        this.setState({ failed: false, retried: true });
     }
     render() {
         if (!this.state.failed) return this.props.children;
         const clear = () => {
             try {
-                localStorage.removeItem('deen.settings.v1');
+                repairStorage();
             } catch {
                 /* nothing else to do */
             }
@@ -168,9 +180,9 @@ class BootBoundary extends React.Component<{ children: React.ReactNode }, { fail
         return (
             <div className="deen-boot-fail" dir="rtl">
                 <h1>{'التطبيق ما فتحش'}</h1>
-                <p>{'في حاجة في الإعدادات المحفوظة على تليفونك من نسخة قديمة. امسحها وهيرجع يفتح، والختمة والتسبيح والعلامة ما بتتمسحش.'}</p>
+                <p>{'في حاجة في البيانات المحفوظة على تليفونك من نسخة قديمة. الزرار بيصلّحها من غير ما يمسح الختمة ولا التسبيح ولا العلامة.'}</p>
                 <button type="button" onClick={clear}>
-                    {'امسح الإعدادات وحاول تاني'}
+                    {'صلّح وحاول تاني'}
                 </button>
             </div>
         );
