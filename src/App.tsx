@@ -139,10 +139,48 @@ function Shell() {
     );
 }
 
-export function App() {
+function AppInner() {
     return (
         <SettingsProvider>
             <Shell />
         </SettingsProvider>
+    );
+}
+
+/** Last line of defence: if a screen throws while drawing, say so in Arabic and offer the way
+ *  back, instead of leaving an empty page. The khatma, the bookmark and the tasbih are not
+ *  touched: only the settings that failed to read are cleared. */
+class BootBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    render() {
+        if (!this.state.failed) return this.props.children;
+        const clear = () => {
+            try {
+                localStorage.removeItem('deen.settings.v1');
+            } catch {
+                /* nothing else to do */
+            }
+            location.replace(location.pathname + '?fresh=' + Date.now());
+        };
+        return (
+            <div className="deen-boot-fail" dir="rtl">
+                <h1>{'التطبيق ما فتحش'}</h1>
+                <p>{'في حاجة في الإعدادات المحفوظة على تليفونك من نسخة قديمة. امسحها وهيرجع يفتح، والختمة والتسبيح والعلامة ما بتتمسحش.'}</p>
+                <button type="button" onClick={clear}>
+                    {'امسح الإعدادات وحاول تاني'}
+                </button>
+            </div>
+        );
+    }
+}
+
+export function App() {
+    return (
+        <BootBoundary>
+            <AppInner />
+        </BootBoundary>
     );
 }

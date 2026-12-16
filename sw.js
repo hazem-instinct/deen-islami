@@ -1,4 +1,4 @@
-const VERSION = 'v64';
+const VERSION = 'v65';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -15,9 +15,7 @@ self.addEventListener('install', (event) => {
             // chunks.json lists the entry's own chunks, written by the build, so an offline
             // start has everything the first screen needs
             .then((cache) =>
-                cache
-                    .addAll(SHELL)
-                    .catch(() => undefined)
+                Promise.all(SHELL.map((file) => cache.add(file).catch(() => undefined)))
                     .then(() =>
                         fetch('./chunks.json', { cache: 'no-cache' })
                             .then((response) => (response.ok ? response.json() : []))
@@ -37,7 +35,6 @@ self.addEventListener('activate', (event) => {
                 Promise.all(
                     keys
                         .filter((key) => key !== CACHE && !KEEP.some((prefix) => key.startsWith(prefix)))
-                        .filter((key) => key.startsWith('deen-'))
                         .map((key) => caches.delete(key)),
                 ),
             )
@@ -75,7 +72,10 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 })
                 .catch(() =>
-                    caches.match(request).then((hit) => hit || caches.match('./index.html').then((page) => page || caches.match('./'))),
+                    caches
+                        .match(request)
+                        .then((hit) => hit || caches.match('./index.html') || caches.match('./'))
+                        .then((page) => page || offlinePage()),
                 ),
         );
         return;
@@ -97,3 +97,16 @@ self.addEventListener('fetch', (event) => {
         }),
     );
 });
+
+/* Shown when there is nothing cached to open: better a sentence than a white screen. */
+function offlinePage() {
+    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2f6b5e">
+<title>نسائم</title></head>
+<body style="margin:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#f4f7f5;color:#22302c;padding:30px 22px">
+<h1 style="font-size:21px;margin:0 0 12px">مفيش نت ومفيش نسخة محفوظة</h1>
+<p style="font-size:15px;line-height:1.9;color:#4a5a55;margin:0 0 20px">افتح التطبيق مرة واحدة والنت شغال، وبعد كده هيفتح من غير نت.</p>
+<button onclick="location.reload()" style="width:100%;padding:13px;border:0;border-radius:999px;background:#2f6b5e;color:#fff;font-size:15px;font-weight:600">جرّب تاني</button>
+</body></html>`;
+    return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}

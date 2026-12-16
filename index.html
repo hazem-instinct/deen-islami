@@ -24,10 +24,62 @@
     src: url('./mushaf.woff2') format('woff2');
 }
 </style>
-<link rel="stylesheet" href="./main.css?v=64">
+<script>
+/* If the app cannot start, say so instead of leaving a white page. Nothing here depends on
+   main.css or main.js: it has to work exactly when they did not. */
+(function () {
+    var shown = false;
+    function panel() {
+        if (shown) return;
+        var root = document.getElementById('root');
+        if (root && root.childElementCount) return;
+        shown = true;
+        var box = document.createElement('div');
+        box.setAttribute('dir', 'rtl');
+        box.style.cssText = 'font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:30px 22px;color:#22302c;background:#f4f7f5;min-height:100vh;box-sizing:border-box';
+        box.innerHTML =
+            '<h1 style="font-size:21px;margin:0 0 12px">التطبيق ما فتحش</h1>' +
+            '<p style="font-size:15px;line-height:1.9;color:#4a5a55;margin:0 0 20px">جرّب الزرار اللي تحت. لو لسه ما فتحش، امسح الملفات المؤقتة القديمة.</p>' +
+            '<button id="nasayem-retry" style="display:block;width:100%;margin:0 0 10px;padding:13px;border:0;border-radius:999px;background:#2f6b5e;color:#fff;font-size:15px;font-weight:600">جرّب تاني</button>' +
+            '<button id="nasayem-reset" style="display:block;width:100%;padding:13px;border:1px solid #2f6b5e;border-radius:999px;background:#fff;color:#2f6b5e;font-size:15px;font-weight:600">امسح الملفات المؤقتة وحاول تاني</button>';
+        document.body.appendChild(box);
+        document.getElementById('nasayem-retry').onclick = function () {
+            location.replace(location.pathname + '?fresh=' + Date.now() + location.hash);
+        };
+        document.getElementById('nasayem-reset').onclick = function () {
+            document.querySelector('#nasayem-reset').textContent = 'بيمسح…';
+            var done = function () { location.replace(location.pathname + '?fresh=' + Date.now()); };
+            var wipe = [];
+            try {
+                if (window.caches) {
+                    wipe.push(caches.keys().then(function (names) {
+                        return Promise.all(names.filter(function (n) { return n.indexOf('deen-audio') !== 0; })
+                            .map(function (n) { return caches.delete(n); }));
+                    }));
+                }
+            } catch (e) {}
+            try {
+                if (navigator.serviceWorker) {
+                    wipe.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                        return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                    }));
+                }
+            } catch (e) {}
+            Promise.all(wipe).then(done, done);
+        };
+    }
+    window.__nasayemBoot = panel;
+    window.addEventListener('error', function (event) {
+        if (event && event.target && event.target.tagName === 'SCRIPT') panel();
+    }, true);
+    window.addEventListener('unhandledrejection', panel);
+    setTimeout(panel, 7000);
+})();
+</script>
+<link rel="stylesheet" href="./main.css?v=65">
 </head>
 <body>
 <div id="root"></div>
-<script type="module" src="./main.js?v=64"></script>
+<script type="module" src="./main.js?v=65" onerror="window.__nasayemBoot && window.__nasayemBoot()"></script>
 </body>
 </html>

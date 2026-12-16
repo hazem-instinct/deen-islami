@@ -34,6 +34,28 @@ export const DEFAULT_SETTINGS: Settings = {
     theme: 'light',
 };
 
+
+const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+/** Checks every stored field one by one. A single field saved with an unexpected shape used to
+ *  crash the first screen, and a crash there is a white page with nothing to press. */
+export function cleanSettings(raw: unknown): Settings {
+    const box = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const known = isText(box.cityId) && (box.cityId === 'current' || CITIES.some((city) => city.id === box.cityId));
+    const cityId = known ? (box.cityId as string) : DEFAULT_SETTINGS.cityId;
+    const city = CITIES.find((item) => item.id === cityId);
+    const lat = isNumber(box.lat) ? box.lat : city ? city.lat : DEFAULT_SETTINGS.lat;
+    const lon = isNumber(box.lon) ? box.lon : city ? city.lon : DEFAULT_SETTINGS.lon;
+    const label = isText(box.label) ? box.label : cityId === 'current' ? 'موقعي الحالي' : city ? city.name : DEFAULT_SETTINGS.label;
+    const tz = isText(box.tz) ? box.tz : city ? city.tz : DEFAULT_SETTINGS.tz;
+    const method = isText(box.method) ? box.method : DEFAULT_SETTINGS.method;
+    const asr = box.asr === 0 || box.asr === 1 ? box.asr : DEFAULT_SETTINGS.asr;
+    const lang = box.lang === 'en' ? 'en' : 'ar';
+    const theme = box.theme === 'dark' ? 'dark' : 'light';
+    return { cityId, lat, lon, label, method, asr, tz, lang, theme };
+}
+
 export type Saved = { ready?: boolean; message?: string };
 type Context = { settings: Settings; update: (patch: Partial<Settings>) => void; saved: Saved };
 
@@ -41,7 +63,7 @@ const SettingsContext = createContext<Context | null>(null);
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const [stored, setStored, saved] = useLocalState<Partial<Settings>>('deen.settings.v1', DEFAULT_SETTINGS);
-    const settings: Settings = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+    const settings: Settings = cleanSettings(stored);
     // a city saved before cities carried their own zone still shows in that city's time
     if (settings.cityId !== 'current') {
         settings.tz = CITIES.find((city) => city.id === settings.cityId)?.tz ?? settings.tz;

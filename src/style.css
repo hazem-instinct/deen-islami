@@ -3186,3 +3186,9 @@ a.deen-button {
 /* ---- backup and restore ---- */
 .deen-backup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 6px; }
 .deen-backup-actions .deen-button { margin: 0; }
+
+/* ---- the screen shown when the app cannot start ---- */
+.deen-boot-fail { max-width: 460px; margin: 0 auto; padding: 34px 22px; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #22302c; }
+.deen-boot-fail h1 { font-size: 21px; margin: 0 0 12px; }
+.deen-boot-fail p { font-size: 15px; line-height: 1.9; color: #4a5a55; margin: 0 0 20px; }
+.deen-boot-fail button { display: block; width: 100%; padding: 13px; border: 0; border-radius: 999px; background: #2f6b5e; color: #fff; font-size: 15px; font-weight: 600; }
