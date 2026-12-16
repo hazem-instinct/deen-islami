@@ -8,92 +8,210 @@ import {
     COLLECTIONS,
     SAHIHAYN_NOTE,
     SOURCE_NOTE,
+    TOTAL_COUNT,
+    TOTAL_MB,
     collectionById,
-    download,
+    downloadAll,
     gradeArabic,
     isSound,
     read,
-    remove,
+    removeAll,
+    search,
     storedMap,
     type Hadith,
+    type Hit,
 } from '../lib/hadith';
 
 const PAGE = 40;
+const RESULTS = 20;
 
-type State = 'idle' | 'working' | 'ready' | 'failed';
+function GradeChips({ collection, hadith }: { collection: { graded: boolean }; hadith: Hadith }) {
+    if (!collection.graded || !hadith.grades.length) return <span className="deen-grade is-sahihayn">{t(SAHIHAYN_NOTE)}</span>;
+    return (
+        <>
+            {hadith.grades.map((grade, index) => (
+                <span key={`${grade.name}-${index}`} className={isSound(grade.grade) ? 'deen-grade is-sound' : 'deen-grade'}>
+                    {gradeArabic(grade.grade)}
+                    {grade.name ? <em>{grade.name}</em> : null}
+                </span>
+            ))}
+        </>
+    );
+}
 
 export function HadithList() {
     const [stored, setStored] = React.useState<Record<string, { count: number; at: number }>>(() => storedMap());
-    const [busy, setBusy] = React.useState<string | null>(null);
-    const [failed, setFailed] = React.useState<string | null>(null);
+    const [working, setWorking] = React.useState<string | null>(null);
+    const [failed, setFailed] = React.useState(false);
+    const [query, setQuery] = React.useState('');
+    const [hits, setHits] = React.useState<Hit[] | null>(null);
+    const [shown, setShown] = React.useState(RESULTS);
+    const [open, setOpen] = React.useState<string | null>(null);
+    const [copied, setCopied] = React.useState<string | null>(null);
 
-    const start = async (id: string) => {
-        setBusy(id);
-        setFailed(null);
+    const ready = COLLECTIONS.every((collection) => stored[collection.id]);
+    const done = Object.keys(stored).length;
+
+    const start = async () => {
+        setFailed(false);
         try {
-            await download(id);
+            await downloadAll((progress) => setWorking(`${ar(progress.done)} / ${ar(progress.total)} · ${t(progress.current || 'خلص')}`));
             setStored(storedMap());
         } catch {
-            setFailed(id);
+            setFailed(true);
+            setStored(storedMap());
         } finally {
-            setBusy(null);
+            setWorking(null);
         }
+    };
+
+    const run = async (text: string) => {
+        const clean = text.trim();
+        if (!clean) {
+            setHits(null);
+            return;
+        }
+        setWorking(null);
+        const found = await search(clean, 200);
+        setHits(found);
+        setShown(RESULTS);
     };
 
     return (
         <>
             <Card>
-                <CardTitle hint={t('مرة واحدة')}>{t('الأحاديث')}</CardTitle>
+                <CardTitle hint={ready ? t('محفوظ') : `${TOTAL_MB} ${t('ميجا')}`}>{t('الأحاديث')}</CardTitle>
                 <p className="deen-qibla-lead">
-                    {t('سبعة كتب، ٣٦ ألف حديث. كل كتاب بيتنزّل أول مرة تفتحه، وبعد كده بيقرأ من غير نت.')}
+                    {t('سبعة كتب، ٣٦ ألف حديث، بتنزّل مرة واحدة وتفضل على تليفونك. البحث بيدوّر في كل الكتب، ويشتغل من غير نت.')}
                 </p>
-                <ul className="deen-hadith-list">
-                    {COLLECTIONS.map((collection) => {
-                        const done = stored[collection.id];
-                        const state: State = busy === collection.id ? 'working' : done ? 'ready' : failed === collection.id ? 'failed' : 'idle';
-                        return (
-                            <li key={collection.id} className="deen-hadith-row">
-                                <div className="deen-hadith-row-head">
-                                    {state === 'ready' ? (
-                                        <Link to={`/hadith/${collection.id}`} className="deen-hadith-name">
-                                            {t(collection.name)}
-                                        </Link>
-                                    ) : (
-                                        <span className="deen-hadith-name">{t(collection.name)}</span>
-                                    )}
-                                    <span className="deen-hadith-meta">
-                                        {ar(collection.count)} {t('حديث')} · {collection.mb} {t('ميجا')}
-                                    </span>
-                                </div>
-                                {state === 'ready' ? (
-                                    <div className="deen-hadith-row-actions">
-                                        <Link to={`/hadith/${collection.id}`} className="deen-button">
-                                            {t('افتح')}
-                                        </Link>
-                                        <button
-                                            type="button"
-                                            className="deen-button is-quiet"
-                                            onClick={async () => {
-                                                await remove(collection.id);
-                                                setStored(storedMap());
-                                            }}
-                                        >
-                                            {t('امسح')}
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div className="deen-hadith-row-actions">
-                                        <button type="button" className="deen-button" disabled={state === 'working'} onClick={() => void start(collection.id)}>
-                                            {state === 'working' ? t('بينزّل…') : state === 'failed' ? t('حاول تاني') : t('نزّل')}
-                                        </button>
-                                    </div>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ul>
+                <p className="deen-hadith-meta">
+                    {ar(TOTAL_COUNT)} {t('حديث')} · {TOTAL_MB} {t('ميجا')} {ready ? '' : `· ${ar(done)} / ${ar(COLLECTIONS.length)} ${t('محفوظ')}`}
+                </p>
+                {ready ? (
+                    <div className="deen-hadith-row-actions">
+                        <button
+                            type="button"
+                            className="deen-button is-quiet"
+                            onClick={async () => {
+                                await removeAll();
+                                setStored(storedMap());
+                                setHits(null);
+                            }}
+                        >
+                            {t('امسح اللي محفوظ')}
+                        </button>
+                    </div>
+                ) : (
+                    <div className="deen-hadith-row-actions">
+                        <button type="button" className="deen-button" disabled={!!working} onClick={() => void start()}>
+                            {working ? `${t('بينزّل')} ${working}` : failed ? t('حاول تاني') : t('نزّل الكل')}
+                        </button>
+                    </div>
+                )}
                 <Note>{t(SOURCE_NOTE)}</Note>
             </Card>
+
+            {done > 0 ? (
+                <Card>
+                    <CardTitle hint={hits ? `${ar(hits.length)} ${t('نتيجة')}` : undefined}>{t('دوّر في الأحاديث')}</CardTitle>
+                    <form
+                        className="deen-ask-form"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void run(query);
+                        }}
+                    >
+                        <input
+                            className="deen-ask-input"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                            placeholder={t('مثال: الصلاة في السفر')}
+                            aria-label={t('كلمة في الحديث')}
+                        />
+                        <button type="submit" className="deen-button">
+                            {t('دوّر')}
+                        </button>
+                    </form>
+                    {hits && !hits.length ? <Note>{t('مفيش حديث فيه الكلمة دي في الكتب اللي على تليفونك. جرّب كلمة تانية.')}</Note> : null}
+                    {hits && hits.length ? (
+                        <>
+                            <ul className="deen-hadith-items">
+                                {hits.slice(0, shown).map((hit) => {
+                                    const key = `${hit.collection.id}:${hit.hadith.n}`;
+                                    const expanded = open === key;
+                                    return (
+                                        <li key={key} className="deen-hadith-item">
+                                            <button
+                                                type="button"
+                                                className="deen-hit-open"
+                                                onClick={() => setOpen(expanded ? null : key)}
+                                                aria-expanded={expanded}
+                                            >
+                                                <span className="deen-hadith-item-head">
+                                                    <span className="deen-hadith-number">{t(hit.collection.name)} · {ar(hit.hadith.n)}</span>
+                                                    <span className="deen-hadith-grades">
+                                                        <GradeChips collection={hit.collection} hadith={hit.hadith} />
+                                                    </span>
+                                                </span>
+                                                <span className="deen-hadith-text">{expanded ? hit.hadith.text : hit.snippet}</span>
+                                            </button>
+                                            {expanded ? (
+                                                <button
+                                                    type="button"
+                                                    className="deen-button is-quiet deen-hadith-copy"
+                                                    onClick={async () => {
+                                                        try {
+                                                            await navigator.clipboard.writeText(`${hit.hadith.text}\n\n${t(hit.collection.name)} · ${t('حديث')} ${hit.hadith.n}`);
+                                                            setCopied(key);
+                                                            setTimeout(() => setCopied(null), 1500);
+                                                        } catch {
+                                                            /* no clipboard */
+                                                        }
+                                                    }}
+                                                >
+                                                    {copied === key ? t('اتنسخ') : t('انسخ')}
+                                                </button>
+                                            ) : null}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            {hits.length > shown ? (
+                                <button type="button" className="deen-button" onClick={() => setShown(shown + RESULTS * 2)}>
+                                    {t('المزيد')}
+                                </button>
+                            ) : null}
+                        </>
+                    ) : null}
+                </Card>
+            ) : null}
+
+            {done > 0 ? (
+                <Card>
+                    <CardTitle hint={`${ar(done)} / ${ar(COLLECTIONS.length)}`}>{t('الكتب')}</CardTitle>
+                    <ul className="deen-hadith-list">
+                        {COLLECTIONS.map((collection) => {
+                            const has = stored[collection.id];
+                            return (
+                                <li key={collection.id} className="deen-hadith-row">
+                                    <div className="deen-hadith-row-head">
+                                        {has ? (
+                                            <Link to={`/hadith/${collection.id}`} className="deen-hadith-name">
+                                                {t(collection.name)}
+                                            </Link>
+                                        ) : (
+                                            <span className="deen-hadith-name">{t(collection.name)}</span>
+                                        )}
+                                        <span className="deen-hadith-meta">
+                                            {ar(has ? has.count : collection.count)} {t('حديث')}
+                                        </span>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </Card>
+            ) : null}
         </>
     );
 }
@@ -123,7 +241,7 @@ export function HadithRead() {
         return (
             <Card>
                 <CardTitle>{t(collection.name)}</CardTitle>
-                <p className="deen-qibla-lead">{t('الكتاب ده مش متنزّل على تليفونك. نزّله من قائمة الأحاديث الأول.')}</p>
+                <p className="deen-qibla-lead">{t('الكتاب ده مش متنزّل على تليفونك. نزّله من قسم الأحاديث الأول.')}</p>
                 <Link to="/hadith" className="deen-button">
                     {t('رجوع للأحاديث')}
                 </Link>
@@ -181,14 +299,7 @@ export function HadithRead() {
                             <div className="deen-hadith-item-head">
                                 <span className="deen-hadith-number">{ar(hadith.n)}</span>
                                 <span className="deen-hadith-grades">
-                                    {collection.graded && hadith.grades.length
-                                        ? hadith.grades.map((grade, index) => (
-                                              <span key={`${grade.name}-${index}`} className={isSound(grade.grade) ? 'deen-grade is-sound' : 'deen-grade'}>
-                                                  {gradeArabic(grade.grade)}
-                                                  {grade.name ? <em>{grade.name}</em> : null}
-                                              </span>
-                                          ))
-                                        : <span className="deen-grade is-sahihayn">{t(SAHIHAYN_NOTE)}</span>}
+                                    <GradeChips collection={collection} hadith={hadith} />
                                 </span>
                             </div>
                             <p className="deen-hadith-text">{hadith.text}</p>
@@ -197,11 +308,11 @@ export function HadithRead() {
                                 className="deen-button is-quiet deen-hadith-copy"
                                 onClick={async () => {
                                     try {
-                                        await navigator.clipboard.writeText(`${hadith.text}\n\n${collection.name} · ${t('حديث')} ${hadith.n}`);
+                                        await navigator.clipboard.writeText(`${hadith.text}\n\n${t(collection.name)} · ${t('حديث')} ${hadith.n}`);
                                         setCopied(hadith.n);
                                         setTimeout(() => setCopied(null), 1500);
                                     } catch {
-                                        /* no clipboard: nothing to say */
+                                        /* no clipboard */
                                     }
                                 }}
                             >

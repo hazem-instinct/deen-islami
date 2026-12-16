@@ -3217,3 +3217,5 @@ a.deen-button {
 .deen-grade em { font-style: normal; font-size: 11px; opacity: 0.75; }
 .deen-hadith-text { font-size: 17px; line-height: 2; color: #1f2b27; margin: 0 0 10px; }
 .deen-hadith-copy { width: auto; padding: 8px 18px; font-size: 13px; }
+.deen-hit-open { display: block; width: 100%; text-align: right; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+.deen-hit-open .deen-hadith-text { display: block; }

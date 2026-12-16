@@ -18,6 +18,10 @@ export const COLLECTIONS: Collection[] = [
     { id: 'malik', name: 'موطأ مالك', count: 1858, mb: '٠٫٣', graded: true },
 ];
 
+/** Everything in one download, because search has to reach the whole corpus, not one book. */
+export const TOTAL_COUNT = COLLECTIONS.reduce((sum, item) => sum + item.count, 0);
+export const TOTAL_MB = '٦٫٧';
+
 export const SOURCE_NOTE = 'الأحاديث من hadith-api بترخيص الملكية العامة (Unlicense)، والنص العربي مصدره sunnah.com.';
 export const SAHIHAYN_NOTE = 'من الصحيحين';
 
@@ -101,6 +105,78 @@ export async function download(id: string): Promise<Meta> {
         }
     }
     throw lastError instanceof Error ? lastError : new Error('download failed');
+}
+
+export type Progress = { done: number; total: number; current: string };
+
+/** Downloads every collection, one after another, reporting progress as it goes. */
+export async function downloadAll(onProgress?: (progress: Progress) => void): Promise<number> {
+    let downloaded = 0;
+    for (let index = 0; index < COLLECTIONS.length; index += 1) {
+        const collection = COLLECTIONS[index];
+        onProgress?.({ done: index, total: COLLECTIONS.length, current: collection.name });
+        if (storedMap()[collection.id]) {
+            downloaded += 1;
+            continue;
+        }
+        await download(collection.id);
+        downloaded += 1;
+    }
+    onProgress?.({ done: COLLECTIONS.length, total: COLLECTIONS.length, current: '' });
+    return downloaded;
+}
+
+export async function removeAll(): Promise<void> {
+    for (const collection of COLLECTIONS) await remove(collection.id);
+}
+
+/** Arabic matching: tashkeel, tatweel and the shapes of alef, ya, ta marbuta and hamza are all
+ *  levelled, and the definite article is dropped, so «الصلاه» finds «الصَّلاة». */
+export function normalise(text: string): string {
+    return text
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+        .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/\u0629/g, '\u0647')
+        .replace(/\u0624/g, '\u0648')
+        .replace(/\u0626/g, '\u064A')
+        .replace(/\u0621/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+const words = (query: string): string[] =>
+    normalise(query)
+        .split(' ')
+        .map((word) => (word.length > 3 && word.startsWith('\u0627\u0644') ? word.slice(2) : word))
+        .filter(Boolean);
+
+export type Hit = { collection: Collection; hadith: Hadith; snippet: string };
+
+/** Every hadith in every stored collection whose words all appear somewhere in the text. */
+export async function search(query: string, limit = 200): Promise<Hit[]> {
+    const parts = words(query);
+    if (!parts.length) return [];
+    const hits: Hit[] = [];
+    const stored = storedMap();
+    for (const collection of COLLECTIONS) {
+        if (!stored[collection.id]) continue;
+        const list = await read(collection.id);
+        if (!list) continue;
+        for (const hadith of list) {
+            const haystack = normalise(hadith.text);
+            if (!parts.every((part) => haystack.includes(part))) continue;
+            const at = haystack.indexOf(parts[0]);
+            const start = Math.max(0, at - 60);
+            hits.push({
+                collection,
+                hadith,
+                snippet: (start > 0 ? '…' : '') + hadith.text.slice(start, start + 220) + (hadith.text.length > start + 220 ? '…' : ''),
+            });
+            if (hits.length >= limit) return hits;
+        }
+    }
+    return hits;
 }
 
 /** The collection as it sits on the device, or null when it was never downloaded. */
