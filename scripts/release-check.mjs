@@ -12,7 +12,7 @@
  *
  * Any failure exits non-zero with the reason. Nothing is "probably fine".
  *
- *   node scripts/release-check.mjs --url https://hazem-instinct.github.io/deen-islami/
+ *   node scripts/release-check.mjs --url https://hazem-instinct.github.io/nasayem/
  *   CHROME_PATH=/usr/bin/google-chrome node scripts/release-check.mjs --dir . --url ...
  */
 import { createHash } from 'node:crypto';
@@ -28,7 +28,7 @@ const arg = (name, fallback) => {
 };
 
 const dir = resolve(arg('dir', join(here, '..')));
-const base = arg('url', 'https://hazem-instinct.github.io/deen-islami/').replace(/\/?$/, '/');
+const base = arg('url', 'https://hazem-instinct.github.io/nasayem/').replace(/\/?$/, '/');
 const bust = () => `cb=${Date.now()}${Math.floor(Math.random() * 1e6)}`;
 
 const failures = [];
