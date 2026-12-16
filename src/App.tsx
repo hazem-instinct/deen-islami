@@ -25,6 +25,9 @@ const Duas = lazy(() => import('./screens/Duas'));
 const Ask = lazy(() => import('./screens/Ask'));
 const HadithList = lazy(() => import('./screens/Hadith').then((mod) => ({ default: mod.HadithList })));
 const HadithRead = lazy(() => import('./screens/Hadith').then((mod) => ({ default: mod.HadithRead })));
+const ProphetsList = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetsList })));
+const ProphetsSeries = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetsSeries })));
+const ProphetRead = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetRead })));
 
 
 const TABS = [
@@ -36,6 +39,7 @@ const TABS = [
     { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
+    { to: '/prophets', label: 'الأنبياء' },
 ];
 
 /** The adhan engine is not needed to draw the first screen, so it loads after it. */
@@ -122,6 +126,9 @@ function Shell() {
                             <Route path="/hadith/:id" element={<HadithRead />} />
                             <Route path="/adhkar" element={<Adhkar />} />
                             <Route path="/adhkar/duas" element={<Duas />} />
+                            <Route path="/prophets" element={<ProphetsList />} />
+                            <Route path="/prophets/series" element={<ProphetsSeries />} />
+                            <Route path="/prophets/:id" element={<ProphetRead />} />
                         </Routes>
                     </Suspense>
                 </main>

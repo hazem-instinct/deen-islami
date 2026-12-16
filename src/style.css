@@ -95,7 +95,7 @@ body {
     gap: 0;
     padding: 8px 0;
     border-bottom: 1px solid var(--deen-line);
-    /* all seven tabs share one row: they shrink to fit instead of scrolling, so nothing hides */
+    /* every tab shares one row: they shrink to fit instead of scrolling, so nothing hides */
     justify-content: space-between;
 }
 
@@ -106,11 +106,12 @@ body {
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 0 5px;
+    padding: 0 4px;
     border-radius: 999px;
     color: var(--ds-ink-2);
     text-decoration: none;
-    font-size: 13.5px;
+    font-size: 12.5px;
+    letter-spacing: -0.1px;
     white-space: nowrap;
 }
 
@@ -3219,3 +3220,35 @@ a.deen-button {
 .deen-hadith-copy { width: auto; padding: 8px 18px; font-size: 13px; }
 .deen-hit-open { display: block; width: 100%; text-align: right; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
 .deen-hit-open .deen-hadith-text { display: block; }
+
+/* ---- prophets ---- */
+.deen-prophets { list-style: none; margin: 10px 0 0; padding: 0; }
+.deen-prophets li { border-top: 1px solid rgba(47, 107, 94, 0.14); }
+.deen-prophets li:first-child { border-top: 0; }
+.deen-prophet-link { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 52px; padding: 14px 2px; text-decoration: none; }
+.deen-prophet-name { font-size: 18px; font-weight: 700; color: #22302c; }
+.deen-prophet-meta { font-size: 12.5px; color: #6b7a75; }
+.deen-prophet-text { font-size: 17px; line-height: 2.05; color: #1f2b27; margin: 12px 0 14px; }
+.deen-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(47, 107, 94, 0.14); }
+.deen-sources-label { font-size: 12.5px; color: #6b7a75; }
+.deen-source { font-size: 12.5px; border-radius: 999px; padding: 3px 9px; background: rgba(47, 107, 94, 0.1); color: #235a4e; }
+.deen-prophets-back { margin: 14px 2px 0; font-size: 14px; }
+.deen-prophets-back a { color: var(--deen-accent); }
+.deen-series-line { margin: 8px 2px 0; font-size: 15px; color: #1f2b27; }
+.deen-series-src { font-size: 12.5px; color: #6b7a75; }
+.deen-eps { list-style: none; margin: 12px 0 0; padding: 0; }
+.deen-ep { border-top: 1px solid rgba(47, 107, 94, 0.14); padding: 14px 0; }
+.deen-ep:first-child { border-top: 0; }
+.deen-ep-head { display: flex; gap: 10px; align-items: flex-start; }
+.deen-ep-n { flex: 0 0 auto; min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(47, 107, 94, 0.1); color: #2f6b5e; font-size: 13px; font-weight: 700; }
+.deen-ep-title { min-width: 0; }
+.deen-ep-title p { margin: 0; font-size: 15.5px; line-height: 1.6; color: #1f2b27; }
+.deen-ep-meta { font-size: 12.5px; color: #6b7a75; margin-top: 3px; }
+.deen-ep-audio { width: 100%; margin-top: 10px; height: 40px; }
+.deen-ep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.deen-ep-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.deen-ep-badge { font-size: 12.5px; border-radius: 999px; padding: 4px 10px; background: rgba(47, 107, 94, 0.12); color: #235a4e; }
+.deen-ep-progress { display: flex; align-items: center; gap: 8px; flex: 1 1 140px; }
+.deen-ep-progress .deen-bar { flex: 1 1 auto; }
+.deen-ep-progress em { font-style: normal; font-size: 12.5px; color: #6b7a75; }
+.deen-ep-fail { font-size: 12.5px; color: #a3421c; }
