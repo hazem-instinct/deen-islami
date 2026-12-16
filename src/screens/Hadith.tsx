@@ -102,7 +102,8 @@ export function HadithList() {
                     {t('سبعة كتب، ٣٦ ألف حديث، بتنزّل مرة واحدة وتفضل على تليفونك. البحث بيدوّر في كل الكتب، ويشتغل من غير نت.')}
                 </p>
                 <p className="deen-hadith-meta">
-                    {ar(TOTAL_COUNT)} {t('حديث')} · {TOTAL_MB} {t('ميجا')} {ready ? '' : `· ${ar(done)} / ${ar(COLLECTIONS.length)} ${t('محفوظ')}`}
+                    {ar(ready ? Object.values(stored).reduce((sum, item) => sum + item.count, 0) : TOTAL_COUNT)} {t('حديث')} · {TOTAL_MB} {t('ميجا')}
+                    {ready ? '' : ` · ${ar(done)} / ${ar(COLLECTIONS.length)} ${t('محفوظ')}`}
                 </p>
                 {ready ? (
                     <div className="deen-hadith-row-actions">

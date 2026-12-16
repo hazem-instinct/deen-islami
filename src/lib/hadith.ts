@@ -159,56 +159,44 @@ export type Hit = { collection: Collection; hadith: Hadith; snippet: string };
 export async function search(query: string, limit = 200): Promise<Hit[]> {
     const parts = words(query);
     if (!parts.length) return [];
-    const hits: Hit[] = [];
     const stored = storedMap();
+    const available = COLLECTIONS.filter((item) => stored[item.id]).length;
+    const each = Math.max(8, Math.ceil(limit / Math.max(1, available)));
+    const perCollection: Hit[][] = [];
     for (const collection of COLLECTIONS) {
         if (!stored[collection.id]) continue;
         const loaded = await load(collection.id);
         if (!loaded) continue;
         const { hadiths, norm } = loaded;
-        for (let index = 0; index < hadiths.length; index += 1) {
+        const mine: Hit[] = [];
+        for (let index = 0; index < hadiths.length && mine.length < each; index += 1) {
             const haystack = norm[index];
-            const hadith = hadiths[index];
             if (!parts.every((part) => haystack.includes(part))) continue;
+            const hadith = hadiths[index];
             const at = haystack.indexOf(parts[0]);
             const start = Math.max(0, at - 60);
-            hits.push({
+            mine.push({
                 collection,
                 hadith,
                 snippet: (start > 0 ? '…' : '') + hadith.text.slice(start, start + 220) + (hadith.text.length > start + 220 ? '…' : ''),
             });
-            if (hits.length >= limit) return hits;
         }
+        perCollection.push(mine);
+    }
+    /* Round-robin, so a word that fills Bukhari still shows what Muslim and the rest say. */
+    const hits: Hit[] = [];
+    for (let round = 0; hits.length < limit; round += 1) {
+        let added = false;
+        for (const list of perCollection) {
+            if (list[round]) {
+                hits.push(list[round]);
+                added = true;
+                if (hits.length >= limit) break;
+            }
+        }
+        if (!added) break;
     }
     return hits;
-}
-
-type Loaded = { hadiths: Hadith[]; norm: string[] };
-
-/* Parsed collections stay in memory for the session: reading 9 MB back out of Cache Storage on
-   every keystroke would cost more than the search itself. */
-const memo = new Map<string, Loaded>();
-
-async function load(id: string): Promise<Loaded | null> {
-    const ready = memo.get(id);
-    if (ready) return ready;
-    try {
-        const cache = await caches.open(CACHE);
-        const hit = await cache.match(key(id));
-        if (!hit) return null;
-        const data = (await hit.json()) as { hadiths?: Hadith[]; norm?: string[] };
-        if (!Array.isArray(data.hadiths)) return null;
-        const loaded: Loaded = {
-            hadiths: data.hadiths,
-            norm: Array.isArray(data.norm) && data.norm.length === data.hadiths.length
-                ? data.norm
-                : data.hadiths.map((hadith) => normalise(hadith.text)),
-        };
-        memo.set(id, loaded);
-        return loaded;
-    } catch {
-        return null;
-    }
 }
 
 /** The collection as it sits on the device, or null when it was never downloaded. */
