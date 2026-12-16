@@ -74,7 +74,10 @@ export function HadithList() {
             return undefined;
         }
         const timer = window.setTimeout(() => {
-            void search(clean, 200).then((found) => {
+            void search(clean, 200, (partial) => {
+                setHits(partial);
+                setShown(RESULTS);
+            }).then((found) => {
                 setHits(found);
                 setShown(RESULTS);
             });

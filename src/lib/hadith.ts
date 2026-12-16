@@ -122,6 +122,7 @@ export async function downloadAll(onProgress?: (progress: Progress) => void): Pr
             continue;
         }
         await download(collection.id);
+        await load(collection.id);
         downloaded += 1;
     }
     onProgress?.({ done: COLLECTIONS.length, total: COLLECTIONS.length, current: '' });
@@ -156,7 +157,7 @@ const words = (query: string): string[] =>
 export type Hit = { collection: Collection; hadith: Hadith; snippet: string };
 
 /** Every hadith in every stored collection whose words all appear somewhere in the text. */
-export async function search(query: string, limit = 200): Promise<Hit[]> {
+export async function search(query: string, limit = 200, onPartial?: (hits: Hit[]) => void): Promise<Hit[]> {
     const parts = words(query);
     if (!parts.length) return [];
     const stored = storedMap();
@@ -182,8 +183,15 @@ export async function search(query: string, limit = 200): Promise<Hit[]> {
             });
         }
         perCollection.push(mine);
+        /* Results appear collection by collection: the first screenful does not wait for the
+           other six files to be parsed. */
+        if (onPartial) onPartial(interleave(perCollection, limit));
     }
-    /* Round-robin, so a word that fills Bukhari still shows what Muslim and the rest say. */
+    return interleave(perCollection, limit);
+}
+
+/** Round-robin, so a word that fills Bukhari still shows what Muslim and the rest say. */
+function interleave(perCollection: Hit[][], limit: number): Hit[] {
     const hits: Hit[] = [];
     for (let round = 0; hits.length < limit; round += 1) {
         let added = false;
