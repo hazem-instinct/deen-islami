@@ -3182,3 +3182,7 @@ a.deen-button {
 .deen-src-name { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #2f6b5e; }
 .deen-src-quote { margin: 0 0 6px; font-size: 15px; line-height: 1.9; }
 .deen-src-lead { margin: 0; font-size: 14px; line-height: 1.85; color: #4a5a55; }
+
+/* ---- backup and restore ---- */
+.deen-backup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 6px; }
+.deen-backup-actions .deen-button { margin: 0; }
