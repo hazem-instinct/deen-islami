@@ -1,10 +1,12 @@
-const VERSION = 'v65';
+const VERSION = 'v66';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
 // tajweed.json is 1.7 MB and only the mushaf needs it: it is cached when he opens the reader,
 // not while the app is starting.
-const SHELL = ['./', './index.html', './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// index.html asks for main.js?v=<version>, so the versioned URLs are what has to be here: a plain
+// 'main.js' entry never matches that request, and the fallback then handed HTML to a module.
+const SHELL = ['./', './index.html', `./main.js?v=${VERSION}`, `./main.css?v=${VERSION}`, './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // The app itself: always ask the network first so a new build lands without a manual reopen.
 const FRESH = ['main.js', 'main.css'];
 
@@ -72,10 +74,18 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 })
                 .catch(() =>
-                    caches
-                        .match(request)
-                        .then((hit) => hit || caches.match('./index.html') || caches.match('./'))
-                        .then((page) => page || offlinePage()),
+                    // ignoreSearch: the shell is cached under this build's ?v=, and a request for
+                    // another build's ?v= must still find it rather than fall through to HTML.
+                    caches.match(request, { ignoreSearch: true }).then((hit) => {
+                        if (hit) return hit;
+                        // Only a page may fall back to the page. Handing index.html to a module
+                        // request is what turned a failed fetch into a blank screen.
+                        if (request.mode !== 'navigate') return Response.error();
+                        return caches
+                            .match('./index.html')
+                            .then((page) => page || caches.match('./'))
+                            .then((page) => page || offlinePage());
+                    }),
                 ),
         );
         return;
@@ -83,7 +93,7 @@ self.addEventListener('fetch', (event) => {
 
     // the rest of the shell: serve at once, refresh behind the scenes
     event.respondWith(
-        caches.match(request).then((hit) => {
+        caches.match(request, { ignoreSearch: true }).then((hit) => {
             const network = fetch(request)
                 .then((response) => {
                     if (response && response.ok) {
