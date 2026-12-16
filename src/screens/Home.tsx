@@ -81,6 +81,19 @@ export default function Home() {
                 </span>
             </Link>
 
+            <Link to="/prophets" className="deen-listen-entry">
+                <span className="deen-listen-entry-text">
+                    <span className="deen-listen-entry-title">{t('قصص الأنبياء')}</span>
+                    <span className="deen-listen-entry-sub">{t('٢٥ نبيًّا · والصوت بينزل على تليفونك')}</span>
+                </span>
+                <span className="deen-listen-entry-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+                        <path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3H11v15H6.7a2.2 2.2 0 0 0-2.2 2.2V5.2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                        <path d="M19.5 5.2A2.2 2.2 0 0 0 17.3 3H13v15h4.3a2.2 2.2 0 0 1 2.2 2.2V5.2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                    </svg>
+                </span>
+            </Link>
+
             <Card>
                 <CardTitle hint={t('اليوم')}>{t('مواعيد الصلاة')}</CardTitle>
                 <ul className="deen-times">

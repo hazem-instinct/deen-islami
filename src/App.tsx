@@ -39,7 +39,6 @@ const TABS = [
     { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
-    { to: '/prophets', label: 'الأنبياء' },
 ];
 
 /** The adhan engine is not needed to draw the first screen, so it loads after it. */

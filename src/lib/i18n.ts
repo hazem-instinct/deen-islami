@@ -35,12 +35,12 @@ export function onLangChange(listener: () => void) {
 const EN: Record<string, string> = {
     'الأنبياء': 'Prophets',
     'قصص الأنبياء': 'Stories of the prophets',
+    '٢٥ نبيًّا · والصوت بينزل على تليفونك': '25 prophets, and the audio downloads to your phone',
     'السلسلة الصوتية': 'Audio series',
     'سلسلة قصص الأنبياء': 'Stories of the prophets, audio',
     'مختصر': 'Short',
     'مفصّل': 'Detailed',
     'مستوى الشرح': 'Level of detail',
-    'المصدر': 'Source',
     'مصدر': 'sources',
     'نبيًّا': 'prophets',
     'درس': 'episode',

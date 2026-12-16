@@ -121,6 +121,23 @@ body {
     font-weight: 600;
 }
 
+
+/* A narrow phone cannot hold the row at a readable size: two rows instead of shrinking the
+   words, so no tab is ever smaller than its own name and none scrolls out of sight. */
+@media (max-width: 400px) {
+    .deen-tabs {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 2px;
+    }
+    .deen-tabs a {
+        flex: 0 0 auto;
+        font-size: 13px;
+        padding: 0 7px;
+        min-height: 40px;
+    }
+}
+
 .deen-subtabs {
     display: flex;
     flex-wrap: wrap;
