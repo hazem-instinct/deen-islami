@@ -92,7 +92,9 @@ export async function download(id: string): Promise<Meta> {
             const text = await response.text();
             const hadiths = slim(JSON.parse(text));
             if (!hadiths.length) throw new Error('empty');
-            const body = JSON.stringify({ hadiths });
+            // Normalising once here, at download time, is what keeps a search instant: the query
+            // then scans ready text instead of running the Arabic rules over 36,000 hadiths.
+            const body = JSON.stringify({ hadiths, norm: hadiths.map((hadith) => normalise(hadith.text)) });
             const cache = await caches.open(CACHE);
             await cache.put(key(id), new Response(body, { headers: { 'Content-Type': 'application/json' } }));
             const meta = { count: hadiths.length, at: Date.now() };
@@ -161,10 +163,12 @@ export async function search(query: string, limit = 200): Promise<Hit[]> {
     const stored = storedMap();
     for (const collection of COLLECTIONS) {
         if (!stored[collection.id]) continue;
-        const list = await read(collection.id);
-        if (!list) continue;
-        for (const hadith of list) {
-            const haystack = normalise(hadith.text);
+        const loaded = await load(collection.id);
+        if (!loaded) continue;
+        const { hadiths, norm } = loaded;
+        for (let index = 0; index < hadiths.length; index += 1) {
+            const haystack = norm[index];
+            const hadith = hadiths[index];
             if (!parts.every((part) => haystack.includes(part))) continue;
             const at = haystack.indexOf(parts[0]);
             const start = Math.max(0, at - 60);
@@ -179,20 +183,42 @@ export async function search(query: string, limit = 200): Promise<Hit[]> {
     return hits;
 }
 
-/** The collection as it sits on the device, or null when it was never downloaded. */
-export async function read(id: string): Promise<Hadith[] | null> {
+type Loaded = { hadiths: Hadith[]; norm: string[] };
+
+/* Parsed collections stay in memory for the session: reading 9 MB back out of Cache Storage on
+   every keystroke would cost more than the search itself. */
+const memo = new Map<string, Loaded>();
+
+async function load(id: string): Promise<Loaded | null> {
+    const ready = memo.get(id);
+    if (ready) return ready;
     try {
         const cache = await caches.open(CACHE);
         const hit = await cache.match(key(id));
         if (!hit) return null;
-        const data = (await hit.json()) as { hadiths?: Hadith[] };
-        return Array.isArray(data.hadiths) ? data.hadiths : null;
+        const data = (await hit.json()) as { hadiths?: Hadith[]; norm?: string[] };
+        if (!Array.isArray(data.hadiths)) return null;
+        const loaded: Loaded = {
+            hadiths: data.hadiths,
+            norm: Array.isArray(data.norm) && data.norm.length === data.hadiths.length
+                ? data.norm
+                : data.hadiths.map((hadith) => normalise(hadith.text)),
+        };
+        memo.set(id, loaded);
+        return loaded;
     } catch {
         return null;
     }
 }
 
+/** The collection as it sits on the device, or null when it was never downloaded. */
+export async function read(id: string): Promise<Hadith[] | null> {
+    const loaded = await load(id);
+    return loaded ? loaded.hadiths : null;
+}
+
 export async function remove(id: string): Promise<void> {
+    memo.delete(id);
     try {
         const cache = await caches.open(CACHE);
         await cache.delete(key(id));

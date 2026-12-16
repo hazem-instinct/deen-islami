@@ -69,13 +69,17 @@ export default function Ask() {
         if (!clean) return;
         setAsked(clean);
         setResult(null);
-        setLocal([]);
         setOffline(false);
+        setLoading(false);
+        /* What the device holds goes on screen at once. The network only adds to it. */
         const found = searchQuran(clean, 4);
-        setLoading(true);
+        void loadLocal(found);
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 4000);
         try {
             const response = await fetch(ASK_URL, {
                 method: 'POST',
+                signal: controller.signal,
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     question: clean,
@@ -91,8 +95,8 @@ export default function Ask() {
             setResult(data);
         } catch {
             setOffline(true);
-            await loadLocal(found);
         } finally {
+            window.clearTimeout(timer);
             setLoading(false);
         }
     };
@@ -155,7 +159,7 @@ export default function Ask() {
 
     const quranSources = result?.quran ?? [];
     const hadithSources = result?.hadith ?? [];
-    const nothing = !loading && ((result !== null && !result.found) || (offline && local.length === 0));
+    const nothing = !loading && result !== null && !result.found && local.length === 0;
 
     return (
         <>
@@ -226,10 +230,14 @@ export default function Ask() {
                 </Card>
             ) : null}
 
-            {offline && local.length ? (
+            {local.length ? (
                 <Card>
                     <CardTitle hint={t('من التطبيق')}>{t('المصادر')}</CardTitle>
-                    <p className="deen-qibla-lead">{t('مش قادر أوصل للمصادر دلوقتي، دي النصوص اللي عندي في التطبيق.')}</p>
+                    <p className="deen-qibla-lead">
+                        {offline
+                            ? t('مش قادر أوصل للمصادر دلوقتي، دي النصوص اللي عندي في التطبيق.')
+                            : t('دي النصوص اللي عندي في التطبيق، وبكمّل من المصادر.')}
+                    </p>
                     <ol className="deen-ask-list">
                         {local.map((item) => (
                             <li key={`${item.surah}:${item.ayah}`} className="deen-ask-item">

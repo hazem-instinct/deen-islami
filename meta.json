@@ -915,7 +915,7 @@
       "format": "esm"
     },
     "src/screens/Ask.tsx": {
-      "bytes": 11542,
+      "bytes": 11994,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -956,12 +956,12 @@
       "format": "esm"
     },
     "src/lib/hadith.ts": {
-      "bytes": 10576,
+      "bytes": 11729,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Hadith.tsx": {
-      "bytes": 15771,
+      "bytes": 16356,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1327,7 +1327,7 @@
       },
       "bytes": 2504
     },
-    "chunk-W5NOKHW5.js": {
+    "chunk-Q6BESZRZ.js": {
       "imports": [
         {
           "path": "chunk-H7EPB3QY.js",
@@ -1352,13 +1352,13 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 8353
+          "bytesInOutput": 8700
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 2865
         }
       },
-      "bytes": 11456
+      "bytes": 11803
     },
     "chunk-H7EPB3QY.js": {
       "imports": [],
@@ -1372,7 +1372,7 @@
       },
       "bytes": 1319
     },
-    "chunk-WZNS6STI.js": {
+    "chunk-VUHFS3EP.js": {
       "imports": [
         {
           "path": "chunk-IWRCHUQW.js",
@@ -1390,13 +1390,13 @@
       "entryPoint": "src/screens/Hadith.tsx",
       "inputs": {
         "src/screens/Hadith.tsx": {
-          "bytesInOutput": 9679
+          "bytesInOutput": 9851
         },
         "src/lib/hadith.ts": {
-          "bytesInOutput": 5975
+          "bytesInOutput": 6301
         }
       },
-      "bytes": 15826
+      "bytes": 16321
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1488,15 +1488,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-W5NOKHW5.js",
+          "path": "chunk-Q6BESZRZ.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-WZNS6STI.js",
+          "path": "chunk-VUHFS3EP.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-WZNS6STI.js",
+          "path": "chunk-VUHFS3EP.js",
           "kind": "dynamic-import"
         },
         {

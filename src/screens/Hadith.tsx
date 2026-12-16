@@ -65,6 +65,23 @@ export function HadithList() {
         }
     };
 
+    /* Filters as he types: the work is on the device against the prebuilt index, so the first
+       results land within a frame or two of the last keystroke. */
+    React.useEffect(() => {
+        const clean = query.trim();
+        if (!clean) {
+            setHits(null);
+            return undefined;
+        }
+        const timer = window.setTimeout(() => {
+            void search(clean, 200).then((found) => {
+                setHits(found);
+                setShown(RESULTS);
+            });
+        }, 120);
+        return () => window.clearTimeout(timer);
+    }, [query]);
+
     const run = async (text: string) => {
         const clean = text.trim();
         if (!clean) {
