@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Card, CardTitle, Note, RouteTabs } from '../components/ui';
 import { ar, durationText } from '../lib/format';
@@ -27,6 +27,46 @@ const TABS = [
     { to: '/prophets/series', label: 'السلسلة الصوتية' },
 ];
 
+
+type Playing = { n: number; title: string } | null;
+let playing: Playing = null;
+let currentAudio: HTMLAudioElement | null = null;
+const playingListeners = new Set<() => void>();
+
+function setPlaying(next: Playing) {
+    playing = next;
+    playingListeners.forEach((listener) => listener());
+}
+
+function usePlaying(): Playing {
+    const [, bump] = useState(0);
+    useEffect(() => {
+        const listener = () => bump((value) => value + 1);
+        playingListeners.add(listener);
+        return () => {
+            playingListeners.delete(listener);
+        };
+    }, []);
+    return playing;
+}
+
+/** The lesson that is playing stays in sight while he scrolls the list. */
+function PlayBar() {
+    const now = usePlaying();
+    if (!now) return null;
+    return (
+        <div className="deen-playbar" role="status">
+            <span className="deen-playbar-text">
+                {t('بيتشغّل')} · {t('درس')} {ar(now.n)}
+            </span>
+            <span className="deen-playbar-title">{now.title}</span>
+            <button type="button" className="deen-button deen-ep-btn is-quiet" onClick={() => currentAudio && currentAudio.pause()}>
+                {t('وقف')}
+            </button>
+        </div>
+    );
+}
+
 const sizeText = (mb: number) => `${ar(mb.toFixed(1)).replace('.', '٫')} م.ب`;
 
 /** One episode. Nothing is streamed: the row shows its size, the download puts it on the phone,
@@ -48,6 +88,7 @@ export function EpisodeRow({
     const [failed, setFailed] = useState(false);
     const [source, setSource] = useState<string | null>(null);
     const [local, setLocal] = useState(false);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
 
     const onDevice = Boolean(stored[episode.n]);
 
@@ -108,7 +149,28 @@ export function EpisodeRow({
                 </div>
             </div>
 
-            {onDevice ? <audio className="deen-ep-audio" controls preload="metadata" src={source ?? undefined} /> : null}
+            <audio
+                ref={audioRef}
+                className="deen-ep-audio"
+                controls
+                preload="none"
+                src={onDevice ? source ?? episode.url : episode.url}
+                onPlay={() => {
+                    /* the file plays from the device when it is there, and streams from the same
+                       address when it is not; either way only one lesson runs at a time */
+                    currentAudio = audioRef.current;
+                    for (const other of document.querySelectorAll('.deen-ep-audio')) {
+                        if (other !== audioRef.current) (other as HTMLAudioElement).pause();
+                    }
+                    setPlaying({ n: episode.n, title: episode.title });
+                }}
+                onPause={() => {
+                    if (currentAudio === audioRef.current) {
+                        currentAudio = null;
+                        setPlaying(null);
+                    }
+                }}
+            />
 
             <div className="deen-ep-actions">
                 {onDevice ? (
@@ -207,10 +269,11 @@ export function ProphetsSeries() {
     return (
         <>
             <RouteTabs items={TABS} />
+            <PlayBar />
             <Card>
                 <CardTitle hint={ready ? t('محفوظ') : sizeText(SERIES_MB)}>{t('سلسلة قصص الأنبياء')}</CardTitle>
                 <p className="deen-qibla-lead">
-                    {t('السلسلة كلها بتنزّل على تليفونك وتفضل عليه، وبتشتغل من غير نت. تنزّل درس درس، أو نزّل الكل مرة واحدة.')}
+                    {t('تسمع الدرس من النت على طول، أو تنزّله يفضل على تليفونك ويشتغل من غير نت. تنزّل درس درس، أو نزّل الكل مرة واحدة.')}
                 </p>
                 <p className="deen-hadith-meta">
                     {ar(SERIES.episodes.length)} {t('درس')} · {sizeText(SERIES_MB)} · {ar(done)} / {ar(SERIES.episodes.length)} {t('محفوظ')}
@@ -324,6 +387,7 @@ export function ProphetRead() {
             <p className="deen-prophets-back">
                 <Link to="/prophets">{t('رجوع لكل الأنبياء')}</Link>
             </p>
+            <PlayBar />
         </>
     );
 }
