@@ -1,16 +1,27 @@
 import React, { useState } from 'react';
 import { Card, CardTitle, Note, RouteTabs } from '../components/ui';
-import { ar, percentText } from '../lib/format';
+import { ar } from '../lib/format';
 import { ADHKAR } from '../data';
 import { t } from '../lib/i18n';
 
+type Part = 'morning' | 'evening';
+
 export default function Adhkar() {
-    const [counts, setCounts] = useState<number[]>(() => ADHKAR.items.map(() => 0));
-    const done = ADHKAR.items.filter((item, index) => counts[index] >= item.repeat).length;
+    /* Morning before mid-afternoon, evening after: he opens it once and it is already on the
+       list that belongs to the hour. */
+    const [part, setPart] = useState<Part>(() => (new Date().getHours() < 15 ? 'morning' : 'evening'));
+    const [counts, setCounts] = useState<Record<Part, number[]>>(() => ({
+        morning: ADHKAR.morning.map(() => 0),
+        evening: ADHKAR.evening.map(() => 0),
+    }));
+
+    const items = part === 'morning' ? ADHKAR.morning : ADHKAR.evening;
+    const current = counts[part];
+    const done = items.filter((item, index) => current[index] >= item.repeat).length;
 
     const tap = (index: number) => {
-        const repeat = ADHKAR.items[index].repeat;
-        setCounts((current) => current.map((value, position) => (position === index ? Math.min(repeat, value + 1) : value)));
+        const repeat = items[index].repeat;
+        setCounts((all) => ({ ...all, [part]: all[part].map((value, position) => (position === index ? Math.min(repeat, value + 1) : value)) }));
     };
 
     return (
@@ -23,22 +34,34 @@ export default function Adhkar() {
             />
 
             <Card>
-                <CardTitle hint={`${ar(done)} ${t('من')} ${ar(ADHKAR.items.length)}`}>{t('أذكار الصباح والمساء')}</CardTitle>
+                <CardTitle hint={`${ar(done)} ${t('من')} ${ar(items.length)}`}>
+                    {part === 'morning' ? t('أذكار الصباح') : t('أذكار المساء')}
+                </CardTitle>
+                <div className="deen-chips" role="group" aria-label={t('صباح أم مساء')}>
+                    <button type="button" className={`deen-chip ${part === 'morning' ? 'is-on' : ''}`} aria-pressed={part === 'morning'} onClick={() => setPart('morning')}>
+                        {t('الصباح')} · {ar(ADHKAR.morning.length)}
+                    </button>
+                    <button type="button" className={`deen-chip ${part === 'evening' ? 'is-on' : ''}`} aria-pressed={part === 'evening'} onClick={() => setPart('evening')}>
+                        {t('المساء')} · {ar(ADHKAR.evening.length)}
+                    </button>
+                </div>
                 <div className="deen-bar">
-                    <span style={{ width: `${(done / ADHKAR.items.length) * 100}%` }} />
+                    <span style={{ width: `${(done / items.length) * 100}%` }} />
                 </div>
                 <Note>
-                    {t('تُقرأ في الصباح والمساء. اضغط على الذكر بعد كل مرة، والنص كما ورد في حصن المسلم، وفيه لفظ الصباح والمساء حيث اختلفا.')}
+                    {part === 'morning'
+                        ? t('أذكار الصباح بلفظها، من بعد الفجر إلى الضحى. اضغط على الذكر بعد كل مرة.')
+                        : t('أذكار المساء بلفظها، من بعد العصر إلى المغرب. اضغط على الذكر بعد كل مرة.')}
                 </Note>
             </Card>
 
             <div className="deen-adhkar">
-                {ADHKAR.items.map((item, index) => {
-                    const count = counts[index];
+                {items.map((item, index) => {
+                    const count = current[index];
                     const finished = count >= item.repeat;
                     return (
                         <button
-                            key={index}
+                            key={`${part}-${index}`}
                             type="button"
                             className={`deen-dhikr ${finished ? 'is-done' : ''}`}
                             onClick={() => tap(index)}
@@ -55,13 +78,12 @@ export default function Adhkar() {
 
             <Card>
                 <CardTitle>{t('المصدر')}</CardTitle>
-                <Note>{ADHKAR.source}{t('، باب')} {ADHKAR.title}.</Note>
+                <Note>{ADHKAR.source}{t('، باب أذكار الصباح والمساء.')} {t(ADHKAR.note)}</Note>
                 <div className="deen-row-actions">
-                    <button type="button" className="deen-button is-quiet" onClick={() => setCounts(ADHKAR.items.map(() => 0))}>
+                    <button type="button" className="deen-button is-quiet" onClick={() => setCounts((all) => ({ ...all, [part]: items.map(() => 0) }))}>
                         {t('ابدأ من جديد')}
                     </button>
                 </div>
-                <Note>{t('العدّ هنا للجلسة الحالية فقط، ويبدأ من جديد لما تفتح التطبيق.')}</Note>
             </Card>
         </>
     );

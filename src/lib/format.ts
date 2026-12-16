@@ -1,6 +1,8 @@
-/** Numbers are written in Latin digits: they stay unambiguous inside Arabic text. */
+/** Arabic-Indic digits, the shape the rest of the app uses for dates and counters. */
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
 export function ar(value: number | string): string {
-    return String(value);
+    return String(value).replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)]);
 }
 
 export function clockParts(hours: number) {
