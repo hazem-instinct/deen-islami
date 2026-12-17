@@ -80,7 +80,7 @@ export function LibraryList() {
                             <p className="deen-bookcard-desc">{t(book.desc)}</p>
                             {book.reader === 'hadith' && book.hadithId && collectionById(book.hadithId) ? (
                                 <p className="deen-bookcard-meta">
-                                    {ar(collectionById(book.hadithId)!.count)} {t('حديث')} ·{' '}
+                                    {ar(collectionById(book.hadithId)!.count)} {t(collectionById(book.hadithId)!.unit ?? 'حديث')} ·{' '}
                                     {collectionById(book.hadithId)!.sizeLabel ?? `${collectionById(book.hadithId)!.mb} ${t('ميجا')}`}
                                 </p>
                             ) : null}

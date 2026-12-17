@@ -195,7 +195,8 @@ export const BOOKS: Book[] = [
         name: 'العقيدة الطحاوية',
         author: 'أبو جعفر الطحاوي',
         desc: 'بيان عقيدة أهل السنة والجماعة في أصول الإيمان.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        reader: 'hadith',
+        hadithId: 'tahawiyya',
     },
     {
         id: 'wasitiyya',
@@ -203,7 +204,8 @@ export const BOOKS: Book[] = [
         name: 'العقيدة الواسطية',
         author: 'شيخ الإسلام ابن تيمية',
         desc: 'متن في أسماء الله وصفاته وأصول الإيمان.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        reader: 'hadith',
+        hadithId: 'wasitiyya',
     },
     {
         id: 'lumaa',

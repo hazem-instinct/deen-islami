@@ -313,7 +313,7 @@ export function HadithRead() {
     return (
         <>
             <Card>
-                <CardTitle hint={`${ar(hadiths.length)} ${t('حديث')}`}>{t(collection.name)}</CardTitle>
+                <CardTitle hint={`${ar(hadiths.length)} ${t(collection.unit ?? 'حديث')}`}>{t(collection.name)}</CardTitle>
                 <div className="deen-hadith-tools">
                     <input
                         className="deen-ask-input"
@@ -342,7 +342,7 @@ export function HadithRead() {
                 {collection.credit ? <Note>{t(collection.credit)}</Note> : null}
                 <Note>
                     {needle || soundOnly
-                        ? `${ar(filtered.length)} ${t('حديث في النتيجة')}`
+                        ? `${ar(filtered.length)} ${t(`${collection.unit ?? 'حديث'} في النتيجة`)}`
                         : collection.graded
                           ? t('الدرجة المنقولة جوه الكتاب مع اسم العالم اللي حكم بيها.')
                           : collection.id === 'bukhari' || collection.id === 'muslim'

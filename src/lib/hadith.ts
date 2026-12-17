@@ -17,6 +17,8 @@ export type Collection = {
     file?: string;
     /** the credit line a book from another source must show */
     credit?: string;
+    /** what one numbered item is called on screen: a hadith, or a passage of prose */
+    unit?: string;
 };
 
 export const COLLECTIONS: Collection[] = [
@@ -42,6 +44,28 @@ export const TOTAL_MB = '٤٠';
 export const TEXTS: Collection[] = [
     { id: 'nawawi', name: 'الأربعون النووية', count: 42, mb: '٠', graded: false, sizeLabel: '٤٠ ك.ب' },
     { id: 'qudsi', name: 'الأحاديث القدسية', count: 40, mb: '٠', graded: false, sizeLabel: '٥٠ ك.ب' },
+    {
+        id: 'tahawiyya',
+        name: 'العقيدة الطحاوية',
+        count: 89,
+        mb: '٢٤ ك.ب',
+        graded: false,
+        sizeLabel: '٢٤ ك.ب',
+        file: 'assets/books/tahawiyya.json',
+        unit: 'مقطع',
+        credit: 'العقيدة الطحاوية، أبو جعفر الطحاوي. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
+    },
+    {
+        id: 'wasitiyya',
+        name: 'العقيدة الواسطية',
+        count: 104,
+        mb: '٥٥ ك.ب',
+        graded: false,
+        sizeLabel: '٥٥ ك.ب',
+        file: 'assets/books/wasitiyya.json',
+        unit: 'مقطع',
+        credit: 'العقيدة الواسطية، شيخ الإسلام ابن تيمية. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
+    },
     {
         id: 'riyad',
         name: 'رياض الصالحين',
