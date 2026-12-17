@@ -77,7 +77,11 @@ export function LibraryList() {
                             <h3>{t(book.name)}</h3>
                             <p className="deen-bookcard-author">{t(book.author)}</p>
                             <p className="deen-bookcard-desc">{t(book.desc)}</p>
-                            {book.reader ? (
+                            {book.reader === 'hadith' && book.hadithId ? (
+                                <Link className="deen-bookcard-open" to={`/hadith/${book.hadithId}`}>
+                                    {t('اقرأ')}
+                                </Link>
+                            ) : book.reader ? (
                                 <Link className="deen-bookcard-open" to={`/library/${book.id}`}>
                                     {t('اقرأ')}
                                 </Link>

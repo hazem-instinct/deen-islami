@@ -25,7 +25,9 @@ export type Book = {
     author: string;
     desc: string;
     /** set when this app carries the text and can open a reader for it */
-    reader?: 'ibnkathir';
+    reader?: 'ibnkathir' | 'hadith';
+    /** the hadith collection this card opens, when reader is 'hadith' */
+    hadithId?: string;
     /** shown instead of a reader when the text is not carried */
     why?: string;
 };
@@ -78,40 +80,63 @@ export const BOOKS: Book[] = [
         section: 'hadith',
         name: 'صحيح البخاري',
         author: 'الإمام محمد بن إسماعيل البخاري',
-        desc: 'أصحّ كتاب بعد كتاب الله، مجموع في قسم الحديث بأرقام الأحاديث وكتبها.',
-        why: 'بيُقرأ من قسم «الحديث» في التطبيق، والنص بيتنزّل مرة واحدة ويشتغل بعدها بدون نت.',
+        desc: 'أصحّ كتاب بعد كتاب الله، ٧٥٨٩ حديثًا بأرقامها وكتبها.',
+        reader: 'hadith',
+        hadithId: 'bukhari',
     },
     {
         id: 'muslim',
         section: 'hadith',
         name: 'صحيح مسلم',
         author: 'الإمام مسلم بن الحجاج',
-        desc: 'ثاني الصحيحين، حسن الترتيب والجمع بين طرق الحديث.',
-        why: 'بيُقرأ من قسم «الحديث» في التطبيق.',
+        desc: 'ثاني الصحيحين، ٧٥٦٣ حديثًا، حسن الترتيب والجمع بين طرق الحديث.',
+        reader: 'hadith',
+        hadithId: 'muslim',
     },
     {
-        id: 'riyad',
+        id: 'abudawud',
         section: 'hadith',
-        name: 'رياض الصالحين',
-        author: 'الإمام يحيى بن شرف النووي',
-        desc: 'منتخب من الأحاديث في الأخلاق والعبادات، مرتّب على الأبواب.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        name: 'سنن أبي داود',
+        author: 'أبو داود السجستاني',
+        desc: '٥٢٧٤ حديثًا في السنن والأحكام، مع بيان درجة الحديث.',
+        reader: 'hadith',
+        hadithId: 'abudawud',
     },
     {
-        id: 'arbain',
+        id: 'tirmidhi',
         section: 'hadith',
-        name: 'الأربعون النووية',
-        author: 'الإمام يحيى بن شرف النووي',
-        desc: 'اثنان وأربعون حديثًا تجمع أصول الدين.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        name: 'جامع الترمذي',
+        author: 'أبو عيسى الترمذي',
+        desc: '٣٩٩٨ حديثًا، يجمع بين الحديث والعلل ودرجات الأحاديث.',
+        reader: 'hadith',
+        hadithId: 'tirmidhi',
     },
     {
-        id: 'muwatta',
+        id: 'nasai',
+        section: 'hadith',
+        name: 'سنن النسائي',
+        author: 'أحمد بن شعيب النسائي',
+        desc: '٥٧٦٥ حديثًا، من أدق كتب السنن في الرواية.',
+        reader: 'hadith',
+        hadithId: 'nasai',
+    },
+    {
+        id: 'ibnmajah',
+        section: 'hadith',
+        name: 'سنن ابن ماجه',
+        author: 'محمد بن يزيد ابن ماجه',
+        desc: '٤٣٤٣ حديثًا في السنن والأحكام.',
+        reader: 'hadith',
+        hadithId: 'ibnmajah',
+    },
+    {
+        id: 'malik',
         section: 'hadith',
         name: 'موطأ مالك',
         author: 'الإمام مالك بن أنس',
-        desc: 'من أوائل كتب الحديث، يجمع الحديث وعمل أهل المدينة.',
-        why: 'بيُقرأ من قسم «الحديث» في التطبيق.',
+        desc: '١٨٥٨ حديثًا، من أوائل كتب الحديث، يجمع الحديث وعمل أهل المدينة.',
+        reader: 'hadith',
+        hadithId: 'malik',
     },
     // الفقه
     {
