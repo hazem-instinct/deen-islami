@@ -956,7 +956,7 @@
       "format": "esm"
     },
     "src/lib/hadith.ts": {
-      "bytes": 30042,
+      "bytes": 30274,
       "imports": [],
       "format": "esm"
     },
@@ -1053,7 +1053,7 @@
       "format": "esm"
     },
     "src/data/library.ts": {
-      "bytes": 15036,
+      "bytes": 15061,
       "imports": [],
       "format": "esm"
     },
@@ -1510,10 +1510,10 @@
       },
       "bytes": 1319
     },
-    "chunk-6RALGX54.js": {
+    "chunk-2XIXAGLE.js": {
       "imports": [
         {
-          "path": "chunk-SSM5L55M.js",
+          "path": "chunk-HHTMI5FK.js",
           "kind": "import-statement"
         },
         {
@@ -1568,10 +1568,10 @@
       },
       "bytes": 1068114
     },
-    "chunk-OLTDPSBS.js": {
+    "chunk-LT4UUCEG.js": {
       "imports": [
         {
-          "path": "chunk-SSM5L55M.js",
+          "path": "chunk-HHTMI5FK.js",
           "kind": "import-statement"
         },
         {
@@ -1594,12 +1594,12 @@
           "bytesInOutput": 7774
         },
         "src/data/library.ts": {
-          "bytesInOutput": 24257
+          "bytesInOutput": 24330
         }
       },
-      "bytes": 32260
+      "bytes": 32333
     },
-    "chunk-SSM5L55M.js": {
+    "chunk-HHTMI5FK.js": {
       "imports": [],
       "exports": [
         "a",
@@ -1620,10 +1620,10 @@
       ],
       "inputs": {
         "src/lib/hadith.ts": {
-          "bytesInOutput": 37450
+          "bytesInOutput": 37761
         }
       },
-      "bytes": 37564
+      "bytes": 37875
     },
     "main.js": {
       "imports": [
@@ -1708,15 +1708,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-6RALGX54.js",
+          "path": "chunk-2XIXAGLE.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-6RALGX54.js",
-          "kind": "dynamic-import"
-        },
-        {
-          "path": "chunk-OWYD6RHR.js",
+          "path": "chunk-2XIXAGLE.js",
           "kind": "dynamic-import"
         },
         {
@@ -1728,15 +1724,19 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-OLTDPSBS.js",
+          "path": "chunk-OWYD6RHR.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-OLTDPSBS.js",
+          "path": "chunk-LT4UUCEG.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-OLTDPSBS.js",
+          "path": "chunk-LT4UUCEG.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-LT4UUCEG.js",
           "kind": "dynamic-import"
         },
         {

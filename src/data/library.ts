@@ -299,7 +299,7 @@ export const BOOKS: Book[] = [
         section: 'akhlaq',
         name: 'ربع المهلكات',
         author: 'أبو حامد الغزالي · الربع الثالث من الإحياء',
-        desc: 'عشرة كتب في أمراض النفس وعلاجها: عجائب القلب، وآفات اللسان، وذم الدنيا والكبر والغرور.',
+        desc: 'في أمراض النفس وعلاجها: عجائب القلب، ورياضة النفس، وكسر الشهوتين، وآفات اللسان، وذم الدنيا والرياء.',
         reader: 'hadith',
         hadithId: 'muhlikat',
         readAt: { label: 'الكتب الناقصة على ghazali.org', url: 'https://www.ghazali.org/ihya-arabic/' },

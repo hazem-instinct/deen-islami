@@ -53,7 +53,7 @@ export const TOTAL_MB = '٤٠';
 /** Books that are not one of the seven collections but open in the same reader: downloaded once,
  *  kept on the phone, read and searched with no connection. Same source, same licence. */
 export const TEXTS: Collection[] = [
-    { id: 'muhlikat', name: 'ربع المهلكات', count: 785, mb: '١٫٣', graded: false, file: 'assets/books/muhlikat.json', unit: 'مقطع', credit: 'ربع المهلكات من إحياء علوم الدين، أبو حامد الغزالي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=280384', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص على الكتب والأبواب؛ مفيش تحرير في النص.', completeness: '٧ كتب من ١٠ متاحة في نسخة ويكي مصدر: عجائب القلب، رياضة النفس، آفات اللسان، ذم الغضب والحقد والحسد، ذم الدنيا، ذم البخل وحب المال، ذم الجاه والرياء. الناقص في المصدر: ذم الكبر والعجب، ذم الغرور، ذكر الموت — ومالهاش نص عندنا، بتتقرأ على ghazali.org.' } },
+    { id: 'muhlikat', name: 'ربع المهلكات', count: 870, mb: '١٫٤', graded: false, file: 'assets/books/muhlikat.json', unit: 'مقطع', credit: 'ربع المهلكات من إحياء علوم الدين، أبو حامد الغزالي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=280384', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص على الكتب والأبواب؛ مفيش تحرير في النص.', completeness: '٨ كتب من ١٠ متاحة في نسخة ويكي مصدر، بترتيب المؤلف: عجائب القلب، رياضة النفس، كسر الشهوتين، آفات اللسان، ذم الغضب والحقد والحسد، ذم الدنيا، ذم البخل وحب المال، ذم الجاه والرياء. الناقص في المصدر: ذم الكبر والعجب (التاسع)، ذم الغرور (العاشر) — مالهاش نص عندنا، بتتقرأ على ghazali.org.' } },
     { id: 'qurtubi', name: 'الجامع لأحكام القرآن', count: 10508, mb: '١٠٫٧', graded: false, file: 'assets/books/qurtubi.json', unit: 'مقطع', credit: 'الجامع لأحكام القرآن، أبو عبد الله القرطبي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=488578', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص على الأبواب؛ مفيش تحرير في النص.', completeness: 'كل النص المتاح في نسخة ويكي مصدر: ١٠٥٠٨ مقاطع في ٤٢٨ بابًا.' } },
     { id: 'ihya', name: 'إحياء علوم الدين', count: 2232, mb: '٤٫٥', graded: false, file: 'assets/books/ihya.json', unit: 'مقطع', credit: 'إحياء علوم الدين، أبو حامد الغزالي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=280384', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص على الأبواب؛ مفيش تحرير في النص.', completeness: 'كل النص المتاح في نسخة ويكي مصدر: ٢٨ كتابًا من ٤٠ (٢٢٣٢ مقطعًا). الأرباع الناقصة مش موجودة في المصدر.' } },
     { id: 'lumaa', name: 'لمعة الاعتقاد', count: 68, mb: '٣٠ ك.ب', graded: false, file: 'assets/books/lumaa.json', unit: 'مقطع', credit: 'لمعة الاعتقاد الهادي إلى سبيل الرشاد، ابن قدامة المقدسي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=434348', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص على الأبواب؛ مفيش تحرير في النص.', completeness: 'المتن كامل كما في نسخة ويكي مصدر: ٦٨ مقطعًا.' } },
@@ -77,7 +77,7 @@ type Meta = { count: number; at: number };
 
 const CACHE = 'deen-hadith-v1';
 /* A normal https key for the stored copy: Cache Storage only accepts http(s) request URLs. */
-const key = (id: string) => new Request(`https://nasayem.local/hadith/${id}.json`);
+const key = (id: string) => new Request(`https://nasayem.local/hadith/${id}-${collectionById(id)?.count ?? 0}.json`);
 const KEY = 'deen.hadith.v1';
 
 const primary = (id: string) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-${id}.min.json`;
@@ -302,6 +302,8 @@ export async function remove(id: string): Promise<void> {
     try {
         const cache = await caches.open(CACHE);
         await cache.delete(key(id));
+        // the key used before it carried the count
+        await cache.delete(new Request(`https://nasayem.local/hadith/${id}.json`));
     } catch {
         /* nothing stored */
     }
