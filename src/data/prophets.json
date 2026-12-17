@@ -1710,7 +1710,7 @@
    },
    "narration": {
     "url": "./assets/prophets/musa.mp3",
-    "mb": 6.6,
+    "mb": 6.5,
     "minutes": 14
    }
   },
@@ -2360,6 +2360,11 @@
       ]
      }
     ]
+   },
+   "narration": {
+    "url": "./assets/prophets/isa.mp3",
+    "mb": 8.7,
+    "minutes": 18
    }
   },
   {
