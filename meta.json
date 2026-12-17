@@ -1002,7 +1002,7 @@
       "format": "esm"
     },
     "src/data/prophets.json": {
-      "bytes": 113866,
+      "bytes": 132248,
       "imports": []
     },
     "src/lib/prophets.ts": {
@@ -1464,7 +1464,7 @@
       },
       "bytes": 16639
     },
-    "chunk-YN2DRU7N.js": {
+    "chunk-O3TDOBMN.js": {
       "imports": [
         {
           "path": "chunk-7E7A76TM.js",
@@ -1487,13 +1487,13 @@
           "bytesInOutput": 12230
         },
         "src/data/prophets.json": {
-          "bytesInOutput": 269160
+          "bytesInOutput": 310462
         },
         "src/lib/prophets.ts": {
           "bytesInOutput": 1991
         }
       },
-      "bytes": 283609
+      "bytes": 324911
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1597,15 +1597,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-YN2DRU7N.js",
+          "path": "chunk-O3TDOBMN.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-YN2DRU7N.js",
+          "path": "chunk-O3TDOBMN.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-YN2DRU7N.js",
+          "path": "chunk-O3TDOBMN.js",
           "kind": "dynamic-import"
         },
         {
