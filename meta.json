@@ -1017,7 +1017,7 @@
       "format": "esm"
     },
     "src/screens/Prophets.tsx": {
-      "bytes": 17920,
+      "bytes": 18309,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1464,7 +1464,7 @@
       },
       "bytes": 16639
     },
-    "chunk-AOM7KIGA.js": {
+    "chunk-WWMM6JH2.js": {
       "imports": [
         {
           "path": "chunk-SEBVEWR5.js",
@@ -1484,7 +1484,7 @@
       "entryPoint": "src/screens/Prophets.tsx",
       "inputs": {
         "src/screens/Prophets.tsx": {
-          "bytesInOutput": 12254
+          "bytesInOutput": 12338
         },
         "src/data/prophets.json": {
           "bytesInOutput": 821768
@@ -1493,7 +1493,7 @@
           "bytesInOutput": 1991
         }
       },
-      "bytes": 836241
+      "bytes": 836325
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1597,15 +1597,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-AOM7KIGA.js",
+          "path": "chunk-WWMM6JH2.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-AOM7KIGA.js",
+          "path": "chunk-WWMM6JH2.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-AOM7KIGA.js",
+          "path": "chunk-WWMM6JH2.js",
           "kind": "dynamic-import"
         },
         {

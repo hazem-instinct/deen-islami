@@ -69,6 +69,11 @@ function PlayBar() {
 
 const sizeText = (mb: number) => `${ar(mb.toFixed(1)).replace('.', '٫')} م.ب`;
 
+/* «مريم: ٥١-٥٣» renders with the two numbers swapped: they are separate right-to-left runs and
+   the dash between them takes the paragraph direction. A left-to-right mark either side of the
+   dash keeps the range in the order it is written. */
+const rangeText = (ref: string) => ref.replace(/([٠-٩0-9])\s*-\s*([٠-٩0-9])/g, '$1\u200E-\u200E$2');
+
 /** One episode. Nothing is streamed: the row shows its size, the download puts it on the phone,
  *  and from then on the player reads the copy on the device. */
 export function EpisodeRow({
@@ -366,7 +371,7 @@ export function ProphetRead() {
                     <span className="deen-sources-label">{t('المصدر')}</span>
                     {prophet.ayat.map((ayah) => (
                         <span key={ayah} className="deen-source">
-                            {ayah}
+                            {rangeText(ayah)}
                         </span>
                     ))}
                 </div>
@@ -403,7 +408,7 @@ export function ProphetRead() {
                                     {para.sources && para.sources.length ? (
                                         <p className="deen-book-src">
                                             {para.from ? `${para.from} · ` : ''}
-                                            {para.sources.join(' · ')}
+                                            {para.sources.map(rangeText).join(' · ')}
                                         </p>
                                     ) : null}
                                 </div>
