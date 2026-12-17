@@ -140,6 +140,15 @@ export const BOOKS: Book[] = [
     },
     // الفقه
     {
+        id: 'rawda',
+        section: 'fiqh',
+        name: 'الروضة الندية شرح الدرر البهية',
+        author: 'محمد بن علي الشوكاني',
+        desc: 'شرح فقهي يجمع الأدلة ويقارن بين المذاهب في المسائل.',
+        reader: 'hadith',
+        hadithId: 'rawda',
+    },
+    {
         id: 'ghaya',
         section: 'fiqh',
         name: 'الغاية والتقريب',
@@ -232,6 +241,15 @@ export const BOOKS: Book[] = [
         why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
     },
     // السيرة
+    {
+        id: 'halabiyya',
+        section: 'sira',
+        name: 'السيرة الحلبية',
+        author: 'علي بن برهان الدين الحلبي',
+        desc: 'من أشهر كتب السيرة النبوية، من المولد إلى آخر العهد النبوي.',
+        reader: 'hadith',
+        hadithId: 'halabiyya',
+    },
     {
         id: 'ibnhisham',
         section: 'sira',
