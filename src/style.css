@@ -3462,3 +3462,4 @@ a.deen-button {
 .deen-source-list dt { color: #8a6d2f; font-weight: 700; }
 .deen-source-list dd { margin: 0; color: #4a4642; word-break: break-word; }
 .deen-source-list a { color: #1f6f5c; text-decoration: underline; }
+.deen-bookcard-out { display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 12px; border: 1px solid #1f6f5c; color: #1f6f5c; font-size: 13px; font-weight: 700; text-decoration: none; }

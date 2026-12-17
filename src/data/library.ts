@@ -28,6 +28,8 @@ export type Book = {
     reader?: 'ibnkathir' | 'hadith';
     /** the hadith collection this card opens, when reader is 'hadith' */
     hadithId?: string;
+    /** where the text can be read outside the app, when we may not host it */
+    readAt?: { label: string; url: string };
     /** shown instead of a reader when the text is not carried */
     why?: string;
 };
@@ -222,7 +224,8 @@ export const BOOKS: Book[] = [
         name: 'لمعة الاعتقاد',
         author: 'ابن قدامة المقدسي',
         desc: 'متن مختصر في أصول الدين.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        reader: 'hadith',
+        hadithId: 'lumaa',
     },
     {
         id: 'risala',
@@ -292,6 +295,16 @@ export const BOOKS: Book[] = [
     },
     // الأخلاق والتزكية
     {
+        id: 'muhlikat',
+        section: 'akhlaq',
+        name: 'ربع المهلكات',
+        author: 'أبو حامد الغزالي · الربع الثالث من الإحياء',
+        desc: 'عشرة كتب في أمراض النفس وعلاجها: عجائب القلب، وآفات اللسان، وذم الدنيا والكبر والغرور.',
+        reader: 'hadith',
+        hadithId: 'muhlikat',
+        readAt: { label: 'الكتب الناقصة على ghazali.org', url: 'https://www.ghazali.org/ihya-arabic/' },
+    },
+    {
         id: 'nawawi',
         section: 'akhlaq',
         name: 'الأربعون النووية',
@@ -314,8 +327,9 @@ export const BOOKS: Book[] = [
         section: 'akhlaq',
         name: 'إحياء علوم الدين',
         author: 'أبو حامد الغزالي',
-        desc: 'في العبادات والأخلاق وتزكية النفس.',
-        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+        desc: 'في العبادات والأخلاق وتزكية النفس — المتاح من النسخة الكاملة.',
+        reader: 'hadith',
+        hadithId: 'ihya',
     },
     {
         id: 'madarij',

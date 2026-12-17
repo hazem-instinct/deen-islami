@@ -956,7 +956,7 @@
       "format": "esm"
     },
     "src/lib/hadith.ts": {
-      "bytes": 25313,
+      "bytes": 30042,
       "imports": [],
       "format": "esm"
     },
@@ -1053,12 +1053,12 @@
       "format": "esm"
     },
     "src/data/library.ts": {
-      "bytes": 14362,
+      "bytes": 15036,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Library.tsx": {
-      "bytes": 10022,
+      "bytes": 10880,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1264,7 +1264,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 76131,
+      "bytes": 76336,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1510,10 +1510,10 @@
       },
       "bytes": 1319
     },
-    "chunk-L4K3SMNI.js": {
+    "chunk-6RALGX54.js": {
       "imports": [
         {
-          "path": "chunk-DTY6WP7G.js",
+          "path": "chunk-SSM5L55M.js",
           "kind": "import-statement"
         },
         {
@@ -1568,10 +1568,10 @@
       },
       "bytes": 1068114
     },
-    "chunk-Y2IV6O3S.js": {
+    "chunk-OLTDPSBS.js": {
       "imports": [
         {
-          "path": "chunk-DTY6WP7G.js",
+          "path": "chunk-SSM5L55M.js",
           "kind": "import-statement"
         },
         {
@@ -1591,15 +1591,15 @@
       "entryPoint": "src/screens/Library.tsx",
       "inputs": {
         "src/screens/Library.tsx": {
-          "bytesInOutput": 7370
+          "bytesInOutput": 7774
         },
         "src/data/library.ts": {
-          "bytesInOutput": 23434
+          "bytesInOutput": 24257
         }
       },
-      "bytes": 31033
+      "bytes": 32260
     },
-    "chunk-DTY6WP7G.js": {
+    "chunk-SSM5L55M.js": {
       "imports": [],
       "exports": [
         "a",
@@ -1620,10 +1620,10 @@
       ],
       "inputs": {
         "src/lib/hadith.ts": {
-          "bytesInOutput": 27550
+          "bytesInOutput": 37450
         }
       },
-      "bytes": 27664
+      "bytes": 37564
     },
     "main.js": {
       "imports": [
@@ -1708,15 +1708,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-L4K3SMNI.js",
+          "path": "chunk-6RALGX54.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-L4K3SMNI.js",
-          "kind": "dynamic-import"
-        },
-        {
-          "path": "chunk-OWYD6RHR.js",
+          "path": "chunk-6RALGX54.js",
           "kind": "dynamic-import"
         },
         {
@@ -1728,15 +1724,19 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Y2IV6O3S.js",
+          "path": "chunk-OWYD6RHR.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Y2IV6O3S.js",
+          "path": "chunk-OLTDPSBS.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Y2IV6O3S.js",
+          "path": "chunk-OLTDPSBS.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-OLTDPSBS.js",
           "kind": "dynamic-import"
         },
         {
@@ -2350,10 +2350,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 56540
+          "bytesInOutput": 56723
         }
       },
-      "bytes": 56541
+      "bytes": 56724
     }
   }
 }

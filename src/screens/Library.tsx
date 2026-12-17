@@ -85,15 +85,29 @@ export function LibraryList() {
                                 </p>
                             ) : null}
                             {book.reader === 'hadith' && book.hadithId ? (
-                                <Link className="deen-bookcard-open" to={`/hadith/${book.hadithId}`}>
-                                    {t('اقرأ')}
-                                </Link>
+                                <>
+                                    <Link className="deen-bookcard-open" to={`/hadith/${book.hadithId}`}>
+                                        {t('اقرأ')}
+                                    </Link>
+                                    {book.readAt ? (
+                                        <a className="deen-bookcard-out" href={book.readAt.url} target="_blank" rel="noopener noreferrer">
+                                            {t(book.readAt.label)}
+                                        </a>
+                                    ) : null}
+                                </>
                             ) : book.reader ? (
                                 <Link className="deen-bookcard-open" to={`/library/${book.id}`}>
                                     {t('اقرأ')}
                                 </Link>
                             ) : (
-                                <p className="deen-bookcard-why">{t(book.why ?? '')}</p>
+                                <>
+                                    <p className="deen-bookcard-why">{t(book.why ?? '')}</p>
+                                    {book.readAt ? (
+                                        <a className="deen-bookcard-out" href={book.readAt.url} target="_blank" rel="noopener noreferrer">
+                                            {t(book.readAt.label)}
+                                        </a>
+                                    ) : null}
+                                </>
                             )}
                         </Card>
                     </li>
