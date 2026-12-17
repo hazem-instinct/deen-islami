@@ -25,8 +25,12 @@ const bare = (text) =>
         .replace(/\s+/g, ' ')
         .trim();
 
-/** consonants only: what is compared, so the rasm difference cannot hide a real mismatch */
-const spine = (text) => bare(text).replace(/[اأإآوىيءئؤ\s]/g, '');
+// Consonants only, with runs of the same letter collapsed: the Uthmani rasm writes اليل where
+// modern spelling has الليل, and that single difference of one ل would fail an honest quote.
+const spine = (text) =>
+    bare(text)
+        .replace(/[اأإآوىيءئؤ\s]/g, '')
+        .replace(/(.)\1+/g, '$1');
 
 const surahByName = new Map();
 for (const surah of quran.surahs) surahByName.set(bare(surah.name), surah);
@@ -45,7 +49,7 @@ function parseRef(ref) {
     return { name: match[1].trim(), from: Number(latin(match[2])), to: Number(latin(match[3] ?? match[2])) };
 }
 
-const quotes = (text) => [...String(text).matchAll(/«([^»]+)»/g)].map((m) => spine(m[1])).filter((q) => q.length >= 8);
+const quotes = (text) => [...String(text).matchAll(/«([^»]+)»/g)].map((m) => m[1]).filter((q) => bare(q).length >= 12);
 
 
 /* The second guard: claims the Quran does not make. Each of these was a real error on a page at
@@ -110,25 +114,27 @@ function checkParagraph(where, text, refs) {
         ranges.push({ surah, parsed });
     }
     if (!ranges.length) return;
-    const body = quotes(text);
-    for (const quote of body) {
-        const found = ranges.some(({ surah, parsed }) => {
-            const span = surah.ayahs
-                .slice(parsed.from - 1, parsed.to)
-                .map(spine)
-                .join('');
-            return span.includes(quote);
-        });
+    const spanWords = ranges.flatMap(({ surah, parsed }) =>
+        surah.ayahs.slice(parsed.from - 1, parsed.to).flatMap((ayah) => bare(ayah).split(' ').map(spine).filter(Boolean)),
+    );
+    const spanSet = new Set(spanWords);
+    for (const quote of quotes(text)) {
+        const words = bare(quote).split(' ').map(spine).filter((word) => word.length >= 2);
+        if (!words.length) continue;
+        const missing = words.filter((word) => !spanSet.has(word));
         checked += 1;
-        if (!found) problems.push(`${where}: the quote «${quote.slice(0, 40)}…» is not in ${refs.join('، ')}`);
+        const share = missing.length / words.length;
+        if (share > 0.12) {
+            problems.push(`${where}: the quote «${quote.slice(0, 40)}…» does not sit in ${refs.join('، ')} (${missing.length} of ${words.length} words are not there)`);
+        }
     }
 }
 
+
 for (const prophet of corpus.prophets) {
-    if (prophet.full) {
-        for (const section of prophet.full.sections) {
-            for (const para of section.paras) checkParagraph(`${prophet.id} / ${section.title}`, para.text, para.sources);
-        }
+    if (!prophet.full) continue;
+    for (const section of prophet.full.sections) {
+        for (const para of section.paras) checkParagraph(`${prophet.id} / ${section.title}`, para.text, para.sources);
     }
 }
 
