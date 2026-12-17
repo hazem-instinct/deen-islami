@@ -202,7 +202,7 @@
       "format": "esm"
     },
     "src/lib/updates.ts": {
-      "bytes": 2922,
+      "bytes": 2923,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1002,7 +1002,7 @@
       "format": "esm"
     },
     "src/data/prophets.json": {
-      "bytes": 257136,
+      "bytes": 257233,
       "imports": []
     },
     "src/lib/prophets.ts": {
@@ -1464,7 +1464,7 @@
       },
       "bytes": 16639
     },
-    "chunk-F2HXJPGS.js": {
+    "chunk-4D75ZPYN.js": {
       "imports": [
         {
           "path": "chunk-7E7A76TM.js",
@@ -1487,13 +1487,13 @@
           "bytesInOutput": 12230
         },
         "src/data/prophets.json": {
-          "bytesInOutput": 593527
+          "bytesInOutput": 593589
         },
         "src/lib/prophets.ts": {
           "bytesInOutput": 1991
         }
       },
-      "bytes": 607976
+      "bytes": 608038
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1597,15 +1597,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-F2HXJPGS.js",
+          "path": "chunk-4D75ZPYN.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-F2HXJPGS.js",
+          "path": "chunk-4D75ZPYN.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-F2HXJPGS.js",
+          "path": "chunk-4D75ZPYN.js",
           "kind": "dynamic-import"
         },
         {
@@ -1631,7 +1631,7 @@
           "bytesInOutput": 8454
         },
         "src/lib/updates.ts": {
-          "bytesInOutput": 1157
+          "bytesInOutput": 1158
         },
         "src/lib/repair.ts": {
           "bytesInOutput": 3146
@@ -1646,7 +1646,7 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 21588
+      "bytes": 21589
     },
     "chunk-5DEJ6IBZ.js": {
       "imports": [
