@@ -339,6 +339,7 @@ export function HadithRead() {
                         </label>
                     ) : null}
                 </div>
+                {collection.credit ? <Note>{t(collection.credit)}</Note> : null}
                 <Note>
                     {needle || soundOnly
                         ? `${ar(filtered.length)} ${t('حديث في النتيجة')}`
@@ -352,8 +353,11 @@ export function HadithRead() {
 
             <Card>
                 <ul className="deen-hadith-items">
-                    {filtered.slice(0, shown).map((hadith) => (
+                    {filtered.slice(0, shown).map((hadith, index) => (
                         <li key={hadith.n} className="deen-hadith-item">
+                            {hadith.s && (index === 0 || filtered[index - 1].s !== hadith.s) ? (
+                                <h4 className="deen-hadith-bab">{t(hadith.s)}</h4>
+                            ) : null}
                             <div className="deen-hadith-item-head">
                                 <span className="deen-hadith-number">{ar(hadith.n)}</span>
                                 <span className="deen-hadith-grades">

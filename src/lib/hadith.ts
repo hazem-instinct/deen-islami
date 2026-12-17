@@ -6,7 +6,18 @@
  * Storage, so the app stays small and a collection he never opens costs nothing.
  */
 
-export type Collection = { id: string; name: string; count: number; mb: string; graded: boolean; sizeLabel?: string };
+export type Collection = {
+    id: string;
+    name: string;
+    count: number;
+    mb: string;
+    graded: boolean;
+    sizeLabel?: string;
+    /** a book that ships with the app instead of coming from the hadith-api CDN */
+    file?: string;
+    /** the credit line a book from another source must show */
+    credit?: string;
+};
 
 export const COLLECTIONS: Collection[] = [
     { id: 'bukhari', name: 'صحيح البخاري', count: 7580, mb: '٨٫٥', graded: false },
@@ -31,6 +42,15 @@ export const TOTAL_MB = '٤٠';
 export const TEXTS: Collection[] = [
     { id: 'nawawi', name: 'الأربعون النووية', count: 42, mb: '٠', graded: false, sizeLabel: '٤٠ ك.ب' },
     { id: 'qudsi', name: 'الأحاديث القدسية', count: 40, mb: '٠', graded: false, sizeLabel: '٥٠ ك.ب' },
+    {
+        id: 'riyad',
+        name: 'رياض الصالحين',
+        count: 1895,
+        mb: '١٫٢',
+        graded: false,
+        file: 'assets/books/riyad.json',
+        credit: 'رياض الصالحين، يحيى بن شرف النووي. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
+    },
 ];
 
 export const NUMBER_NOTE = 'الأرقام على ترقيم sunnah.com، وفيه أرقام محجوزة بلا نص في المصدر فمش ظاهرة.';
@@ -38,7 +58,7 @@ export const SOURCE_NOTE = 'الأحاديث من hadith-api بترخيص الم
 export const SAHIHAYN_NOTE = 'من الصحيحين';
 
 export type Grade = { name: string; grade: string };
-export type Hadith = { n: number; text: string; grades: Grade[] };
+export type Hadith = { n: number; text: string; grades: Grade[]; /** the chapter this hadith sits in, when the book has chapters */ s?: string };
 type Meta = { count: number; at: number };
 
 const CACHE = 'deen-hadith-v1';
@@ -80,8 +100,9 @@ const slim = (raw: unknown): Hadith[] => {
     const list = box && Array.isArray(box.hadiths) ? box.hadiths : [];
     const out: Hadith[] = [];
     for (const item of list) {
-        const row = item as { hadithnumber?: unknown; text?: unknown; grades?: unknown };
-        const n = typeof row.hadithnumber === 'number' ? row.hadithnumber : Number(row.hadithnumber);
+        const row = item as { hadithnumber?: unknown; n?: unknown; text?: unknown; grades?: unknown; s?: unknown };
+        const raw = row.hadithnumber !== undefined ? row.hadithnumber : row.n;
+        const n = typeof raw === 'number' ? raw : Number(raw);
         const text = typeof row.text === 'string' ? row.text.trim() : '';
         if (!Number.isFinite(n) || !text) continue;
         const grades = Array.isArray(row.grades)
@@ -92,7 +113,8 @@ const slim = (raw: unknown): Hadith[] => {
                   })
                   .filter((g) => g.grade)
             : [];
-        out.push({ n, text, grades });
+        const section = typeof row.s === 'string' && row.s ? row.s : undefined;
+        out.push(section ? { n, text, grades, s: section } : { n, text, grades });
     }
     return out;
 };
@@ -100,7 +122,9 @@ const slim = (raw: unknown): Hadith[] => {
 /** Fetches one collection and keeps it on the device. Throws only when both sources fail. */
 export async function download(id: string): Promise<Meta> {
     let lastError: unknown = null;
-    for (const url of [primary(id), spare(id)]) {
+    const own = collectionById(id)?.file;
+    const sources = own ? [new URL(own, document.baseURI).href] : [primary(id), spare(id)];
+    for (const url of sources) {
         try {
             const response = await fetch(url, { cache: 'no-store' });
             if (!response.ok) throw new Error('status ' + response.status);
