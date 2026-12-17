@@ -1053,12 +1053,12 @@
       "format": "esm"
     },
     "src/data/library.ts": {
-      "bytes": 15061,
+      "bytes": 17602,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Library.tsx": {
-      "bytes": 10880,
+      "bytes": 11008,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1568,7 +1568,7 @@
       },
       "bytes": 1068114
     },
-    "chunk-LT4UUCEG.js": {
+    "chunk-U2JCCVUE.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1591,13 +1591,13 @@
       "entryPoint": "src/screens/Library.tsx",
       "inputs": {
         "src/screens/Library.tsx": {
-          "bytesInOutput": 7774
+          "bytesInOutput": 8129
         },
         "src/data/library.ts": {
-          "bytesInOutput": 24330
+          "bytesInOutput": 29120
         }
       },
-      "bytes": 32333
+      "bytes": 37478
     },
     "chunk-HHTMI5FK.js": {
       "imports": [],
@@ -1728,15 +1728,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LT4UUCEG.js",
+          "path": "chunk-U2JCCVUE.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LT4UUCEG.js",
+          "path": "chunk-U2JCCVUE.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LT4UUCEG.js",
+          "path": "chunk-U2JCCVUE.js",
           "kind": "dynamic-import"
         },
         {
