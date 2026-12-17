@@ -11,6 +11,7 @@ import {
     TOTAL_COUNT,
     TOTAL_MB,
     collectionById,
+    download,
     downloadAll,
     gradeArabic,
     isSound,
@@ -245,8 +246,10 @@ export function HadithRead() {
     const [query, setQuery] = React.useState('');
     const [soundOnly, setSoundOnly] = React.useState(false);
     const [copied, setCopied] = React.useState<number | null>(null);
+    const [fetching, setFetching] = React.useState(false);
+    const [failed, setFailed] = React.useState(false);
 
-    React.useEffect(() => {
+    const load = React.useCallback(() => {
         let alive = true;
         void read(id).then((list) => {
             if (alive) setHadiths(list);
@@ -256,16 +259,41 @@ export function HadithRead() {
         };
     }, [id]);
 
+    React.useEffect(() => load(), [load]);
+
+    const fetch = async () => {
+        if (fetching) return;
+        setFetching(true);
+        setFailed(false);
+        try {
+            await download(id);
+            const list = await read(id);
+            if (list) setHadiths(list);
+            else setFailed(true);
+        } catch {
+            setFailed(true);
+        } finally {
+            setFetching(false);
+        }
+    };
+
     if (!collection) return <Card>{t('الكتاب مش موجود')}</Card>;
 
     if (!hadiths) {
         return (
             <Card>
                 <CardTitle>{t(collection.name)}</CardTitle>
-                <p className="deen-qibla-lead">{t('الكتاب ده مش متنزّل على تليفونك. نزّله من قسم الأحاديث الأول.')}</p>
-                <Link to="/hadith" className="deen-button">
-                    {t('رجوع للأحاديث')}
-                </Link>
+                <p className="deen-qibla-lead">
+                    {t('الكتاب ده مش متنزّل على تليفونك لسه. نزّله مرة واحدة، وبعدها بيقرا من غير نت.')}
+                </p>
+                <div className="deen-hadith-row-actions">
+                    <button type="button" className="deen-button" disabled={fetching} onClick={() => void fetch()}>
+                        {fetching ? t('بينزّل') : failed ? t('حاول تاني') : t('نزّل الكتاب')}
+                    </button>
+                    <Link to="/hadith" className="deen-button is-quiet">
+                        {t('رجوع للأحاديث')}
+                    </Link>
+                </div>
             </Card>
         );
     }
