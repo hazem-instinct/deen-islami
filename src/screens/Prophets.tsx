@@ -375,7 +375,7 @@ export function ProphetRead() {
 
             {prophet.narration ? (
                 <Card>
-                    <CardTitle hint={sizeText(prophet.narration.mb)}>{t('القصة صوت')}</CardTitle>
+                    <CardTitle hint={sizeText(prophet.narration.mb)}>{t('القصة الصوتية')}</CardTitle>
                     <Note>{t('نفس النص اللي تحت، مقروء بصوت واحد. تسمعه من هنا على طول أو تنزّله يفضل على تليفونك.')}</Note>
                     <ul className="deen-eps">
                         <EpisodeRow

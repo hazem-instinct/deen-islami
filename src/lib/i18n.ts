@@ -33,7 +33,7 @@ export function onLangChange(listener: () => void) {
 }
 
 const EN: Record<string, string> = {
-    'القصة صوت': 'The story as audio',
+    'القصة الصوتية': 'The narrated story',
     'نفس النص اللي تحت، مقروء بصوت واحد. تسمعه من هنا على طول أو تنزّله يفضل على تليفونك.': 'The same text below, read in one voice. Listen here, or download it to keep on your phone.',
     'بيتشغّل': 'Playing',
     'وقف': 'Stop',
