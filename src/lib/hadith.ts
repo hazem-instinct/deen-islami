@@ -6,6 +6,15 @@
  * Storage, so the app stays small and a collection he never opens costs nothing.
  */
 
+export type BookSource = {
+    edition: string;
+    pageUrl: string;
+    licence: string;
+    licenceUrl: string;
+    changes: string;
+    completeness: string;
+};
+
 export type Collection = {
     id: string;
     name: string;
@@ -17,18 +26,20 @@ export type Collection = {
     file?: string;
     /** the credit line a book from another source must show */
     credit?: string;
+    /** where the text came from, what was changed, and how complete it is */
+    source?: BookSource;
     /** what one numbered item is called on screen: a hadith, or a passage of prose */
     unit?: string;
 };
 
 export const COLLECTIONS: Collection[] = [
-    { id: 'bukhari', name: 'صحيح البخاري', count: 7580, mb: '٨٫٥', graded: false },
-    { id: 'muslim', name: 'صحيح مسلم', count: 7360, mb: '٧٫٥', graded: false },
-    { id: 'abudawud', name: 'سنن أبي داود', count: 5272, mb: '٦٫١', graded: true },
-    { id: 'tirmidhi', name: 'جامع الترمذي', count: 3924, mb: '٦٫١', graded: true },
-    { id: 'nasai', name: 'سنن النسائي', count: 5679, mb: '٥٫٩', graded: true },
-    { id: 'ibnmajah', name: 'سنن ابن ماجه', count: 4338, mb: '٤٫٥', graded: true },
-    { id: 'malik', name: 'موطأ مالك', count: 1829, mb: '١٫٨', graded: true },
+    { id: 'bukhari', name: 'صحيح البخاري', count: 7580, mb: '٨٫٥', graded: false, source: { edition: 'hadith-api، النسخة العربية ara-bukhari، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-bukhari.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٧٥٨٠ من ٧٥٨٩ رقمًا، و٩ أرقام بلا نص في المصدر' } },
+    { id: 'muslim', name: 'صحيح مسلم', count: 7360, mb: '٧٫٥', graded: false, source: { edition: 'hadith-api، النسخة العربية ara-muslim، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-muslim.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٧٣٦٠ من ٧٥٦٣ رقمًا، و٢٠٣ أرقام بلا نص في المصدر' } },
+    { id: 'abudawud', name: 'سنن أبي داود', count: 5272, mb: '٦٫١', graded: true, source: { edition: 'hadith-api، النسخة العربية ara-abudawud، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-abudawud.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٥٢٧٢ من ٥٢٧٤ رقمًا، ورقمان بلا نص في المصدر' } },
+    { id: 'tirmidhi', name: 'جامع الترمذي', count: 3924, mb: '٦٫١', graded: true, source: { edition: 'hadith-api، النسخة العربية ara-tirmidhi، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-tirmidhi.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٣٩٢٤ من ٣٩٩٨ رقمًا، و٧٤ رقمًا بلا نص في المصدر' } },
+    { id: 'nasai', name: 'سنن النسائي', count: 5679, mb: '٥٫٩', graded: true, source: { edition: 'hadith-api، النسخة العربية ara-nasai، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nasai.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٥٦٧٩ من ٥٧٦٥ رقمًا، و٨٦ رقمًا بلا نص في المصدر' } },
+    { id: 'ibnmajah', name: 'سنن ابن ماجه', count: 4338, mb: '٤٫٥', graded: true, source: { edition: 'hadith-api، النسخة العربية ara-ibnmajah، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-ibnmajah.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '٤٣٣٨ من ٤٣٤٣ رقمًا، و٥ أرقام بلا نص في المصدر' } },
+    { id: 'malik', name: 'موطأ مالك', count: 1829, mb: '١٫٨', graded: true, source: { edition: 'hadith-api، النسخة العربية ara-malik، ترقيم sunnah.com، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-malik.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر؛ بس المداخل اللي ملهاش نص بتتشال وقت التنزيل، ومفيش أي تحرير في النص.', completeness: '١٨٢٩ من ١٨٥٨ رقمًا، و٢٩ رقمًا بلا نص في المصدر' } },
 ];
 
 /* The counts are what a reader can actually open: the editions carry numbering gaps that sunnah.com
@@ -42,39 +53,11 @@ export const TOTAL_MB = '٤٠';
 /** Books that are not one of the seven collections but open in the same reader: downloaded once,
  *  kept on the phone, read and searched with no connection. Same source, same licence. */
 export const TEXTS: Collection[] = [
-    { id: 'nawawi', name: 'الأربعون النووية', count: 42, mb: '٠', graded: false, sizeLabel: '٤٠ ك.ب' },
-    { id: 'qudsi', name: 'الأحاديث القدسية', count: 40, mb: '٠', graded: false, sizeLabel: '٥٠ ك.ب' },
-    {
-        id: 'tahawiyya',
-        name: 'العقيدة الطحاوية',
-        count: 89,
-        mb: '٢٤ ك.ب',
-        graded: false,
-        sizeLabel: '٢٤ ك.ب',
-        file: 'assets/books/tahawiyya.json',
-        unit: 'مقطع',
-        credit: 'العقيدة الطحاوية، أبو جعفر الطحاوي. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
-    },
-    {
-        id: 'wasitiyya',
-        name: 'العقيدة الواسطية',
-        count: 104,
-        mb: '٥٥ ك.ب',
-        graded: false,
-        sizeLabel: '٥٥ ك.ب',
-        file: 'assets/books/wasitiyya.json',
-        unit: 'مقطع',
-        credit: 'العقيدة الواسطية، شيخ الإسلام ابن تيمية. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
-    },
-    {
-        id: 'riyad',
-        name: 'رياض الصالحين',
-        count: 1895,
-        mb: '١٫٢',
-        graded: false,
-        file: 'assets/books/riyad.json',
-        credit: 'رياض الصالحين، يحيى بن شرف النووي. المصدر: ويكي مصدر (ar.wikisource.org)، رخصة CC BY-SA 4.0.',
-    },
+    { id: 'nawawi', name: 'الأربعون النووية', count: 42, mb: '٠', graded: false, sizeLabel: '٤٠ ك.ب', source: { edition: 'hadith-api، النسخة العربية ara-nawawi، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-nawawi.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر، من غير أي تحرير.', completeness: '٤٢ حديثًا، وهي كل الكتاب.' } },
+    { id: 'qudsi', name: 'الأحاديث القدسية', count: 40, mb: '٠', graded: false, sizeLabel: '٥٠ ك.ب', source: { edition: 'hadith-api، النسخة العربية ara-qudsi، مثبّتة على الالتزام df5790 (يونيو ٢٠٢٦)', pageUrl: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-qudsi.min.json', licence: 'Unlicense (ملكية عامة)', licenceUrl: 'https://unlicense.org/', changes: 'النص زي ما هو من المصدر، من غير أي تحرير.', completeness: '٤٠ حديثًا، وهي كل الكتاب.' } },
+    { id: 'tahawiyya', name: 'العقيدة الطحاوية', count: 89, mb: '٢٤ ك.ب', graded: false, sizeLabel: '٢٤ ك.ب', file: 'assets/books/tahawiyya.json', unit: 'مقطع', credit: 'العقيدة الطحاوية، أبو جعفر الطحاوي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=611017', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص مقاطع؛ مفيش تحرير في النص.', completeness: 'المتن كامل كما في نسخة ويكي مصدر، ٨٩ مقطعًا.' } },
+    { id: 'wasitiyya', name: 'العقيدة الواسطية', count: 104, mb: '٥٥ ك.ب', graded: false, sizeLabel: '٥٥ ك.ب', file: 'assets/books/wasitiyya.json', unit: 'مقطع', credit: 'العقيدة الواسطية، شيخ الإسلام ابن تيمية.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=305171', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) وتقسيم النص مقاطع؛ مفيش تحرير في النص.', completeness: 'المتن كامل كما في نسخة ويكي مصدر، ١٠٤ مقاطع.' } },
+    { id: 'riyad', name: 'رياض الصالحين', count: 1895, mb: '١٫٢', graded: false, file: 'assets/books/riyad.json', credit: 'رياض الصالحين، يحيى بن شرف النووي.', source: { edition: 'نسخة ويكي مصدر، مراجعة مثبّتة (oldid) في الرابط، نُسخت في ١٧ ديسمبر ٢٠٢٦', pageUrl: 'https://ar.wikisource.org/w/index.php?oldid=302507', licence: 'CC BY-SA 4.0', licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ar', changes: 'تنضيف تنسيق الويكي (قوالب ووسوم وأقواس) واستخراج نص الحديث من الصفحات؛ مفيش تحرير في نص الحديث نفسه.', completeness: 'كل النص المتاح في نسخة ويكي مصدر: ١٨٩٥ حديثًا. الأرقام ٩٠ و٤٥٦ و٥٢١ و١٦٣٨ و١٦٥٤ مش موجودة في المصدر نفسه.' } },
 ];
 
 export const NUMBER_NOTE = 'الأرقام على ترقيم sunnah.com، وفيه أرقام محجوزة بلا نص في المصدر فمش ظاهرة.';
@@ -90,8 +73,8 @@ const CACHE = 'deen-hadith-v1';
 const key = (id: string) => new Request(`https://nasayem.local/hadith/${id}.json`);
 const KEY = 'deen.hadith.v1';
 
-const primary = (id: string) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${id}.min.json`;
-const spare = (id: string) => `https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-${id}.min.json`;
+const primary = (id: string) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-${id}.min.json`;
+const spare = (id: string) => `https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-${id}.min.json`;
 
 export function collectionById(id: string): Collection | undefined {
     return COLLECTIONS.find((item) => item.id === id) ?? TEXTS.find((item) => item.id === id);
@@ -159,7 +142,7 @@ export async function download(id: string): Promise<Meta> {
             // then scans ready text instead of running the Arabic rules over 36,000 hadiths.
             // The normalised copy is rebuilt in memory on load instead of being stored: storing it
             // doubled what a collection takes on the phone, and load() already knows how to build it.
-            const body = JSON.stringify({ hadiths });
+            const body = JSON.stringify({ hadiths, source: collectionById(id)?.source ?? null });
             const cache = await caches.open(CACHE);
             await cache.put(key(id), new Response(body, { headers: { 'Content-Type': 'application/json' } }));
             const meta = { count: hadiths.length, at: Date.now() };

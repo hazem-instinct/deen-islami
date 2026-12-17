@@ -339,7 +339,33 @@ export function HadithRead() {
                         </label>
                     ) : null}
                 </div>
-                {collection.credit ? <Note>{t(collection.credit)}</Note> : null}
+                {collection.credit || collection.source ? (
+                    <div className="deen-source">
+                        {collection.credit ? <p className="deen-source-line">{t(collection.credit)}</p> : null}
+                        {collection.source ? (
+                            <dl className="deen-source-list">
+                                <dt>{t('النسخة')}</dt>
+                                <dd>{t(collection.source.edition)}</dd>
+                                <dt>{t('صفحة المصدر')}</dt>
+                                <dd>
+                                    <a href={collection.source.pageUrl} target="_blank" rel="noopener noreferrer">
+                                        {collection.source.pageUrl}
+                                    </a>
+                                </dd>
+                                <dt>{t('الرخصة')}</dt>
+                                <dd>
+                                    <a href={collection.source.licenceUrl} target="_blank" rel="noopener noreferrer">
+                                        {t(collection.source.licence)}
+                                    </a>
+                                </dd>
+                                <dt>{t('اللي اتغيّر')}</dt>
+                                <dd>{t(collection.source.changes)}</dd>
+                                <dt>{t('الاكتمال')}</dt>
+                                <dd>{t(collection.source.completeness)}</dd>
+                            </dl>
+                        ) : null}
+                    </div>
+                ) : null}
                 <Note>
                     {needle || soundOnly
                         ? `${ar(filtered.length)} ${t(`${collection.unit ?? 'حديث'} في النتيجة`)}`
