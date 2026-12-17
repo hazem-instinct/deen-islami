@@ -47,6 +47,42 @@ function parseRef(ref) {
 
 const quotes = (text) => [...String(text).matchAll(/«([^»]+)»/g)].map((m) => spine(m[1])).filter((q) => q.length >= 8);
 
+
+/* The second guard: claims the Quran does not make. Each of these was a real error on a page at
+   some point, or is the same class of error: a name the Quran never states, a detail that only
+   lives in later retellings, or a description of a story called the name of its surah. */
+const FORBIDDEN = [
+    'من صخرة',
+    'قوم سدوم',
+    'أهل نينوى',
+    'أرض كنعان',
+    'من هاجر',
+    'من سارة',
+    'زمزم',
+    'كليم الله',
+    'ابن أخي إبراهيم',
+    'وسمّاها الله',
+    'سماها الله «أحسن',
+];
+
+function guardText(where, text) {
+    for (const phrase of FORBIDDEN) {
+        if (String(text).includes(phrase)) problems.push(`${where}: «${phrase}» is not in the Quran and must not be stated as fact`);
+    }
+}
+
+for (const prophet of corpus.prophets) {
+    guardText(`${prophet.id} / short`, prophet.simple);
+    guardText(`${prophet.id} / detailed`, prophet.detailed);
+    if (prophet.note) guardText(`${prophet.id} / note`, prophet.note);
+    if (prophet.full) {
+        if (prophet.full.intro) guardText(`${prophet.id} / intro`, prophet.full.intro);
+        for (const section of prophet.full.sections) {
+            for (const para of section.paras) guardText(`${prophet.id} / ${section.title}`, para.text);
+        }
+    }
+}
+
 let checked = 0;
 const problems = [];
 const unknownNames = new Set();
