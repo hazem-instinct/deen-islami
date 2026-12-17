@@ -3357,3 +3357,100 @@ a.deen-button {
     line-height: 1.7;
     color: #9fb3a6;
 }
+
+/* ---- المكتبة الإسلامية: أقسام، كروت كتب، وشيت اختيار القسم ---- */
+.deen-library { padding-bottom: 14px; }
+.deen-library-head h2 { margin: 0 0 6px; font-size: 20px; color: var(--deen-accent); }
+.deen-library-head p { margin: 0 0 14px; font-size: 14px; line-height: 1.9; color: #4a5a55; }
+.deen-picker {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border: 1px solid var(--deen-line);
+    border-radius: 14px;
+    background: var(--deen-paper);
+    color: #1f2b27;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.deen-picker-caret { color: var(--deen-accent); font-size: 13px; }
+.deen-sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; }
+.deen-sheet-scrim { position: absolute; inset: 0; border: 0; background: rgba(8, 18, 15, 0.55); cursor: pointer; }
+.deen-sheet {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 18px;
+    list-style: none;
+    border-radius: 18px 18px 0 0;
+    background: #0f2f28;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+}
+.deen-sheet-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 22px;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: transparent;
+    color: #eef3ef;
+    font-size: 16px;
+    text-align: right;
+    cursor: pointer;
+}
+.deen-sheet li:last-child .deen-sheet-item { border-bottom: 0; }
+.deen-sheet-item.is-on { background: #17564a; color: #fff; font-weight: 700; }
+.deen-sheet-tick { color: #d9b455; font-size: 17px; }
+.deen-books { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.deen-bookcard h3 { margin: 0 0 4px; font-size: 17px; color: #1f2b27; }
+.deen-bookcard-author { margin: 0 0 8px; font-size: 12.5px; color: var(--deen-accent); font-weight: 600; }
+.deen-bookcard-desc { margin: 0 0 10px; font-size: 14px; line-height: 1.9; color: #4a5a55; }
+.deen-bookcard-open {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.deen-bookcard-why { margin: 0; font-size: 12.5px; line-height: 1.8; color: #8a8486; }
+.deen-library-note { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.9; color: #6b7a75; }
+.deen-surahs { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.deen-surah {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--deen-line);
+    border-radius: 12px;
+    background: var(--deen-card, #fff);
+    color: #1f2b27;
+    text-decoration: none;
+    font-size: 14px;
+}
+.deen-surah-n { flex: 0 0 auto; color: var(--deen-accent); font-size: 12.5px; }
+.deen-surah-name { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deen-surah-count { flex: 0 0 auto; color: #8a8486; font-size: 12px; }
+.deen-ayah-n { margin: 0 0 6px; font-size: 12.5px; color: #9fb3a6; }
+.deen-more {
+    display: block;
+    width: 100%;
+    margin: 18px 0 0;
+    padding: 13px 16px;
+    border: 1px solid #2f6b5e;
+    border-radius: 14px;
+    background: rgba(47, 107, 94, 0.18);
+    color: #d9b455;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}

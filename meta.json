@@ -1052,8 +1052,49 @@
       ],
       "format": "esm"
     },
+    "src/data/library.ts": {
+      "bytes": 12633,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/screens/Library.tsx": {
+      "bytes": 9172,
+      "imports": [
+        {
+          "path": "node_modules/react/index.js",
+          "kind": "import-statement",
+          "original": "react"
+        },
+        {
+          "path": "node_modules/react-router-dom/dist/index.js",
+          "kind": "import-statement",
+          "original": "react-router-dom"
+        },
+        {
+          "path": "src/components/ui.tsx",
+          "kind": "import-statement",
+          "original": "../components/ui"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "kind": "import-statement",
+          "original": "../lib/i18n"
+        },
+        {
+          "path": "src/lib/format.ts",
+          "kind": "import-statement",
+          "original": "../lib/format"
+        },
+        {
+          "path": "src/data/library.ts",
+          "kind": "import-statement",
+          "original": "../data/library"
+        }
+      ],
+      "format": "esm"
+    },
     "src/App.tsx": {
-      "bytes": 10167,
+      "bytes": 10792,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1186,6 +1227,21 @@
           "original": "./screens/Prophets"
         },
         {
+          "path": "src/screens/Library.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Library"
+        },
+        {
+          "path": "src/screens/Library.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Library"
+        },
+        {
+          "path": "src/screens/Library.tsx",
+          "kind": "dynamic-import",
+          "original": "./screens/Library"
+        },
+        {
           "path": "src/lib/prayerAudio.ts",
           "kind": "dynamic-import",
           "original": "./lib/prayerAudio"
@@ -1203,7 +1259,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 71879,
+      "bytes": 75361,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1258,6 +1314,17 @@
     }
   },
   "outputs": {
+    "chunk-SDUOAXVF.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/lib/offline-kit.js",
+      "inputs": {
+        "src/lib/offline-kit.js": {
+          "bytesInOutput": 7973
+        }
+      },
+      "bytes": 7974
+    },
     "chunk-NS3SUMW3.js": {
       "imports": [
         {
@@ -1495,16 +1562,32 @@
       },
       "bytes": 1068114
     },
-    "chunk-SDUOAXVF.js": {
-      "imports": [],
-      "exports": [],
-      "entryPoint": "src/lib/offline-kit.js",
+    "chunk-5NIEVVF4.js": {
+      "imports": [
+        {
+          "path": "chunk-SEBVEWR5.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-UYYDY55J.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "LibraryBook",
+        "LibraryList",
+        "LibraryRead"
+      ],
+      "entryPoint": "src/screens/Library.tsx",
       "inputs": {
-        "src/lib/offline-kit.js": {
-          "bytesInOutput": 7973
+        "src/screens/Library.tsx": {
+          "bytesInOutput": 6912
+        },
+        "src/data/library.ts": {
+          "bytesInOutput": 21849
         }
       },
-      "bytes": 7974
+      "bytes": 28950
     },
     "main.js": {
       "imports": [
@@ -1609,6 +1692,18 @@
           "kind": "dynamic-import"
         },
         {
+          "path": "chunk-5NIEVVF4.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-5NIEVVF4.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-5NIEVVF4.js",
+          "kind": "dynamic-import"
+        },
+        {
           "path": "chunk-5DEJ6IBZ.js",
           "kind": "dynamic-import"
         },
@@ -1628,7 +1723,7 @@
           "bytesInOutput": 343
         },
         "src/App.tsx": {
-          "bytesInOutput": 8454
+          "bytesInOutput": 9046
         },
         "src/lib/updates.ts": {
           "bytesInOutput": 1158
@@ -1646,7 +1741,7 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 21589
+      "bytes": 22181
     },
     "chunk-5DEJ6IBZ.js": {
       "imports": [
@@ -2219,10 +2314,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 53157
+          "bytesInOutput": 55864
         }
       },
-      "bytes": 53158
+      "bytes": 55865
     }
   }
 }

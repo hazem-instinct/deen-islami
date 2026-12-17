@@ -28,6 +28,9 @@ const HadithRead = lazy(() => import('./screens/Hadith').then((mod) => ({ defaul
 const ProphetsList = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetsList })));
 const ProphetsSeries = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetsSeries })));
 const ProphetRead = lazy(() => import('./screens/Prophets').then((mod) => ({ default: mod.ProphetRead })));
+const LibraryList = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryList })));
+const LibraryBook = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryBook })));
+const LibraryRead = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryRead })));
 
 
 const TABS = [
@@ -36,6 +39,7 @@ const TABS = [
     { to: '/quran', label: 'القرآن' },
     { to: '/ask', label: 'اسأل' },
     { to: '/hadith', label: 'الحديث' },
+    { to: '/library', label: 'المكتبة' },
     { to: '/tasbih', label: 'التسبيح' },
     { to: '/quran/listen', label: 'الاستماع' },
     { to: '/adhkar', label: 'الأذكار' },
@@ -128,6 +132,9 @@ function Shell() {
                             <Route path="/prophets" element={<ProphetsList />} />
                             <Route path="/prophets/series" element={<ProphetsSeries />} />
                             <Route path="/prophets/:id" element={<ProphetRead />} />
+                            <Route path="/library" element={<LibraryList />} />
+                            <Route path="/library/:id" element={<LibraryBook />} />
+                            <Route path="/library/:id/:surah" element={<LibraryRead />} />
                         </Routes>
                     </Suspense>
                 </main>

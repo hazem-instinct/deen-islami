@@ -1,0 +1,292 @@
+/** The Islamic library: six sections, each a shelf of books.
+ *
+ * A book whose text this app can carry ships with its own reader; a book whose edition is not
+ * clearly free to redistribute shows as a card that names it and says where to read it, and no
+ * text. That rule is the reason some cards have no reader yet.
+ */
+
+export type SectionId = 'tafsir' | 'hadith' | 'fiqh' | 'aqida' | 'sira' | 'akhlaq';
+
+export type Section = { id: SectionId; name: string };
+
+export const SECTIONS: Section[] = [
+    { id: 'tafsir', name: 'التفسير' },
+    { id: 'hadith', name: 'الحديث' },
+    { id: 'fiqh', name: 'الفقه' },
+    { id: 'aqida', name: 'العقيدة' },
+    { id: 'sira', name: 'السيرة' },
+    { id: 'akhlaq', name: 'الأخلاق والتزكية' },
+];
+
+export type Book = {
+    id: string;
+    section: SectionId;
+    name: string;
+    author: string;
+    desc: string;
+    /** set when this app carries the text and can open a reader for it */
+    reader?: 'ibnkathir';
+    /** shown instead of a reader when the text is not carried */
+    why?: string;
+};
+
+export const BOOKS: Book[] = [
+    // التفسير
+    {
+        id: 'ibnkathir',
+        section: 'tafsir',
+        name: 'مختصر تفسير ابن كثير',
+        author: 'الإمام إسماعيل بن كثير · اختصره محمد نسيب الرفاعي',
+        desc: 'تيسير العلي القدير لاختصار تفسير ابن كثير: يفسّر القرآن بالقرآن وبالحديث وأقوال الصحابة، في صورة مختصرة قريبة.',
+        reader: 'ibnkathir',
+    },
+    {
+        id: 'saadi',
+        section: 'tafsir',
+        name: 'تفسير السعدي',
+        author: 'عبد الرحمن بن ناصر السعدي',
+        desc: 'تيسير الكريم الرحمن: تفسير موجز يعتني بمعاني الآيات وهدايتها، بأسلوب سهل.',
+        why: 'نصّه محفوظ الحقوق لناشره، فما ينفعش نشحنه. هيتضاف أول ما نلاقي نسخة مرخّصة.',
+    },
+    {
+        id: 'baghawi',
+        section: 'tafsir',
+        name: 'معالم التنزيل',
+        author: 'أبو محمد الحسين البغوي',
+        desc: 'تفسير أثري يجمع بين الرواية والدراية، من أشهر تفاسير المحدّثين.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'qurtubi',
+        section: 'tafsir',
+        name: 'الجامع لأحكام القرآن',
+        author: 'أبو عبد الله القرطبي',
+        desc: 'تفسير فقهي جامع لأحكام القرآن ووجوه القراءات واللغة.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'tabari',
+        section: 'tafsir',
+        name: 'جامع البيان',
+        author: 'ابن جرير الطبري',
+        desc: 'أصل التفاسير بالمأثور، يجمع الأقوال بأسانيدها ويوازن بينها.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    // الحديث
+    {
+        id: 'bukhari',
+        section: 'hadith',
+        name: 'صحيح البخاري',
+        author: 'الإمام محمد بن إسماعيل البخاري',
+        desc: 'أصحّ كتاب بعد كتاب الله، مجموع في قسم الحديث بأرقام الأحاديث وكتبها.',
+        why: 'بيُقرأ من قسم «الحديث» في التطبيق، والنص بيتنزّل مرة واحدة ويشتغل بعدها بدون نت.',
+    },
+    {
+        id: 'muslim',
+        section: 'hadith',
+        name: 'صحيح مسلم',
+        author: 'الإمام مسلم بن الحجاج',
+        desc: 'ثاني الصحيحين، حسن الترتيب والجمع بين طرق الحديث.',
+        why: 'بيُقرأ من قسم «الحديث» في التطبيق.',
+    },
+    {
+        id: 'riyad',
+        section: 'hadith',
+        name: 'رياض الصالحين',
+        author: 'الإمام يحيى بن شرف النووي',
+        desc: 'منتخب من الأحاديث في الأخلاق والعبادات، مرتّب على الأبواب.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'arbain',
+        section: 'hadith',
+        name: 'الأربعون النووية',
+        author: 'الإمام يحيى بن شرف النووي',
+        desc: 'اثنان وأربعون حديثًا تجمع أصول الدين.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'muwatta',
+        section: 'hadith',
+        name: 'موطأ مالك',
+        author: 'الإمام مالك بن أنس',
+        desc: 'من أوائل كتب الحديث، يجمع الحديث وعمل أهل المدينة.',
+        why: 'بيُقرأ من قسم «الحديث» في التطبيق.',
+    },
+    // الفقه
+    {
+        id: 'ghaya',
+        section: 'fiqh',
+        name: 'الغاية والتقريب',
+        author: 'أبو شجاع أحمد بن الحسين',
+        desc: 'متن مختصر في فقه الشافعية، من أشهر المتون للمبتدئين.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'quduri',
+        section: 'fiqh',
+        name: 'مختصر القدوري',
+        author: 'أحمد بن محمد القدوري',
+        desc: 'متن معتمد في فقه الحنفية.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'khalil',
+        section: 'fiqh',
+        name: 'مختصر خليل',
+        author: 'خليل بن إسحاق الجندي',
+        desc: 'متن معتمد في فقه المالكية.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'akhsar',
+        section: 'fiqh',
+        name: 'أخصر المختصرات',
+        author: 'ابن بلبان الحنبلي',
+        desc: 'متن مختصر في فقه الحنابلة.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'bidaya',
+        section: 'fiqh',
+        name: 'بداية المجتهد',
+        author: 'ابن رشد الحفيد',
+        desc: 'فقه مقارن يعرض الخلاف وأدلته بين المذاهب.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    // العقيدة
+    {
+        id: 'tahawiyya',
+        section: 'aqida',
+        name: 'العقيدة الطحاوية',
+        author: 'أبو جعفر الطحاوي',
+        desc: 'بيان عقيدة أهل السنة والجماعة في أصول الإيمان.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'wasitiyya',
+        section: 'aqida',
+        name: 'العقيدة الواسطية',
+        author: 'شيخ الإسلام ابن تيمية',
+        desc: 'متن في أسماء الله وصفاته وأصول الإيمان.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'lumaa',
+        section: 'aqida',
+        name: 'لمعة الاعتقاد',
+        author: 'ابن قدامة المقدسي',
+        desc: 'متن مختصر في أصول الدين.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'risala',
+        section: 'aqida',
+        name: 'رسالة ابن أبي زيد القيرواني',
+        author: 'ابن أبي زيد القيرواني',
+        desc: 'رسالة في العقيدة والفقه على مذهب المالكية.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'tawhid',
+        section: 'aqida',
+        name: 'كتاب التوحيد',
+        author: 'محمد بن عبد الوهاب',
+        desc: 'أبواب في التوحيد وما ينافيه، مع أدلتها من القرآن والسنة.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    // السيرة
+    {
+        id: 'ibnhisham',
+        section: 'sira',
+        name: 'السيرة النبوية',
+        author: 'عبد الملك بن هشام',
+        desc: 'أشهر كتب السيرة، نقلًا عن ابن إسحاق، من المولد إلى الوفاة.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'zad',
+        section: 'sira',
+        name: 'زاد المعاد (قسم السيرة)',
+        author: 'ابن قيم الجوزية',
+        desc: 'سيرة النبي ﷺ وهديه في العبادة والمعاملة.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'bidaya-sira',
+        section: 'sira',
+        name: 'البداية والنهاية (قسم السيرة)',
+        author: 'ابن كثير',
+        desc: 'قسم السيرة من تاريخ ابن كثير، يجمع الروايات ويوازن بينها.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'shifa',
+        section: 'sira',
+        name: 'الشفا بتعريف حقوق المصطفى',
+        author: 'القاضي عياض',
+        desc: 'في حقوق النبي ﷺ وشمائله وخصائصه.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'mukhtasar-sira',
+        section: 'sira',
+        name: 'مختصر سيرة الرسول ﷺ',
+        author: 'محمد بن عبد الوهاب',
+        desc: 'عرض مختصر لسيرة النبي ﷺ.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    // الأخلاق والتزكية
+    {
+        id: 'riyad-akhlaq',
+        section: 'akhlaq',
+        name: 'رياض الصالحين',
+        author: 'الإمام النووي',
+        desc: 'أحاديث في الأخلاق والرقائق والعبادات.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'ihya',
+        section: 'akhlaq',
+        name: 'إحياء علوم الدين',
+        author: 'أبو حامد الغزالي',
+        desc: 'في العبادات والأخلاق وتزكية النفس.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'madarij',
+        section: 'akhlaq',
+        name: 'مدارج السالكين',
+        author: 'ابن قيم الجوزية',
+        desc: 'شرح منازل السائرين، في السلوك والتزكية.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'adab',
+        section: 'akhlaq',
+        name: 'الأدب المفرد',
+        author: 'الإمام البخاري',
+        desc: 'أحاديث في آداب المسلم مع نفسه وأهله والناس.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+    {
+        id: 'zuhd',
+        section: 'akhlaq',
+        name: 'الزهد والرقائق',
+        author: 'عبد الله بن المبارك',
+        desc: 'أخبار وأحاديث في الزهد والرقائق.',
+        why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
+    },
+];
+
+export const booksOf = (section: SectionId) => BOOKS.filter((book) => book.section === section);
+export const bookById = (id: string) => BOOKS.find((book) => book.id === id);
+export const sectionName = (id: SectionId) => SECTIONS.find((s) => s.id === id)?.name ?? '';
+
+/** The tafsir this app carries, and the credit line its licence asks to keep visible. */
+export const IBNKATHIR = {
+    title: 'مختصر تفسير ابن كثير',
+    subtitle: 'تيسير العلي القدير لاختصار تفسير ابن كثير — اختصار محمد نسيب الرفاعي',
+    about:
+        'هذه الصفحة اختصار لتفسير ابن كثير، مش النص الكامل. النص من «الموسوعة القرآنية quranpedia.net» ورخصته تسمح بالاستعمال داخل التطبيقات.',
+};
