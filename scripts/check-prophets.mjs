@@ -55,6 +55,8 @@ const quotes = (text) => [...String(text).matchAll(/«([^»]+)»/g)].map((m) => 
 /* The second guard: claims the Quran does not make. Each of these was a real error on a page at
    some point, or is the same class of error: a name the Quran never states, a detail that only
    lives in later retellings, or a description of a story called the name of its surah. */
+const problems = [];
+
 const FORBIDDEN = [
     'من صخرة',
     'قوم سدوم',
@@ -88,7 +90,6 @@ for (const prophet of corpus.prophets) {
 }
 
 let checked = 0;
-const problems = [];
 const unknownNames = new Set();
 
 function checkParagraph(where, text, refs) {
