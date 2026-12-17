@@ -27,8 +27,11 @@ import {
 const PAGE = 40;
 const RESULTS = 20;
 
-function GradeChips({ collection, hadith }: { collection: { graded: boolean }; hadith: Hadith }) {
-    if (!collection.graded || !hadith.grades.length) return <span className="deen-grade is-sahihayn">{t(SAHIHAYN_NOTE)}</span>;
+function GradeChips({ collection, hadith }: { collection: { id: string; graded: boolean }; hadith: Hadith }) {
+    if (!collection.graded || !hadith.grades.length) {
+        const sahihayn = collection.id === 'bukhari' || collection.id === 'muslim';
+        return sahihayn ? <span className="deen-grade is-sahihayn">{t(SAHIHAYN_NOTE)}</span> : null;
+    }
     return (
         <>
             {hadith.grades.map((grade, index) => (
@@ -322,24 +325,28 @@ export function HadithRead() {
                         placeholder={t('دوّر في الكتاب')}
                         aria-label={t('دوّر في الكتاب')}
                     />
-                    <label className="deen-hadith-filter">
-                        <input
-                            type="checkbox"
-                            checked={soundOnly}
-                            onChange={(event) => {
-                                setSoundOnly(event.target.checked);
-                                setShown(PAGE);
-                            }}
-                        />
-                        <span>{t('صحيح وحسن بس')}</span>
-                    </label>
+                    {collection.graded ? (
+                        <label className="deen-hadith-filter">
+                            <input
+                                type="checkbox"
+                                checked={soundOnly}
+                                onChange={(event) => {
+                                    setSoundOnly(event.target.checked);
+                                    setShown(PAGE);
+                                }}
+                            />
+                            <span>{t('صحيح وحسن بس')}</span>
+                        </label>
+                    ) : null}
                 </div>
                 <Note>
                     {needle || soundOnly
                         ? `${ar(filtered.length)} ${t('حديث في النتيجة')}`
                         : collection.graded
                           ? t('الدرجة المنقولة جوه الكتاب مع اسم العالم اللي حكم بيها.')
-                          : t('الصحيحان مش محتاجين درجة، فمكتوب مكانها «من الصحيحين».')}
+                          : collection.id === 'bukhari' || collection.id === 'muslim'
+                            ? t('الصحيحان مش محتاجين درجة، فمكتوب مكانها «من الصحيحين».')
+                            : t('الكتاب ده مش منقول بدرجات، فمفيش حكم درجة على أحاديثه.')}
                 </Note>
             </Card>
 

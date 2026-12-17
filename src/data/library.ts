@@ -181,6 +181,15 @@ export const BOOKS: Book[] = [
     },
     // العقيدة
     {
+        id: 'qudsi',
+        section: 'aqida',
+        name: 'الأحاديث القدسية',
+        author: 'أربعون حديثًا قدسيًا',
+        desc: 'أحاديث يرويها النبي ﷺ عن ربّه، بألفاظها كما وردت.',
+        reader: 'hadith',
+        hadithId: 'qudsi',
+    },
+    {
         id: 'tahawiyya',
         section: 'aqida',
         name: 'العقيدة الطحاوية',
@@ -262,6 +271,15 @@ export const BOOKS: Book[] = [
         why: 'محتاج نسخة رقمية مرخّصة قبل النشر.',
     },
     // الأخلاق والتزكية
+    {
+        id: 'nawawi',
+        section: 'akhlaq',
+        name: 'الأربعون النووية',
+        author: 'الإمام يحيى بن شرف النووي',
+        desc: 'اثنان وأربعون حديثًا تجمع أصول الدين وقواعده.',
+        reader: 'hadith',
+        hadithId: 'nawawi',
+    },
     {
         id: 'riyad-akhlaq',
         section: 'akhlaq',

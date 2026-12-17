@@ -6,7 +6,7 @@
  * Storage, so the app stays small and a collection he never opens costs nothing.
  */
 
-export type Collection = { id: string; name: string; count: number; mb: string; graded: boolean };
+export type Collection = { id: string; name: string; count: number; mb: string; graded: boolean; sizeLabel?: string };
 
 export const COLLECTIONS: Collection[] = [
     { id: 'bukhari', name: 'صحيح البخاري', count: 7580, mb: '٨٫٥', graded: false },
@@ -26,6 +26,13 @@ export const COLLECTIONS: Collection[] = [
 export const TOTAL_COUNT = COLLECTIONS.reduce((sum, item) => sum + item.count, 0);
 export const TOTAL_MB = '٤٠';
 
+/** Books that are not one of the seven collections but open in the same reader: downloaded once,
+ *  kept on the phone, read and searched with no connection. Same source, same licence. */
+export const TEXTS: Collection[] = [
+    { id: 'nawawi', name: 'الأربعون النووية', count: 42, mb: '٠', graded: false, sizeLabel: '٤٠ ك.ب' },
+    { id: 'qudsi', name: 'الأحاديث القدسية', count: 40, mb: '٠', graded: false, sizeLabel: '٥٠ ك.ب' },
+];
+
 export const NUMBER_NOTE = 'الأرقام على ترقيم sunnah.com، وفيه أرقام محجوزة بلا نص في المصدر فمش ظاهرة.';
 export const SOURCE_NOTE = 'الأحاديث من hadith-api بترخيص الملكية العامة (Unlicense)، والنص العربي مصدره sunnah.com.';
 export const SAHIHAYN_NOTE = 'من الصحيحين';
@@ -43,8 +50,11 @@ const primary = (id: string) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-
 const spare = (id: string) => `https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/editions/ara-${id}.min.json`;
 
 export function collectionById(id: string): Collection | undefined {
-    return COLLECTIONS.find((item) => item.id === id);
+    return COLLECTIONS.find((item) => item.id === id) ?? TEXTS.find((item) => item.id === id);
 }
+
+/** Everything the reader can open, the seven collections and the single books. */
+export const READABLE: Collection[] = [...COLLECTIONS, ...TEXTS];
 
 /** Which collections are on this device right now. */
 export function storedMap(): Record<string, Meta> {

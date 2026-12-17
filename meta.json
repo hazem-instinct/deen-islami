@@ -956,12 +956,12 @@
       "format": "esm"
     },
     "src/lib/hadith.ts": {
-      "bytes": 13456,
+      "bytes": 14143,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Hadith.tsx": {
-      "bytes": 17626,
+      "bytes": 18095,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1053,12 +1053,12 @@
       "format": "esm"
     },
     "src/data/library.ts": {
-      "bytes": 12962,
+      "bytes": 13622,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Library.tsx": {
-      "bytes": 9892,
+      "bytes": 9983,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1510,10 +1510,10 @@
       },
       "bytes": 1319
     },
-    "chunk-Z4JNAP63.js": {
+    "chunk-FTHOFJZX.js": {
       "imports": [
         {
-          "path": "chunk-UV34KFUM.js",
+          "path": "chunk-PRG6ODFL.js",
           "kind": "import-statement"
         },
         {
@@ -1532,10 +1532,10 @@
       "entryPoint": "src/screens/Hadith.tsx",
       "inputs": {
         "src/screens/Hadith.tsx": {
-          "bytesInOutput": 10576
+          "bytesInOutput": 10943
         }
       },
-      "bytes": 10886
+      "bytes": 11253
     },
     "chunk-OWYD6RHR.js": {
       "imports": [
@@ -1568,10 +1568,10 @@
       },
       "bytes": 1068114
     },
-    "chunk-LCX6LZ24.js": {
+    "chunk-CTJU7GZF.js": {
       "imports": [
         {
-          "path": "chunk-UV34KFUM.js",
+          "path": "chunk-PRG6ODFL.js",
           "kind": "import-statement"
         },
         {
@@ -1591,15 +1591,15 @@
       "entryPoint": "src/screens/Library.tsx",
       "inputs": {
         "src/screens/Library.tsx": {
-          "bytesInOutput": 7292
+          "bytesInOutput": 7337
         },
         "src/data/library.ts": {
-          "bytesInOutput": 21294
+          "bytesInOutput": 22379
         }
       },
-      "bytes": 28815
+      "bytes": 29945
     },
-    "chunk-UV34KFUM.js": {
+    "chunk-PRG6ODFL.js": {
       "imports": [],
       "exports": [
         "a",
@@ -1620,10 +1620,10 @@
       ],
       "inputs": {
         "src/lib/hadith.ts": {
-          "bytesInOutput": 6851
+          "bytesInOutput": 7275
         }
       },
-      "bytes": 6965
+      "bytes": 7389
     },
     "main.js": {
       "imports": [
@@ -1708,15 +1708,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Z4JNAP63.js",
+          "path": "chunk-FTHOFJZX.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Z4JNAP63.js",
-          "kind": "dynamic-import"
-        },
-        {
-          "path": "chunk-OWYD6RHR.js",
+          "path": "chunk-FTHOFJZX.js",
           "kind": "dynamic-import"
         },
         {
@@ -1728,15 +1724,19 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LCX6LZ24.js",
+          "path": "chunk-OWYD6RHR.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LCX6LZ24.js",
+          "path": "chunk-CTJU7GZF.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LCX6LZ24.js",
+          "path": "chunk-CTJU7GZF.js",
+          "kind": "dynamic-import"
+        },
+        {
+          "path": "chunk-CTJU7GZF.js",
           "kind": "dynamic-import"
         },
         {
