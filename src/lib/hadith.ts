@@ -9,19 +9,24 @@
 export type Collection = { id: string; name: string; count: number; mb: string; graded: boolean };
 
 export const COLLECTIONS: Collection[] = [
-    { id: 'bukhari', name: 'صحيح البخاري', count: 7589, mb: '١٫٦', graded: false },
-    { id: 'muslim', name: 'صحيح مسلم', count: 7563, mb: '١٫٢', graded: false },
-    { id: 'abudawud', name: 'سنن أبي داود', count: 5274, mb: '١٫٠', graded: true },
-    { id: 'tirmidhi', name: 'جامع الترمذي', count: 3998, mb: '١٫٠', graded: true },
-    { id: 'nasai', name: 'سنن النسائي', count: 5765, mb: '٠٫٩', graded: true },
-    { id: 'ibnmajah', name: 'سنن ابن ماجه', count: 4343, mb: '٠٫٧', graded: true },
-    { id: 'malik', name: 'موطأ مالك', count: 1858, mb: '٠٫٣', graded: true },
+    { id: 'bukhari', name: 'صحيح البخاري', count: 7580, mb: '٨٫٥', graded: false },
+    { id: 'muslim', name: 'صحيح مسلم', count: 7360, mb: '٧٫٥', graded: false },
+    { id: 'abudawud', name: 'سنن أبي داود', count: 5272, mb: '٦٫١', graded: true },
+    { id: 'tirmidhi', name: 'جامع الترمذي', count: 3924, mb: '٦٫١', graded: true },
+    { id: 'nasai', name: 'سنن النسائي', count: 5679, mb: '٥٫٩', graded: true },
+    { id: 'ibnmajah', name: 'سنن ابن ماجه', count: 4338, mb: '٤٫٥', graded: true },
+    { id: 'malik', name: 'موطأ مالك', count: 1829, mb: '١٫٨', graded: true },
 ];
 
+/* The counts are what a reader can actually open: the editions carry numbering gaps that sunnah.com
+   leaves without text (٩ in البخاري, ٢٠٣ in مسلم, ...), and an entry with no text is not a hadith
+   the app can show, so it is dropped at download. The size is what the collection takes on the
+   phone, measured off the stored body. */
 /** Everything in one download, because search has to reach the whole corpus, not one book. */
 export const TOTAL_COUNT = COLLECTIONS.reduce((sum, item) => sum + item.count, 0);
-export const TOTAL_MB = '٦٫٧';
+export const TOTAL_MB = '٤٠';
 
+export const NUMBER_NOTE = 'الأرقام على ترقيم sunnah.com، وفيه أرقام محجوزة بلا نص في المصدر فمش ظاهرة.';
 export const SOURCE_NOTE = 'الأحاديث من hadith-api بترخيص الملكية العامة (Unlicense)، والنص العربي مصدره sunnah.com.';
 export const SAHIHAYN_NOTE = 'من الصحيحين';
 
@@ -94,7 +99,9 @@ export async function download(id: string): Promise<Meta> {
             if (!hadiths.length) throw new Error('empty');
             // Normalising once here, at download time, is what keeps a search instant: the query
             // then scans ready text instead of running the Arabic rules over 36,000 hadiths.
-            const body = JSON.stringify({ hadiths, norm: hadiths.map((hadith) => normalise(hadith.text)) });
+            // The normalised copy is rebuilt in memory on load instead of being stored: storing it
+            // doubled what a collection takes on the phone, and load() already knows how to build it.
+            const body = JSON.stringify({ hadiths });
             const cache = await caches.open(CACHE);
             await cache.put(key(id), new Response(body, { headers: { 'Content-Type': 'application/json' } }));
             const meta = { count: hadiths.length, at: Date.now() };

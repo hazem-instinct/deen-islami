@@ -4,6 +4,7 @@ import { Card, CardTitle, Note } from '../components/ui';
 import { t } from '../lib/i18n';
 import { ar } from '../lib/format';
 import { BOOKS, IBNKATHIR, SECTIONS, bookById, booksOf, sectionName, type SectionId } from '../data/library';
+import { collectionById } from '../lib/hadith';
 
 type SurahMeta = { s: number; n: string; c: number; t: number };
 type TafsirFile = { surah: number; name: string; ayahs: { a: number; paras: string[] }[] };
@@ -77,6 +78,11 @@ export function LibraryList() {
                             <h3>{t(book.name)}</h3>
                             <p className="deen-bookcard-author">{t(book.author)}</p>
                             <p className="deen-bookcard-desc">{t(book.desc)}</p>
+                            {book.reader === 'hadith' && book.hadithId && collectionById(book.hadithId) ? (
+                                <p className="deen-bookcard-meta">
+                                    {ar(collectionById(book.hadithId)!.count)} {t('حديث')} · {collectionById(book.hadithId)!.mb} {t('ميجا')}
+                                </p>
+                            ) : null}
                             {book.reader === 'hadith' && book.hadithId ? (
                                 <Link className="deen-bookcard-open" to={`/hadith/${book.hadithId}`}>
                                     {t('اقرأ')}

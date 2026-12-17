@@ -6,6 +6,7 @@ import { t } from '../lib/i18n';
 import { ar } from '../lib/format';
 import {
     COLLECTIONS,
+    NUMBER_NOTE,
     SAHIHAYN_NOTE,
     SOURCE_NOTE,
     TOTAL_COUNT,
@@ -131,6 +132,7 @@ export function HadithList() {
                     </div>
                 )}
                 <Note>{t(SOURCE_NOTE)}</Note>
+                <Note>{t(NUMBER_NOTE)}</Note>
             </Card>
 
             {done > 0 ? (
