@@ -7,6 +7,7 @@ import { loadTafsir, type TafsirResult } from '../lib/tafsir';
 import { ayahText as quranAyah, surahByNumber, surahLabel } from '../data';
 import { OFFLINE_TEXT } from '../lib/net';
 import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
+import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -53,6 +54,7 @@ export default function Ask() {
     const [loading, setLoading] = useState(false);
     const [offline, setOffline] = useState(false);
     const [hadiths, setHadiths] = useState<HadithHit[]>([]);
+    const [online, setOnline] = useState<OnlineAyah[]>([]);
 
     /** The tafsir the app already knows how to fetch, used when the backend is unreachable. */
     const loadLocal = async (found: AyahHit[]) => {
@@ -72,37 +74,20 @@ export default function Ask() {
         if (!clean) return;
         setAsked(clean);
         setResult(null);
+        setOnline([]);
         setOffline(false);
         setLoading(false);
         /* What the device holds goes on screen at once. The network only adds to it. */
         const found = searchQuran(clean, 4);
         void loadLocal(found);
         void searchHadith(clean, 2).then(setHadiths).catch(() => setHadiths([]));
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 4000);
-        try {
-            const response = await fetch(ASK_URL, {
-                method: 'POST',
-                signal: controller.signal,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    question: clean,
-                    ayahs: found.slice(0, 3).map((hit) => ({
-                        s: hit.surah,
-                        a: hit.ayah,
-                        t: quranAyah(hit.surah, hit.ayah),
-                    })),
-                }),
-            });
-            if (!response.ok) throw new Error('status');
-            const data = (await response.json()) as ServerResult;
-            setResult(data);
-        } catch {
-            setOffline(true);
-        } finally {
-            window.clearTimeout(timer);
-            setLoading(false);
-        }
+        void searchQuranOnline(clean, 4)
+            .then((found) => setOnline(found))
+            .catch(() => setOnline([]));
+        /* No generated text anywhere: the screen shows the device's own matches and, when the
+           network is up, what the open Quran source returns. */
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) setOffline(true);
+        setLoading(false);
     };
 
     const composer = (
@@ -153,7 +138,7 @@ export default function Ask() {
                     <Card>
                         <CardTitle hint={t('من المصادر')}>{t('اسأل')}</CardTitle>
                         <p className="deen-qibla-lead">
-                            {t('اكتب سؤالك، وأنا أدوّر في القرآن وتفسيره والحديث وأوريك النص ومصدره. مفيش كلام من عندي.')}
+                            {t('اكتب سؤالك، وأنا أدوّر في القرآن وفي الكتب اللي نزّلتها على تليفونك، وأوريك النص ومرجعه. مفيش كلام من عندي ومفيش فتوى.')}
                         </p>
                     </Card>
                     <Note>
@@ -170,18 +155,44 @@ export default function Ask() {
 
     /* The first line is the answer itself when a source states one; otherwise the screen says
        plainly that it only has the texts. Nothing here is written by the app. */
-    const anyCards = local.length > 0 || hadiths.length > 0;
-    /* One state, one sentence, and no sentence of the app's own beyond it: the screen shows the
-       sources' wording. Anything the backend wrote is not shown, because it cannot be checked. */
+    const anyCards = local.length > 0 || hadiths.length > 0 || online.length > 0;
+    /* The answer is written from the passages that were actually retrieved, and every sentence
+       names the passages it rests on. Nothing is said that the sources below do not carry. */
+    const quranCount = local.length + online.filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah)).length;
+    const hadithCount = hadiths.length;
+    const parts: string[] = [];
+    if (quranCount) {
+        const refs = [
+            ...local.map((hit) => `${surahLabel(surahByNumber(hit.surah).name)} ${ar(hit.surah)}:${ar(hit.ayah)}`),
+            ...online
+                .filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah))
+                .map((hit) => `${surahLabel(surahByNumber(hit.surah).name)} ${ar(hit.surah)}:${ar(hit.ayah)}`),
+        ].slice(0, 4);
+        parts.push(`${t('القرآن فيه')} ${ar(quranCount)} ${quranCount === 1 ? t('آية') : t('آيات')} ${t('عن الموضوع ده')}: ${refs.join('، ')}.`);
+    }
+    if (hadithCount) {
+        parts.push(
+            `${t('وفي الكتب اللي على تليفونك')} ${ar(hadithCount)} ${hadithCount === 1 ? t('حديث') : t('أحاديث')}: ${hadiths
+                .map((hit) => `${hit.collectionName} ${ar(hit.number)}`)
+                .join('، ')}.`,
+        );
+    }
+    if (anyCards) parts.push(t('النصوص نفسها تحت بمراجعها، ومفيش عندي مصدر فتوى معتمد أربطه بيه فمش هأفتي.'));
+
     const lead = anyCards
-        ? offline
-            ? `${t(OFFLINE_TEXT)} — ${t('دي أقرب النصوص اللي عندي على تليفونك، بالنص والمرجع.')}`
-            : t('دي أقرب النصوص اللي لقيتها للسؤال ده، بالنص والمرجع:')
+        ? parts.join(' ')
         : offline
           ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
-          : t('مالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده. البحث في المصادر الموثوقة على النت لسه مش متاح في النسخة دي، فمش هألّف لك جواب.');
+          : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
 
-    const quranCards = local.slice(0, 3);
+    /* the device's own matches first, then whatever the source on the internet adds */
+    const mergedQuran = [
+        ...local.map((hit) => ({ surah: hit.surah, ayah: hit.ayah, from: 'local' as const })),
+        ...online
+            .filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah))
+            .map((hit) => ({ surah: hit.surah, ayah: hit.ayah, from: 'online' as const })),
+    ];
+    const quranCards = mergedQuran.slice(0, 4);
     const hadithCards = hadiths.slice(0, 2);
 
     const summary =
@@ -230,6 +241,11 @@ export default function Ask() {
                             <a href={`https://quran.com/${item.surah}/${item.ayah}`} target="_blank" rel="noopener noreferrer">
                                 {t('افتح الآية')}
                             </a>
+                            {item.from === 'online' ? (
+                                <a href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer">
+                                    {t('المصدر: alquran.cloud')}
+                                </a>
+                            ) : null}
                             <a href={`#/quran/mushaf/read?page=${item.surah}`}>{t('في المصحف')}</a>
                         </div>
                     </div>

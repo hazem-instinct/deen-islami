@@ -971,8 +971,13 @@
       ],
       "format": "esm"
     },
+    "src/lib/askOnline.ts": {
+      "bytes": 2299,
+      "imports": [],
+      "format": "esm"
+    },
     "src/screens/Ask.tsx": {
-      "bytes": 12320,
+      "bytes": 13734,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1018,6 +1023,11 @@
           "path": "src/lib/hadithSearch.ts",
           "kind": "import-statement",
           "original": "../lib/hadithSearch"
+        },
+        {
+          "path": "src/lib/askOnline.ts",
+          "kind": "import-statement",
+          "original": "../lib/askOnline"
         }
       ],
       "format": "esm"
@@ -1493,10 +1503,10 @@
     }
   },
   "outputs": {
-    "chunk-5A7L6MBA.js": {
+    "chunk-KX5F5BYJ.js": {
       "imports": [
         {
-          "path": "chunk-6RTRKAVA.js",
+          "path": "chunk-RLGMUFWD.js",
           "kind": "import-statement"
         },
         {
@@ -1650,7 +1660,7 @@
       },
       "bytes": 2537
     },
-    "chunk-PPI6AKLB.js": {
+    "chunk-J5E2IDZV.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1687,16 +1697,19 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 9126
+          "bytesInOutput": 9881
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 3280
         },
         "src/lib/hadithSearch.ts": {
-          "bytesInOutput": 1289
+          "bytesInOutput": 1294
+        },
+        "src/lib/askOnline.ts": {
+          "bytesInOutput": 954
         }
       },
-      "bytes": 14056
+      "bytes": 15770
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1862,7 +1875,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-6RTRKAVA.js",
+          "path": "chunk-RLGMUFWD.js",
           "kind": "import-statement"
         },
         {
@@ -1946,7 +1959,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PPI6AKLB.js",
+          "path": "chunk-J5E2IDZV.js",
           "kind": "dynamic-import"
         },
         {
@@ -1986,7 +1999,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-5A7L6MBA.js",
+          "path": "chunk-KX5F5BYJ.js",
           "kind": "dynamic-import"
         },
         {
@@ -2035,7 +2048,7 @@
       },
       "bytes": 33699
     },
-    "chunk-6RTRKAVA.js": {
+    "chunk-RLGMUFWD.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
