@@ -63,6 +63,10 @@ export async function searchHadith(question: string, limit = 2): Promise<HadithH
                 });
             }
         }
+        /* A word that shows up once in a whole book is usually a look-alike — الغيبة (being away)
+           is not الغيبة (backbiting). Only a word the book keeps coming back to is treated as its
+           subject, so a one-off homograph never becomes an answer. */
+        if (scored.length < 3) continue;
         scored.sort((a, b) => b.score - a.score);
         hits.push(...scored.slice(0, 2));
     }
