@@ -3,6 +3,7 @@
  *  Nothing here blocks a screen; a failure just means it tries again next open. */
 const FLAG = 'deen.prefetch.tafsir.v1';
 const CACHE = 'deen-tafsir-ibnkathir-v1';
+const MUYASSAR_FLAG = 'deen.prefetch.muyassar.v1';
 
 const pad = (n: number) => String(n).padStart(3, '0');
 
@@ -38,4 +39,32 @@ export function prefetchTafsir() {
         if (idle) idle(() => void run(), { timeout: 8000 });
         else void run();
     }, 4000);
+}
+
+/** التفسير الميسر كامل (٦٢٣٦ آية) في طلب واحد، بيتحفظ على الجهاز عشان تفسير الآية جوه
+ *  المصحف يقرا من غير نت. نفس المصدر اللي التطبيق بيستخدمه لآية واحدة. */
+export function prefetchMuyassar() {
+    if (typeof caches === 'undefined' || typeof fetch === 'undefined') return;
+    try {
+        if (window.localStorage.getItem(MUYASSAR_FLAG) === 'true') return;
+    } catch {
+        return;
+    }
+    const run = async () => {
+        try {
+            const cache = await caches.open('deen-muyassar-v1');
+            const url = 'https://api.alquran.cloud/v1/quran/ar.muyassar';
+            if (await cache.match(url)) {
+                window.localStorage.setItem(MUYASSAR_FLAG, 'true');
+                return;
+            }
+            const response = await fetch(url);
+            if (!response.ok) return;
+            await cache.put(url, response.clone());
+            window.localStorage.setItem(MUYASSAR_FLAG, 'true');
+        } catch {
+            /* offline: the next open tries again */
+        }
+    };
+    window.setTimeout(() => void run(), 6000);
 }

@@ -34,7 +34,7 @@ const LibraryRead = lazy(() => import('./screens/Library').then((mod) => ({ defa
 const Categories = lazy(() => import('./screens/Categories'));
 const SettingsScreen = lazy(() => import('./screens/Settings'));
 import Onboarding from './screens/Onboarding';
-import { prefetchTafsir } from './lib/prefetch';
+import { prefetchMuyassar, prefetchTafsir } from './lib/prefetch';
 
 
 /** The four places he asked for: home, the Quran, everything else as squares, and settings. */
@@ -113,6 +113,7 @@ function Shell() {
     const [dhikrIndex, setDhikrIndex] = React.useState(0);
     React.useEffect(() => {
         prefetchTafsir();
+        prefetchMuyassar();
     }, []);
 
     React.useEffect(() => {

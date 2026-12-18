@@ -5,6 +5,40 @@ export type TafsirResult = { text: string; span: string };
 const STORE_KEY = 'deen.tafsir.v1';
 const LIMIT = 400;
 
+/** The whole الميسر edition, fetched once and kept on the device so the in-place tafsir
+ *  reads with no internet. Same source the app already uses for a single ayah. */
+export const MUYASSAR_URL = 'https://api.alquran.cloud/v1/quran/ar.muyassar';
+export const MUYASSAR_CACHE = 'deen-muyassar-v1';
+
+type MuyassarFile = { data?: { surahs?: { number: number; ayahs: { numberInSurah: number; text?: string }[] }[] } };
+
+export async function readWholeMuyassar(s: number, a: number): Promise<TafsirResult | null> {
+    if (typeof caches === 'undefined') return null;
+    try {
+        const cache = await caches.open(MUYASSAR_CACHE);
+        const hit = await cache.match(MUYASSAR_URL);
+        if (!hit) return null;
+        const data = (await hit.json()) as MuyassarFile;
+        const surah = data.data?.surahs?.find((item) => item.number === s);
+        const ayah = surah?.ayahs.find((item) => item.numberInSurah === a);
+        const text = plain(String(ayah?.text ?? ''));
+        if (text.length < 10) return null;
+        return { text, span: `${a}` };
+    } catch {
+        return null;
+    }
+}
+
+export async function muyassarReady(): Promise<boolean> {
+    if (typeof caches === 'undefined') return false;
+    try {
+        const cache = await caches.open(MUYASSAR_CACHE);
+        return Boolean(await cache.match(MUYASSAR_URL));
+    } catch {
+        return false;
+    }
+}
+
 type Cache = Record<string, TafsirResult>;
 
 function readCache(): Cache {
@@ -58,6 +92,11 @@ export async function loadTafsir(s: number, a: number): Promise<TafsirResult> {
     const key = `${s}:${a}`;
     const cache = readCache();
     const ready = cache[key];
+    if (!ready) {
+        // the whole edition on the device answers first, with no request at all
+        const whole = await readWholeMuyassar(s, a);
+        if (whole) return whole;
+    }
     if (ready) return ready;
     let result: TafsirResult | null = null;
     try {
