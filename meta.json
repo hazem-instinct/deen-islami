@@ -1002,7 +1002,7 @@
       "format": "esm"
     },
     "src/screens/Hadith.tsx": {
-      "bytes": 20205,
+      "bytes": 20339,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1665,7 +1665,7 @@
       },
       "bytes": 11747
     },
-    "chunk-WKZP7YKD.js": {
+    "chunk-2XZ3DJXQ.js": {
       "imports": [
         {
           "path": "chunk-OSRVEDH6.js",
@@ -1695,10 +1695,10 @@
       "entryPoint": "src/screens/Hadith.tsx",
       "inputs": {
         "src/screens/Hadith.tsx": {
-          "bytesInOutput": 12475
+          "bytesInOutput": 12494
         }
       },
-      "bytes": 12858
+      "bytes": 12884
     },
     "chunk-6NLWMDTJ.js": {
       "imports": [
@@ -1913,11 +1913,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-WKZP7YKD.js",
+          "path": "chunk-2XZ3DJXQ.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-WKZP7YKD.js",
+          "path": "chunk-2XZ3DJXQ.js",
           "kind": "dynamic-import"
         },
         {

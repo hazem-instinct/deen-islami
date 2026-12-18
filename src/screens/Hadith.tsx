@@ -24,7 +24,7 @@ import {
     type Hadith,
     type Hit,
 } from '../lib/hadith';
-import { OFFLINE_TEXT, offlineOr } from '../lib/net';
+import { OFFLINE_TEXT, isOffline, offlineOr } from '../lib/net';
 
 const PAGE = 40;
 const RESULTS = 20;
@@ -286,14 +286,15 @@ export function HadithRead() {
 
     if (!collection) return <Card>{t('الكتاب مش موجود')}</Card>;
 
-    if (!hadiths) {
+    // an empty list means nothing is stored yet: the same card offers the download
+    if (!hadiths || hadiths.length === 0) {
         return (
             <Card>
                 <CardTitle>{t(collection.name)}</CardTitle>
                 <p className="deen-qibla-lead">
                     {t('الكتاب ده مش متنزّل على تليفونك لسه. نزّله مرة واحدة، وبعدها بيقرا من غير نت.')}
                 </p>
-                {failed ? (
+                {failed || isOffline() ? (
                     <p className="deen-hadith-fail">{offlineOr(null, t('التنزيل ما كملش، جرّب تاني'))}</p>
                 ) : null}
                 <div className="deen-hadith-row-actions">
