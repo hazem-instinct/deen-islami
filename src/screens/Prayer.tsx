@@ -9,26 +9,8 @@ import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { geoMessage, openInBrowserHref, useLocate } from '../lib/location';
 import { t, t2 } from '../lib/i18n';
 import { useNow } from '../lib/useNow';
-import { ADHANS, adhanById, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
-import { exportBackup, importBackup, takeImportResult } from '../lib/backup';
 
 export default function Prayer() {
-    const backupInput = React.useRef<HTMLInputElement | null>(null);
-    const [backupMessage, setBackupMessage] = React.useState<string | null>(() => {
-        const done = takeImportResult();
-        if (!done) return null;
-        return `رجّعت ${ar(done.restored)} حاجة من الملف. الباقي زي ما هو.`;
-    });
-    const [audio, setAudio] = React.useState(() => readPrayerAudio());
-    const saveAudio = (next: typeof audio) => {
-        setAudio(next);
-        writePrayerAudio(next);
-    };
-    const updateAudio = saveAudio;
-    const preview = useAudioPreview();
-    const testAudio = (volume: number) => {
-        preview.toggle(adhanById(audio.muezzin).url, volume);
-    };
     const now = useNow();
     const { settings, update } = useSettings();
     const tz = settingsZone(settings);
@@ -57,68 +39,6 @@ export default function Prayer() {
 
     return (
         <>
-            <Card>
-                <CardTitle>{t('الإعدادات')}</CardTitle>
-                <Field label={t('اللغة')}>
-                    <select value={settings.lang} onChange={(event) => update({ lang: event.target.value === 'en' ? 'en' : 'ar' })}>
-                        <option value="ar">{t('العربية')}</option>
-                        <option value="en">English</option>
-                    </select>
-                </Field>
-                <Field label={t('المظهر')}>
-                    <select value={settings.theme} onChange={(event) => update({ theme: event.target.value === 'dark' ? 'dark' : 'light' })}>
-                        <option value="light">{t('فاتح')}</option>
-                        <option value="dark">{t('غامق')}</option>
-                    </select>
-                </Field>
-                <Note>{t('النصوص الدينية زي القرآن والتفسير والأذكار والأدعية بتفضل عربي في اللغتين.')}</Note>
-            </Card>
-
-            <Card>
-                <CardTitle>{t('نسخة احتياطية')}</CardTitle>
-                <p className="deen-qibla-lead">
-                    {t('الخاتمة والعلامة والتسبيح والإعدادات كلها متخزنة على تليفونك، مش على سيرفر. نزّل نسخة في ملف، وارجعها على أي تليفون تاني.')}
-                </p>
-                <div className="deen-backup-actions">
-                    <button
-                        type="button"
-                        className="deen-button"
-                        onClick={() => {
-                            const out = exportBackup();
-                            setBackupMessage(`نزّلت ملف اسمه ${out.name} وفيه ${ar(out.count)} حاجة. احفظه في مكان تلاقيه.`);
-                        }}
-                    >
-                        {t('نزّل نسخة')}
-                    </button>
-                    <button type="button" className="deen-button is-quiet" onClick={() => backupInput.current?.click()}>
-                        {t('استرجع من ملف')}
-                    </button>
-                </div>
-                <input
-                    ref={backupInput}
-                    type="file"
-                    accept="application/json,.json"
-                    hidden
-                    onChange={async (event) => {
-                        const file = event.target.files?.[0];
-                        event.target.value = '';
-                        if (!file) return;
-                        const result = await importBackup(file);
-                        if (result.failed) {
-                            setBackupMessage('الملف مش مقروء، وبياناتك زي ما هي. جرّب ملف تاني.');
-                            return;
-                        }
-                        if (!result.restored) {
-                            setBackupMessage('الملف مفيهوش حاجة التطبيق يعرفها، وبياناتك زي ما هي.');
-                            return;
-                        }
-                        setBackupMessage('برجّع البيانات دلوقتي…');
-                    }}
-                />
-                <div aria-live="polite">{backupMessage ? <Note>{backupMessage}</Note> : null}</div>
-                <Note>{t('الصوت اللي نزّلته مش جوه الملف. تقدر تنزّله تاني من شاشة الاستماع.')}</Note>
-            </Card>
-
             <Card>
                 <CardTitle hint={settings.cityId === 'current' ? t('بتوقيت جهازك') : t('بتوقيت المدينة')}>{settings.label}</CardTitle>
                 <div className="deen-next-row deen-inline">
@@ -185,72 +105,6 @@ export default function Prayer() {
                     </select>
                 </Field>
                 <Note>{t('الحساب فلكي على جهازك بدون إنترنت، والفارق عن مسجدك قد يكون دقيقة أو دقيقتين.')}</Note>
-            </Card>
-
-            <Card>
-                <CardTitle hint={t('لكل صلاة')}>{t('صوت الصلاة')}</CardTitle>
-                <div className="deen-muezzin" role="group" aria-label={t('اختيار المؤذن')}>
-                    {ADHANS.map((item) => (
-                        <button
-                            key={item.id}
-                            type="button"
-                            className={`deen-muezzin-item${audio.muezzin === item.id ? ' is-current' : ''}`}
-                            aria-pressed={audio.muezzin === item.id}
-                            onClick={() => updateAudio({ ...audio, muezzin: item.id })}
-                        >
-                            <span className="deen-muezzin-name">{item.name}</span>
-                            <span className="deen-muezzin-note">{item.note}</span>
-                        </button>
-                    ))}
-                </div>
-                <div className="deen-audio-head">
-                    <span>{t('الصوت')}</span>
-                    <input
-                        className="deen-audio-volume"
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={5}
-                        value={Math.round(audio.volume * 100)}
-                        onChange={(event) => updateAudio({ ...audio, volume: Number(event.target.value) / 100 })}
-                        aria-label={t('مستوى الصوت')}
-                    />
-                    <span className="deen-audio-pct">{`${ar(Math.round(audio.volume * 100))}%`}</span>
-                </div>
-                <div className="deen-audio-table" role="group" aria-label={t('أصوات الصلوات')}>
-                    <span className="deen-audio-col" />
-                    <span className="deen-audio-col">{t('تذكير')}</span>
-                    <span className="deen-audio-col">{t('أذان')}</span>
-                    <span className="deen-audio-col">{t('دعاء')}</span>
-                    {FIVE.map((key) => (
-                        <React.Fragment key={key}>
-                            <span className="deen-audio-name">{PRAYER_NAMES[key]}</span>
-                            {(['remind', 'adhan', 'dua'] as const).map((kind) => (
-                                <button
-                                    key={kind}
-                                    type="button"
-                                    className={`deen-audio-toggle${audio[kind][key] ? ' is-on' : ''}`}
-                                    aria-pressed={Boolean(audio[kind][key])}
-                                    aria-label={`${kind === 'remind' ? t('تذكير') : kind === 'adhan' ? t('أذان') : t('دعاء')} ${t(PRAYER_NAMES[key])}`}
-                                    onClick={() => updateAudio({ ...audio, [kind]: { ...audio[kind], [key]: !audio[kind][key] } })}
-                                >
-                                    {audio[kind][key] ? '✓' : '—'}
-                                </button>
-                            ))}
-                        </React.Fragment>
-                    ))}
-                </div>
-                <div className="deen-audio-actions">
-                    <button type="button" className="deen-audio-btn" onClick={askNotificationPermission}>
-                        {t('تفعيل الإشعارات')}
-                    </button>
-                    <button type="button" className={`deen-audio-btn is-quiet${preview.playing ? ' is-playing' : ''}`} onClick={() => testAudio(audio.volume)}>
-                        {preview.playing ? t('إيقاف') : t('تجربة الصوت')}
-                    </button>
-                </div>
-                <Note>
-                    {t('التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.')}
-                </Note>
             </Card>
 
             <Link to="/qibla" className="deen-tool deen-tool-wide">

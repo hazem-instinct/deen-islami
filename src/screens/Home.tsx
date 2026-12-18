@@ -9,6 +9,7 @@ import { useNow } from '../lib/useNow';
 import { todayKey, useKhatma, useTasbih, TOTAL_PAGES } from '../lib/store';
 import { LEVELS } from '../data/quiz';
 import { t, t2 } from '../lib/i18n';
+import PrayerAudioCard from '../components/PrayerAudioCard';
 
 export default function Home() {
     const now = useNow();
@@ -106,6 +107,7 @@ export default function Home() {
                 </ul>
             </Card>
 
+            <PrayerAudioCard />
         </>
     );
 }

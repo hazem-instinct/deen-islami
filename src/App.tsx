@@ -14,7 +14,7 @@ import Home from './screens/Home';
 const Prayer = lazy(() => import('./screens/Prayer'));
 const Qibla = lazy(() => import('./screens/Qibla'));
 const Tasbih = lazy(() => import('./screens/Tasbih'));
-const Khatma = lazy(() => import('./screens/Khatma'));
+const KhatmaReader = lazy(() => import('./screens/Mushaf').then((mod) => ({ default: mod.KhatmaReader })));
 const Memorise = lazy(() => import('./screens/Memorise'));
 const Quiz = lazy(() => import('./screens/Quiz'));
 const MushafList = lazy(() => import('./screens/Mushaf').then((mod) => ({ default: mod.MushafList })));
@@ -38,7 +38,7 @@ import Onboarding from './screens/Onboarding';
 
 /** The four places he asked for: home, the Quran, everything else as squares, and settings. */
 const TABS = [
-    { to: '/', label: 'الأساسية', end: true, icon: 'home' },
+    { to: '/', label: 'الرئيسية', end: true, icon: 'home' },
     { to: '/quran', label: 'قرآن', icon: 'book' },
     { to: '/categories', label: 'تصنيفات', icon: 'grid' },
     { to: '/settings', label: 'إعدادات', icon: 'gear' },
@@ -179,7 +179,7 @@ function Shell() {
                             <Route path="/qibla" element={<Qibla />} />
                             <Route path="/tasbih" element={<Tasbih />} />
                             <Route path="/quran" element={<MushafList />} />
-                            <Route path="/khatma" element={<Khatma />} />
+                            <Route path="/khatma" element={<KhatmaReader />} />
                             <Route path="/quran/mushaf" element={<MushafList />} />
                             <Route path="/quran/mushaf/read" element={<MushafRead />} />
                             <Route path="/quran/listen" element={<Listen />} />

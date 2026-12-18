@@ -3,11 +3,19 @@ import { Card, CardTitle, Note } from '../components/ui';
 import { CITIES } from '../data/cities';
 import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
 import { APP_VERSION, useAppUpdate } from '../lib/updates';
+import { ar } from '../lib/format';
+import { exportBackup, importBackup, takeImportResult } from '../lib/backup';
 import { t } from '../lib/i18n';
 
 export default function Settings() {
     const { settings, update } = useSettings();
     const app = useAppUpdate();
+    const backupInput = React.useRef<HTMLInputElement | null>(null);
+    const [backupMessage, setBackupMessage] = React.useState<string | null>(() => {
+        const done = takeImportResult();
+        if (!done) return null;
+        return `رجّعت ${ar(done.restored)} حاجة من الملف. الباقي زي ما هو.`;
+    });
     const [where, setWhere] = React.useState<'idle' | 'asking' | 'no'>('idle');
     const [alerts, setAlerts] = React.useState<string>(() => {
         try {
@@ -127,6 +135,51 @@ export default function Settings() {
                         {t('اسمح بالإشعارات')}
                     </button>
                 ) : null}
+            </Card>
+
+            <Card>
+                <CardTitle>{t('نسخة احتياطية')}</CardTitle>
+                <p className="deen-qibla-lead">
+                    {t('الخاتمة والعلامة والتسبيح والإعدادات كلها متخزنة على تليفونك، مش على سيرفر. نزّل نسخة في ملف، وارجعها على أي تليفون تاني.')}
+                </p>
+                <div className="deen-backup-actions">
+                    <button
+                        type="button"
+                        className="deen-button"
+                        onClick={() => {
+                            const out = exportBackup();
+                            setBackupMessage(`نزّلت ملف اسمه ${out.name} وفيه ${ar(out.count)} حاجة. احفظه في مكان تلاقيه.`);
+                        }}
+                    >
+                        {t('نزّل نسخة')}
+                    </button>
+                    <button type="button" className="deen-button is-quiet" onClick={() => backupInput.current?.click()}>
+                        {t('استرجع من ملف')}
+                    </button>
+                </div>
+                <input
+                    ref={backupInput}
+                    type="file"
+                    accept="application/json,.json"
+                    hidden
+                    onChange={async (event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = '';
+                        if (!file) return;
+                        const result = await importBackup(file);
+                        if (result.failed) {
+                            setBackupMessage('الملف مش مقروء، وبياناتك زي ما هي. جرّب ملف تاني.');
+                            return;
+                        }
+                        if (!result.restored) {
+                            setBackupMessage('الملف مفيهوش حاجة التطبيق يعرفها، وبياناتك زي ما هي.');
+                            return;
+                        }
+                        setBackupMessage('برجّع البيانات دلوقتي…');
+                    }}
+                />
+                <div aria-live="polite">{backupMessage ? <Note>{backupMessage}</Note> : null}</div>
+                <Note>{t('الصوت اللي نزّلته مش جوه الملف. تقدر تنزّله تاني من شاشة الاستماع.')}</Note>
             </Card>
 
             <Card>

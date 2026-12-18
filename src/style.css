@@ -3780,3 +3780,52 @@ html, body { background: #f6f2e8; }
     color: #e9eef2;
     border-color: rgba(255, 255, 255, 0.12);
 }
+/* الخاتمة: the three controls sit under the page, always visible */
+.deen-khatma-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 4px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #14293f;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.deen-khatma-bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1b3550;
+    color: #e9eef2;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+}
+.deen-khatma-bar-item:active { background: #1c7a4a; }
+/* unselected muezzin rows have to read on the navy surface */
+.deen-shell.is-dark .deen-muezzin-item,
+.deen-shell[data-theme='dark'] .deen-muezzin-item {
+    background: #1b3550;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e9eef2;
+}
+.deen-shell.is-dark .deen-muezzin-item .deen-muezzin-name,
+.deen-shell[data-theme='dark'] .deen-muezzin-item .deen-muezzin-name { color: #f3ead1; }
+.deen-shell.is-dark .deen-muezzin-item .deen-muezzin-note,
+.deen-shell[data-theme='dark'] .deen-muezzin-item .deen-muezzin-note { color: #a9bcc9; }
+.deen-shell.is-dark .deen-muezzin-item.is-current,
+.deen-shell[data-theme='dark'] .deen-muezzin-item.is-current {
+    background: #1c7a4a;
+    border-color: #2f9c63;
+    color: #f4f8f4;
+}
+.deen-shell.is-dark .deen-muezzin-item.is-current .deen-muezzin-name,
+.deen-shell[data-theme='dark'] .deen-muezzin-item.is-current .deen-muezzin-name { color: #ffffff; }
+.deen-shell.is-dark .deen-muezzin-item.is-current .deen-muezzin-note,
+.deen-shell[data-theme='dark'] .deen-muezzin-item.is-current .deen-muezzin-note { color: #d8ecdd; }

@@ -151,11 +151,13 @@ const nextVerse = (s: number, a: number): [number, number] | null => {
 };
 
 const BOOKMARK_KEY = 'deen.mushaf.bookmark.v1';
+/** الخاتمة has its own bookmark; the two readers never read or write each other's. */
+const KHATMA_BOOKMARK_KEY = 'deen.khatma.bookmark.v1';
 const LIGHT_KEY = 'deen.mushaf.light.v1';
 
-const readBookmark = (): number | null => {
+const readBookmark = (key: string = BOOKMARK_KEY): number | null => {
     try {
-        const raw = window.localStorage.getItem(BOOKMARK_KEY);
+        const raw = window.localStorage.getItem(key);
         const page = raw ? Number(raw) : NaN;
         return Number.isFinite(page) && page >= 1 && page <= TOTAL_PAGES ? page : null;
     } catch {
@@ -177,9 +179,14 @@ const BandOrnament = () => (
     </svg>
 );
 
-export function MushafRead() {
+export function MushafRead({ mode = 'mushaf' }: { mode?: 'mushaf' | 'khatma' }) {
     const { value, update } = useMushaf();
     const [page, setPage] = useState(() => {
+        if (mode === 'khatma') {
+            const saved = Number(window.localStorage.getItem('deen.khatma.v1') ? JSON.parse(window.localStorage.getItem('deen.khatma.v1') as string).pages : 1);
+            const n = Number.isFinite(saved) && saved >= 1 && saved <= TOTAL_PAGES ? saved : 1;
+            return n;
+        }
         try {
             const wanted = window.sessionStorage.getItem('deen-open-page');
             if (wanted) {
@@ -206,7 +213,7 @@ export function MushafRead() {
     const [error, setError] = useState<string | null>(null);
     const [sheet, setSheet] = useState<null | 'actions' | 'reciters' | 'juz' | 'pages'>(null);
     const [tajweed, setTajweed] = useState<string[][] | null>(null);
-    const [bookmark, setBookmark] = useState<number | null>(() => readBookmark());
+    const [bookmark, setBookmark] = useState<number | null>(() => readBookmark(mode === 'khatma' ? KHATMA_BOOKMARK_KEY : BOOKMARK_KEY));
     const [light, setLight] = useState<number>(() => {
         try {
             const raw = window.localStorage.getItem(LIGHT_KEY);
@@ -222,7 +229,7 @@ export function MushafRead() {
     const [rules, setRules] = useState<{ h: number; y: number } | null>(null);
     const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
     const [marker, setMarker] = useState(false);
-    const [bar, setBar] = useState(false);
+    const [bar, setBar] = useState(mode === 'khatma');
     const khatma = useKhatma();
     // the same store the Home card reads, so the two can never disagree
     const khatmaRead = Math.min(TOTAL_PAGES, Math.max(0, khatma.value.pages));
@@ -277,6 +284,7 @@ export function MushafRead() {
     );
 
     useEffect(() => {
+        if (mode === 'khatma') return;
         const start = verses[0];
         if (!start) return;
         if (value.surah !== start.s || value.ayah !== start.a) update({ surah: start.s, ayah: start.a });
@@ -372,7 +380,8 @@ export function MushafRead() {
         const first = verses[0];
         if (!first) return;
         setSpot({ s: first.s, a: first.a });
-        update({ surah: first.s, ayah: first.a });
+        if (mode === 'khatma') khatma.update({ pages: page });
+        else update({ surah: first.s, ayah: first.a });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page, verses]);
 
@@ -386,7 +395,8 @@ export function MushafRead() {
     const playVerse = async (s: number, a: number, reciterId: string) => {
         if (!playingRef.current) return;
         setSpot({ s, a });
-        update({ surah: s, ayah: a, reciter: reciterId });
+        if (mode === 'khatma') update({ reciter: reciterId });
+        else update({ surah: s, ayah: a, reciter: reciterId });
         try {
             const url = await loadAyah(reciterById(reciterId).folder, s, a);
             if (!playingRef.current) return;
@@ -446,7 +456,7 @@ export function MushafRead() {
 
     const saveBookmark = () => {
         try {
-            window.localStorage.setItem(BOOKMARK_KEY, String(page));
+            window.localStorage.setItem(mode === 'khatma' ? KHATMA_BOOKMARK_KEY : BOOKMARK_KEY, String(page));
         } catch {
             /* private mode */
         }
@@ -701,6 +711,26 @@ export function MushafRead() {
         );
     });
 
+    const khatmaTools: { label: string; icon: string; onClick: () => void }[] = [
+        {
+            label: t('انتقال إلى صفحة الخاتمة'),
+            icon: 'khatma',
+            onClick: () => {
+                goToPage(Math.min(TOTAL_PAGES, Math.max(1, khatma.value.pages)));
+                setSheet(null);
+            },
+        },
+        { label: t('حفظ علامة الخاتمة'), icon: 'bookmark', onClick: saveBookmark },
+        {
+            label: t('قرأت'),
+            icon: 'check',
+            onClick: () => {
+                khatma.markRead(page);
+                setSheet(null);
+            },
+        },
+    ];
+
     const tools: { label: string; icon: string; onClick: () => void }[] = [
         { label: t('بحث'), icon: 'search', onClick: () => window.location.assign('#/quran/mushaf') },
         { label: t('حفظ علامة'), icon: 'bookmark', onClick: saveBookmark },
@@ -741,7 +771,11 @@ export function MushafRead() {
             },
         },
     ];
-    if (!hifz) {
+    if (mode === 'khatma') {
+        tools.length = 0;
+        tools.push(...khatmaTools);
+    }
+    if (!hifz && mode !== 'khatma') {
         tools.push({
             label: t('تسميع'),
             icon: 'hifz',
@@ -925,6 +959,17 @@ export function MushafRead() {
                     : `${t('قريت')} ${ar(khatmaRead)} ${t('من')} ${ar(TOTAL_PAGES)} ${t('صفحة · فاضل')} ${ar(khatmaLeft)}`}
             </p>
 
+            {mode === 'khatma' ? (
+                <div className="deen-khatma-bar">
+                    {khatmaTools.map((tool) => (
+                        <button key={tool.label} type="button" className="deen-khatma-bar-item" onClick={tool.onClick}>
+                            <ToolIcon name={tool.icon} />
+                            <span>{tool.label}</span>
+                        </button>
+                    ))}
+                </div>
+            ) : null}
+
             <div className="deen-bottom" hidden={!bar}>
                 <div className="deen-tools">
                     {tools.map((tool) => (
@@ -1080,4 +1125,9 @@ function ToolIcon({ name }: { name: string }) {
             </g>
         </svg>
     );
+}
+
+/** الخاتمة reader: the same page renderer, with its own position and its own three controls. */
+export function KhatmaReader() {
+    return <MushafRead mode="khatma" />;
 }
