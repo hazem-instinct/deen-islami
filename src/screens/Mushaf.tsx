@@ -30,8 +30,6 @@ export function MushafList() {
 
     return (
         <>
-            <RouteTabs items={QURAN_TABS} />
-
             <Card className="deen-resume">
                 <p className="deen-next-label">{t('متابعة القراءة')}</p>
                 <p className="deen-resume-line">

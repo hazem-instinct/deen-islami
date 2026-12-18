@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from '../shim';
 import { Card, CardTitle, Note } from '../components/ui';
-import { ar, percentText } from '../lib/format';
-import { TOTAL_PAGES, todayKey, useKhatma, useMushaf } from '../lib/store';
+import { ar } from '../lib/format';
+import { TOTAL_PAGES, useKhatma } from '../lib/store';
 import { t } from '../lib/i18n';
 
 const BOOKMARK_KEY = 'deen.mushaf.bookmark.v1';
@@ -12,11 +12,8 @@ const BOOKMARK_KEY = 'deen.mushaf.bookmark.v1';
  *  action as «قرأت» inside the reader, so the count moves the same way). */
 export default function Khatma() {
     const { value, update, markRead, saved } = useKhatma();
-    const mushaf = useMushaf();
     const ephemeral = (saved as { status?: string }).status === 'memory' || saved.ready === false;
     const pages = Math.min(TOTAL_PAGES, Math.max(0, value.pages));
-    const remaining = TOTAL_PAGES - pages;
-    const todayPages = value.day === todayKey() ? value.todayPages : 0;
     const next = Math.min(TOTAL_PAGES, pages + 1);
     const [savedMark, setSavedMark] = React.useState(false);
 
@@ -44,19 +41,10 @@ export default function Khatma() {
             <Card className="deen-khatma">
                 <p className="deen-next-label">{t('آخر صفحة وقفت عندها')}</p>
                 <p className="deen-khatma-percent">{ar(pages)}</p>
-                <div className="deen-bar deen-bar-tall">
-                    <span style={{ width: `${(pages / TOTAL_PAGES) * 100}%` }} />
-                </div>
-                <p className="deen-next-count">
-                    {percentText(pages, TOTAL_PAGES)} · {ar(todayPages)} {t('صفحة النهاردة')} · {ar(remaining)} {t('صفحة باقية')}
-                </p>
-                <p className="deen-next-count">
-                    {`${t('السورة')} ${ar(mushaf.value.surah)} · ${t('الآية')} ${ar(mushaf.value.ayah)}`}
-                </p>
             </Card>
 
             <Card>
-                <CardTitle hint={`${ar(pages)} / ${ar(TOTAL_PAGES)}`}>{t('الخاتمة')}</CardTitle>
+                <CardTitle>{t('الخاتمة')}</CardTitle>
                 <div className="deen-khatma-actions">
                     <button type="button" className="deen-button" onClick={saveMark}>
                         {savedMark ? t('اتحفظت ✓') : t('حفظ علامة الخاتمة')}

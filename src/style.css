@@ -3755,3 +3755,28 @@ html, body { background: #f6f2e8; }
     border-color: #1c7a4a;
     color: #f4f8f4;
 }
+/* the surah list has to read on the navy surface too */
+.deen-shell.is-dark .deen-surah,
+.deen-shell[data-theme='dark'] .deen-surah {
+    background: transparent;
+    color: #e9eef2;
+}
+.deen-shell.is-dark .deen-surah-name,
+.deen-shell[data-theme='dark'] .deen-surah-name { color: #f3ead1; }
+.deen-shell.is-dark .deen-surah-count,
+.deen-shell[data-theme='dark'] .deen-surah-count { color: #a9bcc9; }
+.deen-shell.is-dark .deen-surah-number,
+.deen-shell[data-theme='dark'] .deen-surah-number {
+    background: #1d3a52;
+    color: #b7f0cd;
+}
+.deen-shell.is-dark .deen-surah.is-current,
+.deen-shell[data-theme='dark'] .deen-surah.is-current {
+    background: rgba(28, 122, 74, 0.28);
+}
+.deen-shell.is-dark .deen-search,
+.deen-shell[data-theme='dark'] .deen-search {
+    background: #0f2233;
+    color: #e9eef2;
+    border-color: rgba(255, 255, 255, 0.12);
+}
