@@ -5,6 +5,7 @@ import { t } from '../lib/i18n';
 import { ar } from '../lib/format';
 import { BOOKS, IBNKATHIR, SECTIONS, bookById, booksOf, sectionName, type SectionId } from '../data/library';
 import { collectionById } from '../lib/hadith';
+import { OFFLINE_TEXT, isOffline } from '../lib/net';
 
 type SurahMeta = { s: number; n: string; c: number; t: number };
 type TafsirFile = { surah: number; name: string; ayahs: { a: number; paras: string[] }[] };
@@ -125,7 +126,7 @@ export function LibraryList() {
                                     </Link>
                                     {book.readAt ? (
                                         <a className="deen-bookcard-out" href={book.readAt.url} target="_blank" rel="noopener noreferrer">
-                                            {t(book.readAt.label)}
+                                            {isOffline() ? `${t(book.readAt.label)} · ${t(OFFLINE_TEXT)}` : t(book.readAt.label)}
                                         </a>
                                     ) : null}
                                 </>

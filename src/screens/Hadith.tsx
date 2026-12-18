@@ -268,6 +268,32 @@ export function HadithRead() {
 
     React.useEffect(() => load(), [load]);
 
+    // inside the app the text ships in the package, so it loads by itself with no connection;
+    // on the web the same button still fetches it, because the file is not on the device yet
+    React.useEffect(() => {
+        const native = typeof window !== 'undefined' && Boolean((window as unknown as { NasayemAndroid?: unknown }).NasayemAndroid);
+        if (!native) return;
+        if (!collectionById(id)?.file) return;
+        let alive = true;
+        void read(id).then(async (list) => {
+            if (!alive) return;
+            if (list && list.length) {
+                setHadiths(list);
+                return;
+            }
+            try {
+                await download(id);
+                const loaded = await read(id);
+                if (alive && loaded && loaded.length) setHadiths(loaded);
+            } catch {
+                /* the download card stays, with its own message */
+            }
+        });
+        return () => {
+            alive = false;
+        };
+    }, [id]);
+
     const fetch = async () => {
         if (fetching) return;
         setFetching(true);

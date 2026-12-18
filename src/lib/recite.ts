@@ -291,7 +291,13 @@ export function useRecitation(verse: string) {
             }
             closed = true;
             clearTimer();
-            setState({ status: 'failed', message: 'التعرف على الكلام وقف. جرّب تاني، أو استخدم «سجّل صوتك» واسمع نفسك.' });
+            setState({
+                status: 'failed',
+                message:
+                    typeof navigator !== 'undefined' && navigator.onLine === false
+                        ? 'لا يوجد اتصال إنترنت'
+                        : 'التعرف على الكلام وقف. جرّب تاني، أو استخدم «سجّل صوتك» واسمع نفسك.',
+            });
         };
         next.onend = () => close(heard.current);
         recognition.current = next;
