@@ -909,7 +909,7 @@ export function MushafRead({ mode = 'mushaf' }: { mode?: 'mushaf' | 'khatma' }) 
                                 ) : null}
                                 {tafsir.status === 'ready' ? <p className="deen-tafsir-body">{tafsir.text}</p> : null}
                             </div>
-                            <p className="deen-tafsir-src">{t('التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عبر Quran.com')}</p>
+                            <p className="deen-tafsir-src">{t('التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عبر Quran.com وalquran.cloud')}</p>
                         </div>
                     ) : null}
                     {marker ? (
