@@ -78,6 +78,13 @@ function TileIcon({ name }: { name: string }) {
                 <path d="M12 16.6h.01" {...common} />
             </>
         ),
+        khatma: (
+            <>
+                <path d="M5 5.5h5.5A1.5 1.5 0 0 1 12 7v12a2 2 0 0 0-2-2H5z" {...common} />
+                <path d="M19 5.5h-5.5A1.5 1.5 0 0 0 12 7v12a2 2 0 0 1 2-2h5z" {...common} />
+                <path d="M9.4 9.5h1.6M13 9.5h1.6" {...common} />
+            </>
+        ),
         mushaf: (
             <>
                 <path d="M5 5.5h5.5A1.5 1.5 0 0 1 12 7v12a2 2 0 0 0-2-2H5z" {...common} />
@@ -95,6 +102,7 @@ function TileIcon({ name }: { name: string }) {
 /** Everything that is not one of the four tabs, as squares. The order is the order he asked
  *  for: worship first, then reading, then the tools. */
 const TILES: Tile[] = [
+    { to: '/khatma', name: 'الخاتمة', hint: 'آخر صفحة وقفت عندها', icon: 'khatma' },
     { to: '/salah', name: 'الصلاة', hint: 'المواقيت والقبلة', icon: 'salah' },
     { to: '/tasbih', name: 'التسبيح', hint: 'عدّاد الأذكار', icon: 'tasbih' },
     { to: '/prophets', name: 'قصص الأنبياء', hint: '٢٥ نبيًا بنص وصوت', icon: 'prophets' },

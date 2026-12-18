@@ -178,7 +178,8 @@ function Shell() {
                             <Route path="/ask" element={<Ask />} />
                             <Route path="/qibla" element={<Qibla />} />
                             <Route path="/tasbih" element={<Tasbih />} />
-                            <Route path="/quran" element={<Khatma />} />
+                            <Route path="/quran" element={<MushafList />} />
+                            <Route path="/khatma" element={<Khatma />} />
                             <Route path="/quran/mushaf" element={<MushafList />} />
                             <Route path="/quran/mushaf/read" element={<MushafRead />} />
                             <Route path="/quran/listen" element={<Listen />} />

@@ -116,7 +116,7 @@ export default function Home() {
                     <span className="deen-tool-name">{t('التسبيح')}</span>
                     <span className="deen-tool-value">{ar(tasbih.value.count)} {t2('تسبيحة', 'counts')}</span>
                 </Link>
-                <Link to="/quran" className="deen-tool">
+                <Link to="/khatma" className="deen-tool">
                     <span className="deen-tool-name">{t('الخاتمة')}</span>
                     <span className="deen-tool-value">{percentText(khatma.value.pages, TOTAL_PAGES)} {t2('من المصحف', 'of the mushaf')}</span>
                 </Link>

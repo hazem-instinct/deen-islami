@@ -3731,3 +3731,27 @@ html, body { background: #f6f2e8; }
 .deen-shell.is-dark .deen-welcome-lead { color: #b9c6cf; }
 .deen-welcome-skip { font-size: 13.5px; }
 .deen-shell.is-dark .deen-welcome-skip { color: #a9bcc9; }
+.deen-khatma-actions { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 6px; }
+.deen-khatma-actions .deen-button { width: 100%; text-align: center; text-decoration: none; }
+.deen-khatma-actions .deen-button,
+.deen-khatma-actions a.deen-button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid #2f6b5e;
+    background: transparent;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: none;
+}
+.deen-khatma-actions .deen-button:first-child {
+    background: #1c7a4a;
+    border-color: #1c7a4a;
+    color: #f4f8f4;
+}
