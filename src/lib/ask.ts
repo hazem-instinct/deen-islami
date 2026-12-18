@@ -123,6 +123,23 @@ export function queryWords(question: string) {
     return queryPairs(question).map((pair) => pair.key);
 }
 
+/** Words the Quran uses for the same subject the question asks about.
+ *
+ * They are never required: they lift the verse that actually speaks about the subject above one
+ * that only happens to share a word with the question. «الصلاة في السفر» must reach ٤:١٠١
+ * (تقصروا من الصلاة) and not stop at the ablution verse that also says سفر. */
+const RELATED: Record<string, string[]> = {
+    'سفر': ['قصر', 'تقصروا', 'مسافر', 'يسافر', 'ضربتم'],
+    'صلاه': ['اقيموا', 'يقيمون', 'حافظوا', 'قصر', 'تقصروا'],
+    'غيبه': ['يغتب', 'يغتاب', 'اغتاب', 'المغتاب'],
+    'زكاه': ['زكوا', 'يتزكي', 'الزكوه'],
+    'صوم': ['صيام', 'يصوموا', 'الصيام'],
+    'حج': ['البيت', 'مكه', 'الحج'],
+    'والدين': ['ابوا', 'الاب', 'ام'],
+    'يتيم': ['اليتامي', 'يتامي'],
+    'خمر': ['الخمر', 'يسر', 'الميسر'],
+};
+
 /** The ayat that share the most (and the rarest) words with the question. */
 export function searchQuran(question: string, limit = 6): AyahHit[] {
     const words = queryWords(question);
@@ -132,9 +149,20 @@ export function searchQuran(question: string, limit = 6): AyahHit[] {
     const pairs = queryPairs(question);
     if (!index) index = buildIndex();
     const { tokens, df, total } = index;
-    const idf = new Map(words.map((word) => [word, Math.log(1 + total / (1 + (df.get(word) ?? 0)))]));
+    const idf = (word: string) => Math.log(1 + total / (1 + (df.get(word) ?? 0)));
+    const questionWeight = new Map(words.map((word) => [word, idf(word)]));
 
-    const hits: { at: number; score: number; matched: string[] }[] = [];
+    /* The subject's other names in the Quran, from the question's own words only. */
+    const related = new Map<string, number>();
+    for (const word of words) {
+        for (const extra of RELATED[word] ?? []) {
+            const key = bare(normalizeArabic(extra));
+            if (!key || words.includes(key) || related.has(key)) continue;
+            related.set(key, idf(key) * 0.5);
+        }
+    }
+
+    const hits: { at: number; score: number; matched: string[]; relatedHits: number }[] = [];
     let at = 0;
     for (const surah of SURAHS) {
         for (let a = 0; a < surah.ayahs.length; a += 1) {
@@ -144,30 +172,43 @@ export function searchQuran(question: string, limit = 6): AyahHit[] {
             const matched: string[] = [];
             for (const word of words) {
                 if (set.has(word)) {
-                    score += idf.get(word) ?? 0;
+                    score += questionWeight.get(word) ?? 0;
                     matched.push(word);
                 }
             }
-            if (score <= 0) continue;
-            if (words.length) {
-                const plainWords = normalizeArabic(surah.ayahs[a]).split(' ').filter(Boolean);
-                const byKey = new Map<string, Set<string>>();
-                for (const item of plainWords) {
-                    const k = bare(item);
-                    if (!byKey.has(k)) byKey.set(k, new Set());
-                    byKey.get(k)?.add(tail(item));
+            let relatedHits = 0;
+            for (const [word, weight] of related) {
+                if (set.has(word)) {
+                    score += weight;
+                    relatedHits += 1;
                 }
-                const ok = pairs.every((pair) => {
-                    const endings = byKey.get(pair.key);
-                    return Boolean(endings && endings.has(pair.tail));
-                });
-                if (!ok) continue;
             }
-            hits.push({ at, score, matched });
+            if (score <= 0) continue;
+
+            const plainWords = normalizeArabic(surah.ayahs[a]).split(' ').filter(Boolean);
+            const byKey = new Map<string, Set<string>>();
+            for (const item of plainWords) {
+                const k = bare(item);
+                if (!byKey.has(k)) byKey.set(k, new Set());
+                byKey.get(k)?.add(tail(item));
+            }
+            const missing = pairs.filter((pair) => {
+                const endings = byKey.get(pair.key);
+                return !(endings && endings.has(pair.tail));
+            });
+            if (missing.length === 0) {
+                hits.push({ at, score, matched, relatedHits });
+                continue;
+            }
+            /* One word of the question may be carried by the subject's other name, but only when
+               the verse does speak about it: no match at all stays a look-alike and is dropped. */
+            if (relatedHits && (matched.length || words.length === 1) && missing.length <= 1) {
+                hits.push({ at, score, matched, relatedHits });
+            }
         }
     }
-    // more of the question's words first, then the rarer ones
-    hits.sort((a, b) => b.matched.length - a.matched.length || b.score - a.score);
+    // the verse that covers the most of the question, weighted, comes first
+    hits.sort((a, b) => b.score - a.score || b.matched.length - a.matched.length || a.at - b.at);
     return hits.slice(0, limit).map(({ at: position, score, matched }) => {
         let left = position - 1;
         for (const surah of SURAHS) {

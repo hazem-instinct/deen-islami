@@ -11,8 +11,8 @@
 const MODEL = 'gemini-3.5-flash-lite';
 const ALLOWED_ORIGIN = 'https://hazem-instinct.github.io';
 const MAX_QUESTION = 400;
-const MAX_PASSAGES = 8;
-const MAX_PASSAGE_CHARS = 900;
+const MAX_PASSAGES = 6;
+const MAX_PASSAGE_CHARS = 600;
 
 const hits = new Map();
 
@@ -35,7 +35,14 @@ const cors = {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' } });
 
-/** Every sentence must name a passage that was actually sent. */
+/** Only what could be wrong is checked: a quote, an attribution, or a reference number.
+ *
+ * The explanation itself is the model's own wording and stays, even with no number on it. A
+ * sentence that quotes Quran or hadith, names a collection, a scholar or a school, or carries a
+ * reference number must point at a passage that was actually sent; a plain sentence of meaning
+ * passes as it is. */
+const RISKY = /[\uFD3F\uFD3E«»\u201C\u201D]|قال رسول الله|قال النبي|روى|رواه|صحيح البخاري|صحيح مسلم|سنن أبي داود|الترمذي|النسائي|ابن ماجه|الحنفية|المالكية|الشافعية|الحنابلة|المذهب|إجماع|\d+\s*:\s*\d+/;
+
 function validate(answer, passages) {
     const count = passages.length;
     const sentences = answer
@@ -46,8 +53,14 @@ function validate(answer, passages) {
     const dropped = [];
     for (const sentence of sentences) {
         const refs = [...sentence.matchAll(/\[(\d{1,2})\]/g)].map((match) => Number(match[1]));
-        if (refs.length && refs.every((n) => n >= 1 && n <= count)) kept.push(sentence);
-        else dropped.push(sentence);
+        if (refs.length) {
+            if (refs.every((n) => n >= 1 && n <= count)) kept.push(sentence);
+            else dropped.push(sentence);
+        } else if (RISKY.test(sentence)) {
+            dropped.push(sentence);
+        } else {
+            kept.push(sentence);
+        }
     }
     return { kept, dropped };
 }
@@ -58,14 +71,18 @@ function prompt(question, passages) {
         .join('\n\n');
     return `أنت مساعد داخل تطبيق إسلامي اسمه نسائم. جاوب سؤال المستخدم بالعربي المصري البسيط.
 
-قواعد صارمة:
-- جاوب من المقاطع اللي تحت بس. ممنوع أي معلومة من عندك.
-- ابدأ بسطر مباشر يجاوب السؤال (مثال: «نعم، الربا حرام»).
-- بعد السطر المباشر اشرح الحكمة أو المعنى اللي في المقاطع بأسلوبك، بردو من غير زيادة عليهم.
-- كل جملة لازم تنتهي برقم المقطع اللي جاية منه بين قوسين مربعين، زي [1] أو [2].
-- لو المقاطع مش كافية للجواب، اكتب بالحرف: مفيش مصدر كافٍ.
-- ممنوع تأليف حديث أو آية أو قول مذهب مش موجود في المقاطع.
-- متكتبش أي ترجمة إنجليزي.
+الطريقة:
+- أول سطر: جواب مباشر صريح على السؤال، من غير أي رقم ومن غير مقدمة. مثال: «نعم، الربا حرام في الإسلام».
+- ممنوع أي تحية أو ترحيب أو مقدمة زي «أهلاً بيك» أو «يسعدني» أو «في تطبيق نسائم». ابدأ بالجواب نفسه.
+- متضيفش تشديد أو مبالغة مش في المقاطع (زي «تماماً»، «قطعاً»، «بلا شك»، «من أخطر»). قول الحكم زي ما هو.
+- بعد كده اشرح بأسلوبك إنت: الحكمة والمعنى اللي فهمته من المقاطع، في ٢ إلى ٤ جمل قصيرة.
+- متكررش نص المقاطع ومتنقلش آية أو حديث حرفياً؛ إنت بتشرح المعنى بكلامك.
+
+القواعد:
+- كل معلومة جاية من مقطع لازم ينتهي مكانها برقم المقطع بين قوسين مربعين، زي [1]. مش لازم كل جملة تاخد رقم، بس أي معلومة منسوبة للمقاطع تاخد رقمها.
+- ممنوع أي معلومة عن آية أو حديث أو قول مذهب أو عالم مش موجود في المقاطع.
+- لو المقاطع مش كافية للجواب، اكتب بالحرف في أول سطر: مفيش مصدر كافٍ.
+- متكتبش أي ترجمة إنجليزي، ومتكتبش مصادر في آخر الكلام.
 
 السؤال: ${question}
 
@@ -110,7 +127,7 @@ export default {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ role: 'user', parts: [{ text: prompt(question, passages) }] }],
-                        generationConfig: { temperature: 0.3, maxOutputTokens: 500 },
+                        generationConfig: { temperature: 0.35, maxOutputTokens: 320 },
                     }),
                 },
             );

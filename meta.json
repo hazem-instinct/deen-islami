@@ -945,7 +945,7 @@
       "format": "esm"
     },
     "src/lib/ask.ts": {
-      "bytes": 7733,
+      "bytes": 9840,
       "imports": [
         {
           "path": "src/data/index.ts",
@@ -1539,10 +1539,10 @@
     }
   },
   "outputs": {
-    "chunk-UKL4VBLI.js": {
+    "chunk-OM53NXU3.js": {
       "imports": [
         {
-          "path": "chunk-RJDMHLQ4.js",
+          "path": "chunk-XJYCFSJC.js",
           "kind": "import-statement"
         },
         {
@@ -1696,7 +1696,7 @@
       },
       "bytes": 2537
     },
-    "chunk-ZP56LMF7.js": {
+    "chunk-MTZYV3JU.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1733,10 +1733,10 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 10925
+          "bytesInOutput": 10927
         },
         "src/lib/ask.ts": {
-          "bytesInOutput": 3287
+          "bytesInOutput": 4827
         },
         "src/lib/hadithSearch.ts": {
           "bytesInOutput": 1295
@@ -1754,7 +1754,7 @@
           "bytesInOutput": 673
         }
       },
-      "bytes": 20988
+      "bytes": 22530
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1920,7 +1920,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-RJDMHLQ4.js",
+          "path": "chunk-XJYCFSJC.js",
           "kind": "import-statement"
         },
         {
@@ -2004,7 +2004,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-ZP56LMF7.js",
+          "path": "chunk-MTZYV3JU.js",
           "kind": "dynamic-import"
         },
         {
@@ -2044,7 +2044,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-UKL4VBLI.js",
+          "path": "chunk-OM53NXU3.js",
           "kind": "dynamic-import"
         },
         {
@@ -2093,7 +2093,7 @@
       },
       "bytes": 33699
     },
-    "chunk-RJDMHLQ4.js": {
+    "chunk-XJYCFSJC.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
