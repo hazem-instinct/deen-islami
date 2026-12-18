@@ -30,5 +30,11 @@ const walk = (name) => {
 
 walk('main.js');
 const list = [...seen].map((file) => `./${file}`).sort();
+const lazy = Object.keys(outputs)
+    .map((path) => path.split('/').pop())
+    .filter((file) => file.startsWith('chunk-') && !seen.has(file))
+    .sort()
+    .map((file) => `./${file}`);
 writeFileSync(join(dir, 'chunks.json'), `${JSON.stringify(list, null, 2)}\n`);
-console.log(`chunks.json: ${list.length} entry chunks`);
+writeFileSync(join(dir, 'chunks-lazy.json'), `${JSON.stringify(lazy, null, 2)}\n`);
+console.log(`chunks.json: ${list.length} entry chunks · chunks-lazy.json: ${lazy.length} screen chunks`);

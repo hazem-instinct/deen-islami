@@ -1,4 +1,4 @@
-const VERSION = 'v166';
+const VERSION = 'v167';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -31,6 +31,24 @@ self.addEventListener('install', (event) => {
     );
 });
 
+/** Fetches every lazily loaded screen right after the app is up, so the mushaf and the other
+ *  screens work with no internet even if he never opened them while connected. */
+function warmLazyChunks() {
+    fetch('./chunks-lazy.json', { cache: 'no-cache' })
+        .then((response) => (response.ok ? response.json() : []))
+        .then((list) => {
+            if (!Array.isArray(list) || !list.length) return;
+            return caches.open(CACHE).then((cache) =>
+                Promise.all(
+                    list.map((file) =>
+                        cache.match(file, { ignoreSearch: true }).then((hit) => (hit ? undefined : cache.add(file).catch(() => undefined))),
+                    ),
+                ),
+            );
+        })
+        .catch(() => undefined);
+}
+
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches
@@ -42,7 +60,11 @@ self.addEventListener('activate', (event) => {
                         .map((key) => caches.delete(key)),
                 ),
             )
-            .then(() => self.clients.claim()),
+            .then(() => self.clients.claim())
+            .then(() => {
+                // a short delay keeps the first paint free of the extra fetches
+                setTimeout(warmLazyChunks, 4000);
+            }),
     );
 });
 

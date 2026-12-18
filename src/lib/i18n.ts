@@ -221,7 +221,7 @@ const EN: Record<string, string> = {
     'إيقاف': "Stop",
     'تجربة الصوت': "Try the sound",
     'افتح في المتصفح': "Open in the browser",
-    'التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.': "The reminder comes a quarter of an hour before the adhan in the phone's Arabic voice, then the adhan, then Sheikh El-Shaarawi's dua after it. Sound plays while the app is open or in the background; if the app is closed it will not play, and you get a notification when notifications are on.",    'بوصلة معايرة يدويًا': "Manually calibrated compass",
+    'التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت بيتشغّل والتطبيق مفتوح قدامك؛ ولو قفلت الشاشة أو قفلت التطبيق، المتصفح ممكن يوقف الصوت — الإشعار بيفضل ييجي لو الإشعارات مفعّلة.': "The reminder comes a quarter of an hour before the adhan in the phone's Arabic voice, then the adhan, then Sheikh El-Shaarawi's dua after it. Sound plays while the app is open in front of you; if you lock the screen or close the app the browser may stop it — notifications still arrive when they are enabled.",    'بوصلة معايرة يدويًا': "Manually calibrated compass",
     'الحساس شغال، بس مش بيقول الشمال — عايرها من هنا': "The sensor works but it does not say where north is — calibrate it here",
     'مفيش قراية من الحساسات — جرّب الخطوات دي': "No readings from the sensors — try these steps",
     'سامسونج إنترنت': "Samsung Internet",
