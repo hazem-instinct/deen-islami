@@ -10,6 +10,7 @@ import { TOTAL_PAGES, useKhatma, useMushaf } from '../lib/store';
 import pageStarts from '../data/quranPages.json';
 import { checkRecitation, tokenize, useListen, wordsMatch, type CheckResult } from '../lib/recite';
 import { t } from '../lib/i18n';
+import { OFFLINE_TEXT, isOffline } from '../lib/net';
 
 const normalize = (text: string) =>
     text
@@ -905,7 +906,7 @@ export function MushafRead({ mode = 'mushaf' }: { mode?: 'mushaf' | 'khatma' }) 
                             <div className="deen-tafsir-scroll">
                                 {tafsir.status === 'loading' ? <p className="deen-tafsir-body is-muted">{t('جارٍ جلب التفسير…')}</p> : null}
                                 {tafsir.status === 'error' ? (
-                                    <p className="deen-tafsir-body is-error">{t('تعذر جلب التفسير الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
+                                    <p className="deen-tafsir-body is-error">{isOffline() ? t(OFFLINE_TEXT) : t('تعذر جلب التفسير الآن. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
                                 ) : null}
                                 {tafsir.status === 'ready' ? <p className="deen-tafsir-body">{tafsir.text}</p> : null}
                             </div>

@@ -4,6 +4,7 @@ import { Card, CardTitle, Note, RouteTabs } from '../components/ui';
 import { ar, durationText } from '../lib/format';
 import { t } from '../lib/i18n';
 import {
+
     PROPHETS,
     SERIES,
     SERIES_MB,
@@ -21,6 +22,7 @@ import {
     type Episode,
     type Level,
 } from '../lib/prophets';
+import { OFFLINE_TEXT, isOffline } from '../lib/net';
 
 const TABS = [
     { to: '/prophets', label: 'الأنبياء', end: true },
@@ -197,7 +199,7 @@ export function EpisodeRow({
                         {`${t('نزّل')} · ${sizeText(episode.mb)}`}
                     </button>
                 )}
-                {failed ? <span className="deen-ep-fail">{t('التنزيل ما كملش، جرّب تاني')}</span> : null}
+                {failed ? <span className="deen-ep-fail">{isOffline() ? t(OFFLINE_TEXT) : t('التنزيل ما كملش، جرّب تاني')}</span> : null}
             </div>
         </li>
     );

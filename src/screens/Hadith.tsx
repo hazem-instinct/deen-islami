@@ -5,6 +5,7 @@ import { Card, CardTitle, Note } from '../components/ui';
 import { t } from '../lib/i18n';
 import { ar } from '../lib/format';
 import {
+
     COLLECTIONS,
     NUMBER_NOTE,
     SAHIHAYN_NOTE,
@@ -23,6 +24,7 @@ import {
     type Hadith,
     type Hit,
 } from '../lib/hadith';
+import { OFFLINE_TEXT, offlineOr } from '../lib/net';
 
 const PAGE = 40;
 const RESULTS = 20;
@@ -291,6 +293,9 @@ export function HadithRead() {
                 <p className="deen-qibla-lead">
                     {t('الكتاب ده مش متنزّل على تليفونك لسه. نزّله مرة واحدة، وبعدها بيقرا من غير نت.')}
                 </p>
+                {failed ? (
+                    <p className="deen-hadith-fail">{offlineOr(null, t('التنزيل ما كملش، جرّب تاني'))}</p>
+                ) : null}
                 <div className="deen-hadith-row-actions">
                     <button type="button" className="deen-button" disabled={fetching} onClick={() => void fetch()}>
                         {fetching ? t('بينزّل') : failed ? t('حاول تاني') : t('نزّل الكتاب')}

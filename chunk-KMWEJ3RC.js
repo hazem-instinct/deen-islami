@@ -1,0 +1,1 @@
+var t="\u0644\u0627 \u064A\u0648\u062C\u062F \u0627\u062A\u0635\u0627\u0644 \u0625\u0646\u062A\u0631\u0646\u062A";function o(){try{return typeof navigator!="undefined"&&navigator.onLine===!1}catch{return!1}}function i(n,e){if(o())return t;let r=n instanceof Error?n.message:"";return/Failed to fetch|NetworkError|Load failed/i.test(r)?t:e}export{t as a,o as b,i as c};

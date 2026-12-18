@@ -5,6 +5,7 @@ import { t } from '../lib/i18n';
 import { searchQuran, type AyahHit } from '../lib/ask';
 import { loadTafsir, type TafsirResult } from '../lib/tafsir';
 import { ayahText as quranAyah, surahByNumber, surahLabel } from '../data';
+import { OFFLINE_TEXT } from '../lib/net';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -235,7 +236,7 @@ export default function Ask() {
                     <CardTitle hint={t('من التطبيق')}>{t('المصادر')}</CardTitle>
                     <p className="deen-qibla-lead">
                         {offline
-                            ? t('مش قادر أوصل للمصادر دلوقتي، دي النصوص اللي عندي في التطبيق.')
+                            ? `${t(OFFLINE_TEXT)} — ${t('دي النصوص اللي عندي في التطبيق.')}`
                             : t('دي النصوص اللي عندي في التطبيق، وبكمّل من المصادر.')}
                     </p>
                     <ol className="deen-ask-list">

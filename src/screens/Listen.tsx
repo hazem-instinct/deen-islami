@@ -24,6 +24,7 @@ import {
 import { useListenSpot, useMushaf } from '../lib/store';
 import { ar } from '../lib/format';
 import { t } from '../lib/i18n';
+import { OFFLINE_TEXT, isOffline } from '../lib/net';
 
 const clock = (seconds: number) => {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -396,7 +397,7 @@ export default function Listen() {
                     </button>
                 </div>
                 {status === 'error' ? (
-                    <p className="deen-listen-error">{t('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
+                    <p className="deen-listen-error">{isOffline() ? t(OFFLINE_TEXT) : t('تعذر تشغيل التلاوة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.')}</p>
                 ) : null}
             </Card>
 
@@ -425,7 +426,7 @@ export default function Listen() {
                         return (
                             <div className="deen-dl-sheikh">
                                 <span className="deen-dl-sheikh-text">
-                                    {`${mine.state === 'failed' ? t('تعذر إكمال التنزيل') : t('التنزيل متوقف')} · ${ar(mine.surahsDone)} ${t('من')} ${ar(SURAHS.length)}${mine.skipped ? ` · ${ar(mine.skipped)} سورة ناقصة` : ''}`}
+                                    {`${mine.state === 'failed' ? (isOffline() ? t(OFFLINE_TEXT) : t('تعذر إكمال التنزيل')) : t('التنزيل متوقف')} · ${ar(mine.surahsDone)} ${t('من')} ${ar(SURAHS.length)}${mine.skipped ? ` · ${ar(mine.skipped)} سورة ناقصة` : ''}`}
                                 </span>
                                 <button type="button" className="deen-dl-sheikh-btn" onClick={() => void startReciterDownload(reciter.folder, counts)}>
                                     {t('متابعة')}
