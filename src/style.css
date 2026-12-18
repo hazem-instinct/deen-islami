@@ -3829,3 +3829,34 @@ html, body { background: #f6f2e8; }
 .deen-shell[data-theme='dark'] .deen-muezzin-item.is-current .deen-muezzin-name { color: #ffffff; }
 .deen-shell.is-dark .deen-muezzin-item.is-current .deen-muezzin-note,
 .deen-shell[data-theme='dark'] .deen-muezzin-item.is-current .deen-muezzin-note { color: #d8ecdd; }
+/* the library has to read on the navy surface: titles, description, picker and the saved line */
+.deen-shell.is-dark .deen-library-head h2,
+.deen-shell[data-theme='dark'] .deen-library-head h2 { color: #f3ead1; }
+.deen-shell.is-dark .deen-library-head p,
+.deen-shell[data-theme='dark'] .deen-library-head p { color: #b9c6cf; }
+.deen-shell.is-dark .deen-bookcard h3,
+.deen-shell[data-theme='dark'] .deen-bookcard h3 { color: #f3ead1; }
+.deen-shell.is-dark .deen-bookcard-desc,
+.deen-shell[data-theme='dark'] .deen-bookcard-desc { color: #b9c6cf; }
+.deen-shell.is-dark .deen-bookcard-author,
+.deen-shell[data-theme='dark'] .deen-bookcard-author { color: #8fd6a8; }
+.deen-shell.is-dark .deen-bookcard-meta,
+.deen-shell[data-theme='dark'] .deen-bookcard-meta { color: #a9bcc9; }
+.deen-shell.is-dark .deen-bookcard-why,
+.deen-shell[data-theme='dark'] .deen-bookcard-why { color: #a9bcc9; }
+.deen-shell.is-dark .deen-library-note,
+.deen-shell[data-theme='dark'] .deen-library-note { color: #a9bcc9; }
+.deen-shell.is-dark .deen-picker,
+.deen-shell[data-theme='dark'] .deen-picker {
+    background: #1b3550;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f3ead1;
+}
+.deen-shell.is-dark .deen-picker-caret,
+.deen-shell[data-theme='dark'] .deen-picker-caret { color: #8fd6a8; }
+.deen-shell.is-dark .deen-hadith-meta,
+.deen-shell[data-theme='dark'] .deen-hadith-meta { color: #a9bcc9; }
+.deen-shell.is-dark .deen-bookcard-open,
+.deen-shell[data-theme='dark'] .deen-bookcard-open { background: #1c7a4a; color: #f4f8f4; }
+.deen-shell.is-dark .deen-bookcard-out,
+.deen-shell[data-theme='dark'] .deen-bookcard-out { border-color: #2f9c63; color: #8fd6a8; }
