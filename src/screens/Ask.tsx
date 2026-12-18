@@ -104,6 +104,23 @@ export default function Ask() {
 
     const composer = (
         <div className="deen-chat-composer">
+            {!asked ? (
+                <div className="deen-ask-examples">
+                    {EXAMPLES.map((example) => (
+                        <button
+                            key={example}
+                            type="button"
+                            className="deen-ask-chip"
+                            onClick={() => {
+                                setQuestion(example);
+                                void run(example);
+                            }}
+                        >
+                            {example}
+                        </button>
+                    ))}
+                </div>
+            ) : null}
             <form
                 className="deen-ask-form"
                 onSubmit={(event) => {
@@ -123,23 +140,6 @@ export default function Ask() {
                     {t('اسأل')}
                 </button>
             </form>
-            {!asked ? (
-                <div className="deen-ask-examples">
-                    {EXAMPLES.map((example) => (
-                        <button
-                            key={example}
-                            type="button"
-                            className="deen-ask-chip"
-                            onClick={() => {
-                                setQuestion(example);
-                                void run(example);
-                            }}
-                        >
-                            {example}
-                        </button>
-                    ))}
-                </div>
-            ) : null}
         </div>
     );
 

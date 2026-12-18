@@ -3890,5 +3890,5 @@ html, body { background: #f6f2e8; }
     background: linear-gradient(to top, var(--deen-navy) 70%, rgba(8, 16, 26, 0));
 }
 
-.deen-chat-composer .deen-ask-form { margin-top: 0; }
-.deen-chat-composer .deen-ask-examples { margin-top: 8px; }
+.deen-chat-composer .deen-ask-form { margin-top: 8px; }
+.deen-chat-composer .deen-ask-examples { margin-top: 0; margin-bottom: 2px; }
