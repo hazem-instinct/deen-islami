@@ -62,8 +62,21 @@ type Context = { settings: Settings; update: (patch: Partial<Settings>) => void;
 
 const SettingsContext = createContext<Context | null>(null);
 
+const THEME_CHOSEN = 'deen.theme.chosen.v1';
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const [stored, setStored, saved] = useLocalState<Partial<Settings>>('deen.settings.v1', DEFAULT_SETTINGS);
+    // anyone who never picked a theme gets the new navy look once; a deliberate choice is kept
+    React.useEffect(() => {
+        try {
+            if (window.localStorage.getItem(THEME_CHOSEN) === 'true') return;
+            window.localStorage.setItem(THEME_CHOSEN, 'true');
+            if ((stored ?? {}).theme === 'light') setStored({ ...DEFAULT_SETTINGS, ...(stored ?? {}), theme: 'dark' });
+        } catch {
+            /* private mode: the stored settings stay as they are */
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const settings: Settings = cleanSettings(stored);
     // a city saved before cities carried their own zone still shows in that city's time
     if (settings.cityId !== 'current') {

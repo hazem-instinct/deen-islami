@@ -113,7 +113,7 @@ export default function Categories() {
     return (
         <div className="deen-categories">
             <h2 className="deen-cat-title">{t('تصنيفات')}</h2>
-            <p className="deen-cat-lead">{t('كل حاجة في نسائم غير المصحف والصلاة، في مكان واحد.')}</p>
+            <p className="deen-cat-lead">{t('كل أدوات نسائم في مكان واحد، تدوس على اللي عايزه.')}</p>
             <ul className="deen-cat-grid">
                 {TILES.map((tile) => (
                     <li key={tile.to}>

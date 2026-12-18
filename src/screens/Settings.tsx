@@ -60,7 +60,14 @@ export default function Settings() {
                             key={theme}
                             type="button"
                             className={settings.theme === theme ? 'deen-choice is-on' : 'deen-choice'}
-                            onClick={() => update({ theme })}
+                            onClick={() => {
+                                try {
+                                    window.localStorage.setItem('deen.theme.chosen.v1', 'true');
+                                } catch {
+                                    /* nothing to remember */
+                                }
+                                update({ theme });
+                            }}
                         >
                             {theme === 'dark' ? t('كحلي غامق') : t('فاتح')}
                         </button>
