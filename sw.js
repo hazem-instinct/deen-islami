@@ -1,4 +1,4 @@
-const VERSION = 'v153';
+const VERSION = 'v156';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -6,7 +6,9 @@ const KEEP = ['deen-audio-'];
 // not while the app is starting.
 // index.html asks for main.js?v=<version>, so the versioned URLs are what has to be here: a plain
 // 'main.js' entry never matches that request, and the fallback then handed HTML to a module.
-const SHELL = ['./', './index.html', `./main.js?v=${VERSION}`, `./main.css?v=${VERSION}`, './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', `./main.js?v=${VERSION}`, `./main.css?v=${VERSION}`, './main.js', './main.css', './mushaf.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png',
+    // these two make the adhan and the mushaf work offline from the very first launch
+    './assets/adhan/adhan-azeez.mp3', './tajweed.json'];
 // The app itself: always ask the network first so a new build lands without a manual reopen.
 const FRESH = ['main.js', 'main.css'];
 
@@ -60,7 +62,15 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
     // Neither is the narration that ships with the app. A media request that arrives as a range
     // must reach the network as it is: caching a 206 would leave the player with half a file.
-    if (url.pathname.endsWith('.mp3') || request.headers.has('range')) return;
+    if (url.pathname.endsWith('.mp3')) {
+        // the bundled adhan is precached; anything else (recitations, narration) streams
+        if (url.pathname.indexOf('/assets/adhan/') === -1) return;
+        event.respondWith(
+            caches.match(request, { ignoreSearch: true }).then((hit) => hit || fetch(request).catch(() => Response.error())),
+        );
+        return;
+    }
+    if (request.headers.has('range')) return;
 
     const fresh = request.mode === 'navigate' || FRESH.some((name) => url.pathname.endsWith(name));
 

@@ -5,30 +5,42 @@ import { settingsZone, useSettings } from './settings';
 
 export type Muezzin = { id: string; name: string; note: string; url: string };
 
-/** The Cairo adhan recordings, one per muezzin, from the «أذان القاهرة» set on archive.org. */
+/** The adhan that plays with no internet at all: a CC0 recording bundled in the app.
+ *  Source: «The Adhan - Muslim Call to Prayer - Aaqib Azeez» on Wikimedia Commons,
+ *  CC0 1.0 (public domain dedication), https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+ *  Trimmed to mono 48 kbps (520 KB) so it can ship inside the app. */
+export const OFFLINE_ADHAN = './assets/adhan/adhan-azeez.mp3';
+
+/** The Cairo recordings from archive.org need internet every time, so they are marked as such. */
 export const ADHANS: Muezzin[] = [
+    {
+        id: 'offline',
+        name: 'أذان محفوظ في التطبيق',
+        note: 'بيشتغل من غير نت',
+        url: OFFLINE_ADHAN,
+    },
     {
         id: 'basit',
         name: 'عبد الباسط عبد الصمد',
-        note: 'أذان القاهرة · 3:21',
+        note: 'أذان القاهرة · بيحتاج نت',
         url: 'https://archive.org/download/Athan_Mawsoa_mp3/025.mp3',
     },
     {
         id: 'rifat',
         name: 'محمد رفعت',
-        note: 'أذان القاهرة · 3:24',
+        note: 'أذان القاهرة · بيحتاج نت',
         url: 'https://archive.org/download/Athan_Mawsoa_mp3/026.mp3',
     },
     {
         id: 'husary',
         name: 'محمود خليل الحصري',
-        note: 'أذان القاهرة · 2:08',
+        note: 'أذان القاهرة · بيحتاج نت',
         url: 'https://archive.org/download/Athan_Mawsoa_mp3/028.mp3',
     },
     {
         id: 'banna',
         name: 'محمد علي البنا',
-        note: 'أذان القاهرة · 2:46',
+        note: 'أذان القاهرة · بيحتاج نت',
         url: 'https://archive.org/download/Athan_Mawsoa_mp3/027.mp3',
     },
 ];
@@ -50,25 +62,42 @@ export type PrayerAudio = {
 const KEY = 'deen.prayerAudio.v1';
 
 export const PRAYER_AUDIO_DEFAULTS: PrayerAudio = {
-    muezzin: 'basit',
+    // the bundled recording, so the adhan sounds with no internet at all
+    muezzin: 'offline',
     remind: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     adhan: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dua: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     volume: 0.8,
 };
 
+const OFFLINE_FLAG = 'deen.adhan.offline.v1';
+
+/** Anyone whose saved muezzin streams from the internet moves to the bundled recording once,
+ *  because he asked for the adhan to sound with no connection; switching back is one tap. */
+function migrateToOffline(value: PrayerAudio): PrayerAudio {
+    try {
+        if (localStorage.getItem(OFFLINE_FLAG) === 'true') return value;
+        localStorage.setItem(OFFLINE_FLAG, 'true');
+        const networkOnly = ['basit', 'rifat', 'husary', 'banna'];
+        if (networkOnly.includes(value.muezzin)) return { ...value, muezzin: 'offline' };
+    } catch {
+        /* private mode: the stored choice stays */
+    }
+    return value;
+}
+
 export function readPrayerAudio(): PrayerAudio {
     try {
         const raw = localStorage.getItem(KEY);
         if (!raw) return PRAYER_AUDIO_DEFAULTS;
         const parsed = JSON.parse(raw) as Partial<PrayerAudio>;
-        return {
+        return migrateToOffline({
             muezzin: typeof parsed.muezzin === 'string' ? parsed.muezzin : PRAYER_AUDIO_DEFAULTS.muezzin,
             remind: { ...PRAYER_AUDIO_DEFAULTS.remind, ...(parsed.remind ?? {}) },
             adhan: { ...PRAYER_AUDIO_DEFAULTS.adhan, ...(parsed.adhan ?? {}) },
             dua: { ...PRAYER_AUDIO_DEFAULTS.dua, ...(parsed.dua ?? {}) },
             volume: typeof parsed.volume === 'number' ? parsed.volume : PRAYER_AUDIO_DEFAULTS.volume,
-        };
+        });
     } catch {
         return PRAYER_AUDIO_DEFAULTS;
     }

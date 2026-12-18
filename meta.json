@@ -261,7 +261,7 @@
       "format": "esm"
     },
     "src/lib/prayerAudio.ts": {
-      "bytes": 10052,
+      "bytes": 11476,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -402,6 +402,11 @@
           "original": "../lib/settings"
         }
       ],
+      "format": "esm"
+    },
+    "src/lib/prefetch.ts": {
+      "bytes": 1710,
+      "imports": [],
       "format": "esm"
     },
     "src/lib/location.ts": {
@@ -1187,7 +1192,7 @@
       "format": "esm"
     },
     "src/App.tsx": {
-      "bytes": 14560,
+      "bytes": 14676,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1238,6 +1243,11 @@
           "path": "src/screens/Onboarding.tsx",
           "kind": "import-statement",
           "original": "./screens/Onboarding"
+        },
+        {
+          "path": "src/lib/prefetch.ts",
+          "kind": "import-statement",
+          "original": "./lib/prefetch"
         },
         {
           "path": "src/screens/Prayer.tsx",
@@ -1422,10 +1432,10 @@
     }
   },
   "outputs": {
-    "chunk-QMD6CBII.js": {
+    "chunk-XK7SOU2R.js": {
       "imports": [
         {
-          "path": "chunk-ULFZAYQ5.js",
+          "path": "chunk-5TKPXBLH.js",
           "kind": "import-statement"
         },
         {
@@ -1760,11 +1770,11 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-ULFZAYQ5.js",
+          "path": "chunk-5TKPXBLH.js",
           "kind": "import-statement"
         },
         {
-          "path": "chunk-Q2Y4B3U6.js",
+          "path": "chunk-EH2LUUFO.js",
           "kind": "import-statement"
         },
         {
@@ -1884,11 +1894,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-QMD6CBII.js",
+          "path": "chunk-XK7SOU2R.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-GTMWMCMB.js",
+          "path": "chunk-RUCQLXGZ.js",
           "kind": "dynamic-import"
         },
         {
@@ -1907,7 +1917,7 @@
           "bytesInOutput": 346
         },
         "src/App.tsx": {
-          "bytesInOutput": 12226
+          "bytesInOutput": 12261
         },
         "src/lib/repair.ts": {
           "bytesInOutput": 3158
@@ -1921,6 +1931,9 @@
         "src/screens/Onboarding.tsx": {
           "bytesInOutput": 5234
         },
+        "src/lib/prefetch.ts": {
+          "bytesInOutput": 652
+        },
         "src/lib/reminder-voice.js": {
           "bytesInOutput": 552
         },
@@ -1928,9 +1941,9 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 31175
+      "bytes": 31862
     },
-    "chunk-ULFZAYQ5.js": {
+    "chunk-5TKPXBLH.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -1948,10 +1961,10 @@
       },
       "bytes": 1227
     },
-    "chunk-GTMWMCMB.js": {
+    "chunk-RUCQLXGZ.js": {
       "imports": [
         {
-          "path": "chunk-Q2Y4B3U6.js",
+          "path": "chunk-EH2LUUFO.js",
           "kind": "import-statement"
         },
         {
@@ -1970,6 +1983,7 @@
       "exports": [
         "ADHANS",
         "DUA_SRC",
+        "OFFLINE_ADHAN",
         "PRAYER_AUDIO_DEFAULTS",
         "adhanById",
         "askNotificationPermission",
@@ -1982,9 +1996,9 @@
       ],
       "entryPoint": "src/lib/prayerAudio.ts",
       "inputs": {},
-      "bytes": 372
+      "bytes": 393
     },
-    "chunk-Q2Y4B3U6.js": {
+    "chunk-EH2LUUFO.js": {
       "imports": [
         {
           "path": "chunk-4EEI3FSU.js",
@@ -2010,14 +2024,15 @@
         "h",
         "i",
         "j",
-        "k"
+        "k",
+        "l"
       ],
       "inputs": {
         "src/lib/prayerAudio.ts": {
-          "bytesInOutput": 5059
+          "bytesInOutput": 5734
         }
       },
-      "bytes": 5293
+      "bytes": 5970
     },
     "chunk-J7A2GCCA.js": {
       "imports": [
