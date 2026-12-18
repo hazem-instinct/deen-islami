@@ -34,6 +34,13 @@ function TileIcon({ name }: { name: string }) {
                 <path d="M9 8h6M9 11.5h6M9 15h4" {...common} />
             </>
         ),
+        ask: (
+            <>
+                <path d="M12 4.5a6 6 0 0 0-4.2 10.3L6 20l4-1.4a6 6 0 1 0 2-14.1z" {...common} />
+                <path d="M10 10.2a2 2 0 1 1 2.6 1.9c-.6.2-.9.7-.9 1.3v.3" {...common} />
+                <path d="M11.7 15.6h.02" {...common} />
+            </>
+        ),
         library: (
             <>
                 <path d="M5 6h3v14H5zM10 6h3v14h-3z" {...common} />
@@ -108,6 +115,7 @@ const TILES: Tile[] = [
     { to: '/prophets', name: 'قصص الأنبياء', hint: '٢٥ نبيًا بنص وصوت', icon: 'prophets' },
     { to: '/hadith', name: 'الأحاديث', hint: 'سبعة كتب', icon: 'hadith' },
     { to: '/library', name: 'المكتبة', hint: 'تفسير وكتب', icon: 'library' },
+    { to: '/ask', name: 'اسأل', hint: 'دور في المصادر', icon: 'ask' },
     { to: '/qibla', name: 'القبلة', hint: 'اتجاه الكعبة', icon: 'qibla' },
     { to: '/adhkar', name: 'الأذكار', hint: 'صباح ومساء', icon: 'adhkar' },
     { to: '/adhkar/duas', name: 'الأدعية', hint: 'أدعية مأثورة', icon: 'duas' },
