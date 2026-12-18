@@ -8,6 +8,7 @@ import { ayahText as quranAyah, surahByNumber, surahLabel } from '../data';
 import { OFFLINE_TEXT } from '../lib/net';
 import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
+import { composeAnswer, type Passage } from '../lib/composeAnswer';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -155,36 +156,6 @@ export default function Ask() {
 
     /* The first line is the answer itself when a source states one; otherwise the screen says
        plainly that it only has the texts. Nothing here is written by the app. */
-    const anyCards = local.length > 0 || hadiths.length > 0 || online.length > 0;
-    /* The answer is written from the passages that were actually retrieved, and every sentence
-       names the passages it rests on. Nothing is said that the sources below do not carry. */
-    const quranCount = local.length + online.filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah)).length;
-    const hadithCount = hadiths.length;
-    const parts: string[] = [];
-    if (quranCount) {
-        const refs = [
-            ...local.map((hit) => `${surahLabel(surahByNumber(hit.surah).name)} ${ar(hit.surah)}:${ar(hit.ayah)}`),
-            ...online
-                .filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah))
-                .map((hit) => `${surahLabel(surahByNumber(hit.surah).name)} ${ar(hit.surah)}:${ar(hit.ayah)}`),
-        ].slice(0, 4);
-        parts.push(`${t('القرآن فيه')} ${ar(quranCount)} ${quranCount === 1 ? t('آية') : t('آيات')} ${t('عن الموضوع ده')}: ${refs.join('، ')}.`);
-    }
-    if (hadithCount) {
-        parts.push(
-            `${t('وفي الكتب اللي على تليفونك')} ${ar(hadithCount)} ${hadithCount === 1 ? t('حديث') : t('أحاديث')}: ${hadiths
-                .map((hit) => `${hit.collectionName} ${ar(hit.number)}`)
-                .join('، ')}.`,
-        );
-    }
-    if (anyCards) parts.push(t('النصوص نفسها تحت بمراجعها، ومفيش عندي مصدر فتوى معتمد أربطه بيه فمش هأفتي.'));
-
-    const lead = anyCards
-        ? parts.join(' ')
-        : offline
-          ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
-          : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
-
     /* the device's own matches first, then whatever the source on the internet adds */
     const mergedQuran = [
         ...local.map((hit) => ({ surah: hit.surah, ayah: hit.ayah, from: 'local' as const })),
@@ -194,6 +165,30 @@ export default function Ask() {
     ];
     const quranCards = mergedQuran.slice(0, 4);
     const hadithCards = hadiths.slice(0, 2);
+
+    /* Everything the answer is allowed to rest on. The answer is written from this list only. */
+    const passages: Passage[] = [
+        ...quranCards.map((card) => ({
+            kind: 'quran' as const,
+            ref: `${t('سورة')} ${surahLabel(surahByNumber(card.surah).name)} ${ar(card.surah)}:${ar(card.ayah)}`,
+            text: quranAyah(card.surah, card.ayah),
+            link: `https://quran.com/${card.surah}/${card.ayah}`,
+        })),
+        ...hadithCards.map((hit) => ({
+            kind: 'hadith' as const,
+            ref: `${hit.collectionName} ${ar(hit.number)}`,
+            text: hit.text,
+            link: `https://sunnah.com/${SUNNAH_SLUG[hit.collectionId] ?? hit.collectionId}:${hit.number}`,
+        })),
+    ];
+    const composed = composeAnswer(passages);
+    const anyCards = passages.length > 0;
+    const lead = anyCards
+        ? composed.kept.map((sentence) => sentence.text).join(' ')
+        : offline
+          ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
+          : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
+
 
     const summary =
         quranCards.length || hadithCards.length
@@ -271,6 +266,21 @@ export default function Ask() {
                         </div>
                     </div>
                 ))}
+
+                {passages.length ? (
+                    <div className="deen-ev" key="sources">
+                        <div className="deen-ev-top">
+                            <span className="deen-ev-label">{t('المصادر')}</span>
+                        </div>
+                        <div className="deen-ev-links">
+                            {passages.map((passage) => (
+                                <a key={passage.ref} href={passage.link} target="_blank" rel="noopener noreferrer">
+                                    {passage.ref}
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                ) : null}
 
                 {summary ? (
                     <div className="deen-summary">
