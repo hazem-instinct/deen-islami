@@ -41,10 +41,17 @@ export async function searchHadith(question: string, limit = 2): Promise<HadithH
             const text = hadith.text ?? '';
             if (!text) continue;
             const bare = plain(text);
+            const tokens = new Set(bare.split(/\s+/).filter(Boolean));
             let score = 0;
+            let covered = 0;
             for (const word of wanted) {
-                if (bare.includes(word)) score += word.length;
+                if (tokens.has(word)) {
+                    score += word.length;
+                    covered += 1;
+                }
             }
+            // every word of the question has to be in the hadith, or it is not an answer
+            if (covered !== wanted.length) continue;
             if (score > 0) {
                 scored.push({
                     collectionId: collection.id,

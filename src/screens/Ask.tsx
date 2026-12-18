@@ -170,9 +170,12 @@ export default function Ask() {
 
     /* The first line is the answer itself when a source states one; otherwise the screen says
        plainly that it only has the texts. Nothing here is written by the app. */
-    const lead = result && result.answer.length ? result.answer[0].text : local.length
-        ? t('المصادر اللي عندي مالقيتش فيها جواب مباشر للسؤال ده، وده أقرب اللي عندي بالنص.')
-        : '';
+    const anyCards = local.length > 0 || hadiths.length > 0;
+    const lead = result && result.answer.length
+        ? result.answer[0].text
+        : anyCards
+          ? t('المصادر اللي عندي مالقيتش فيها جواب مباشر للسؤال ده، وده أقرب اللي عندي بالنص.')
+          : t('مالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده. البحث في المصادر الموثوقة على النت لسه مش متاح في النسخة دي، فمش هألّف لك جواب.');
 
     const quranCards = local.slice(0, 3);
     const hadithCards = hadiths.slice(0, 2);

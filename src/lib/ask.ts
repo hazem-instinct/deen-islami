@@ -16,7 +16,6 @@ export function normalizeArabic(input: string) {
         .replace(MARKS, '')
         .replace(ALEF, 'ا')
         .replace(/ى/g, 'ي')
-        .replace(/ة/g, 'ه')
 
         .replace(/[^\u0621-\u064A\s]/g, ' ')
         .replace(/\s+/g, ' ')
@@ -72,24 +71,65 @@ function buildIndex(): Index {
  *  half the Quran. البر and بر find each other; الوالدين no longer collides with الدين. */
 function bare(word: string) {
     let key = word.length > 3 && word.startsWith('ال') ? word.slice(2) : word;
-    const head = key.slice(0, 1);
-    key = head + key.slice(1).replace(/و/g, 'ا').replace(/ا+/g, 'ا');
-    key = key.replace(/وا$/, 'ا');
-    return key.length >= 4 ? key.replace(/[اوىي]/g, '') : key;
+    // the Quran writes a long a as a waw at the end of a word: الربوا is الربا, الصلوة is الصلاة
+    // a feminine ta and a possessive ha look alike once the marks are gone; one key for matching,
+    // the last letter is kept separately so الغيبة never answers a verse about غيبه
+    key = key.replace(/ة$/, 'ه');
+    return key.replace(/وا$/, 'ا').replace(/وه$/, 'اه');
+}
+
+/** The last letter of a word, used to keep near-identical endings apart. */
+function tail(word: string) {
+    const key = word.length > 3 && word.startsWith('ال') ? word.slice(2) : word;
+    const last = key.slice(-1);
+    return last === 'ا' || last === 'ى' ? 'ا' : last;
+}
+
+/** A stricter key for deciding whether a match is real: «ال» is dropped, but ة stays ة and the
+ *  long vowels stay where they are, so الغيبة (backbiting) never answers a verse about غيبه. */
+export function strictKey(word: string) {
+    const trimmed = word.length > 3 && word.startsWith('ال') ? word.slice(2) : word;
+    return trimmed;
+}
+
+/** The question's own words, kept strict for the confidence check. */
+export function strictWords(question: string): string[] {
+    const words = question
+        .replace(MARKS, '')
+        .replace(ALEF, 'ا')
+        .replace(/\u0649/g, '\u064A')
+        .replace(/[^\u0621-\u064A\s]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(strictKey)
+        .filter((word) => word.length > 1 && !STOP.has(normalizeArabic(word)));
+    return Array.from(new Set(words));
+}
+
+export function queryPairs(question: string): { key: string; tail: string }[] {
+    const raw = normalizeArabic(question).split(' ').filter(Boolean);
+    const pairs: { key: string; tail: string }[] = [];
+    const seen = new Set<string>();
+    for (const word of raw) {
+        const key = bare(word);
+        if (key.length <= 1 || STOP.has(key) || seen.has(key)) continue;
+        seen.add(key);
+        pairs.push({ key, tail: tail(word) });
+    }
+    return pairs;
 }
 
 export function queryWords(question: string) {
-    const words = normalizeArabic(question)
-        .split(' ')
-        .map(bare)
-        .filter((word) => word.length > 1 && !STOP.has(word));
-    return Array.from(new Set(words));
+    return queryPairs(question).map((pair) => pair.key);
 }
 
 /** The ayat that share the most (and the rarest) words with the question. */
 export function searchQuran(question: string, limit = 6): AyahHit[] {
     const words = queryWords(question);
     if (!words.length) return [];
+    /* Only ayat that contain every one of the question's own words are offered as an answer.
+       A partial overlap is a look-alike, and a look-alike shown as an answer is worse than none. */
+    const pairs = queryPairs(question);
     if (!index) index = buildIndex();
     const { tokens, df, total } = index;
     const idf = new Map(words.map((word) => [word, Math.log(1 + total / (1 + (df.get(word) ?? 0)))]));
@@ -108,7 +148,22 @@ export function searchQuran(question: string, limit = 6): AyahHit[] {
                     matched.push(word);
                 }
             }
-            if (score > 0) hits.push({ at, score, matched });
+            if (score <= 0) continue;
+            if (words.length) {
+                const plainWords = normalizeArabic(surah.ayahs[a]).split(' ').filter(Boolean);
+                const byKey = new Map<string, Set<string>>();
+                for (const item of plainWords) {
+                    const k = bare(item);
+                    if (!byKey.has(k)) byKey.set(k, new Set());
+                    byKey.get(k)?.add(tail(item));
+                }
+                const ok = pairs.every((pair) => {
+                    const endings = byKey.get(pair.key);
+                    return Boolean(endings && endings.has(pair.tail));
+                });
+                if (!ok) continue;
+            }
+            hits.push({ at, score, matched });
         }
     }
     // more of the question's words first, then the rarer ones
