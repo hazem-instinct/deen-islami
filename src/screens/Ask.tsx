@@ -9,7 +9,7 @@ import { OFFLINE_TEXT } from '../lib/net';
 import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
 import { composeAnswer, type Passage } from '../lib/composeAnswer';
-import { explainFromTafsir, loadIbnKathir, type TafsirPassage } from '../lib/explain';
+import { loadIbnKathir, writeAnswer, type TafsirPassage } from '../lib/explain';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -199,7 +199,15 @@ export default function Ask() {
         })),
     ];
     const composed = composeAnswer(passages);
-    const explained = explainFromTafsir(tafsirPassages);
+    const explained = writeAnswer(
+        tafsirPassages,
+        hadithCards.map((hit) => ({
+            work: hit.collectionName,
+            ref: `${ar(hit.number)}`,
+            text: (hit.text || '').slice(0, 240),
+            link: `https://sunnah.com/${SUNNAH_SLUG[hit.collectionId] ?? hit.collectionId}:${hit.number}`,
+        })),
+    );
     const anyCards = passages.length > 0;
     const lead = anyCards
         ? explained.kept.length

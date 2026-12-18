@@ -988,12 +988,12 @@
       "format": "esm"
     },
     "src/lib/explain.ts": {
-      "bytes": 2626,
+      "bytes": 3238,
       "imports": [],
       "format": "esm"
     },
     "src/screens/Ask.tsx": {
-      "bytes": 15070,
+      "bytes": 15355,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1529,10 +1529,10 @@
     }
   },
   "outputs": {
-    "chunk-N3TVYFMN.js": {
+    "chunk-FGOZG67Q.js": {
       "imports": [
         {
-          "path": "chunk-OVEXPOZY.js",
+          "path": "chunk-RYOEAF2Y.js",
           "kind": "import-statement"
         },
         {
@@ -1686,7 +1686,7 @@
       },
       "bytes": 2537
     },
-    "chunk-VIID7QFL.js": {
+    "chunk-MBTWWMRP.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1723,7 +1723,7 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 9749
+          "bytesInOutput": 9935
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 3287
@@ -1738,10 +1738,10 @@
           "bytesInOutput": 1483
         },
         "src/lib/explain.ts": {
-          "bytesInOutput": 1015
+          "bytesInOutput": 1554
         }
       },
-      "bytes": 18144
+      "bytes": 18864
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1907,7 +1907,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-OVEXPOZY.js",
+          "path": "chunk-RYOEAF2Y.js",
           "kind": "import-statement"
         },
         {
@@ -1991,7 +1991,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-VIID7QFL.js",
+          "path": "chunk-MBTWWMRP.js",
           "kind": "dynamic-import"
         },
         {
@@ -2031,7 +2031,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-N3TVYFMN.js",
+          "path": "chunk-FGOZG67Q.js",
           "kind": "dynamic-import"
         },
         {
@@ -2080,7 +2080,7 @@
       },
       "bytes": 33699
     },
-    "chunk-OVEXPOZY.js": {
+    "chunk-RYOEAF2Y.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
