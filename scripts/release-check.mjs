@@ -175,6 +175,17 @@ if (!chromePath) {
         try {
             await page.goto(`${base}?${bust()}`, { waitUntil: 'networkidle2', timeout: 60000 });
             await new Promise((r) => setTimeout(r, 3000));
+            const greeting = await page.evaluate(() => {
+                const box = document.querySelector('.deen-welcome');
+                return box ? box.innerText.trim() : '';
+            });
+            if (!greeting || !greeting.includes('صلّ على النبي')) fail('first open: the greeting screen did not show');
+            else pass('first open shows the greeting before the app');
+
+            // the greeting is a first-run screen: mark it seen the way the app does and check the app itself
+            await page.evaluate(() => window.localStorage.setItem('deen.onboarded.v1', 'true'));
+            await page.reload({ waitUntil: 'networkidle2', timeout: 60000 });
+            await new Promise((r) => setTimeout(r, 3000));
             await renders('first load, fresh profile');
 
             await page.reload({ waitUntil: 'networkidle2', timeout: 60000 });
