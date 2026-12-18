@@ -209,7 +209,11 @@ export function searchQuran(question: string, limit = 6): AyahHit[] {
     }
     // the verse that covers the most of the question, weighted, comes first
     hits.sort((a, b) => b.score - a.score || b.matched.length - a.matched.length || a.at - b.at);
-    return hits.slice(0, limit).map(({ at: position, score, matched }) => {
+    /* One subject per answer: once a verse speaks about the question's subject in the Quran's own
+       words for it, the verses that only share a word are another subject and stay out. */
+    const onSubject = hits.filter((hit) => hit.relatedHits > 0);
+    const chosen = onSubject.length ? onSubject : hits;
+    return chosen.slice(0, limit).map(({ at: position, score, matched }) => {
         let left = position - 1;
         for (const surah of SURAHS) {
             if (left < surah.ayahs.length) {
