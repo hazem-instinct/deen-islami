@@ -93,7 +93,8 @@ export default function Ask() {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) setOffline(true);
         /* the tafsir that ships with the app explains the verses it finds, with no network */
         const verses = found.slice(0, 2);
-        void Promise.all(verses.map((hit) => loadIbnKathir(hit.surah, hit.ayah)))
+        const needle = (clean.split(/\s+/).filter((word) => word.length > 2)[0] ?? '').replace(/^(ال)/, '');
+        void Promise.all(verses.map((hit) => loadIbnKathir(hit.surah, hit.ayah, needle)))
             .then((list) =>
                 setTafsirPassages(
                     list
