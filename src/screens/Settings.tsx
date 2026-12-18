@@ -1,0 +1,141 @@
+import React from 'react';
+import { Card, CardTitle, Note } from '../components/ui';
+import { CITIES } from '../data/cities';
+import { deviceTimeZone, settingsZone, useSettings } from '../lib/settings';
+import { APP_VERSION, useAppUpdate } from '../lib/updates';
+import { t } from '../lib/i18n';
+
+export default function Settings() {
+    const { settings, update } = useSettings();
+    const app = useAppUpdate();
+    const [where, setWhere] = React.useState<'idle' | 'asking' | 'no'>('idle');
+    const [alerts, setAlerts] = React.useState<string>(() => {
+        try {
+            return 'Notification' in window ? Notification.permission : 'unsupported';
+        } catch {
+            return 'unsupported';
+        }
+    });
+
+    const locate = () => {
+        setWhere('asking');
+        if (!('geolocation' in navigator)) {
+            setWhere('no');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (fix) => {
+                update({ cityId: 'current', lat: fix.coords.latitude, lon: fix.coords.longitude, label: t('موقعي الحالي'), tz: deviceTimeZone() });
+                setWhere('idle');
+            },
+            () => setWhere('no'),
+            { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+        );
+    };
+
+    const askAlerts = () => {
+        try {
+            if (!('Notification' in window)) {
+                setAlerts('unsupported');
+                return;
+            }
+            const answer = Notification.requestPermission();
+            if (answer && typeof answer.then === 'function') {
+                void answer.then((value) => setAlerts(value)).catch(() => setAlerts('denied'));
+            } else {
+                setAlerts(Notification.permission);
+            }
+        } catch {
+            setAlerts('unsupported');
+        }
+    };
+
+    return (
+        <>
+            <Card>
+                <CardTitle>{t('الشكل')}</CardTitle>
+                <div className="deen-choice-row">
+                    {(['dark', 'light'] as const).map((theme) => (
+                        <button
+                            key={theme}
+                            type="button"
+                            className={settings.theme === theme ? 'deen-choice is-on' : 'deen-choice'}
+                            onClick={() => update({ theme })}
+                        >
+                            {theme === 'dark' ? t('كحلي غامق') : t('فاتح')}
+                        </button>
+                    ))}
+                </div>
+                <div className="deen-choice-row">
+                    {(['ar', 'en'] as const).map((lang) => (
+                        <button
+                            key={lang}
+                            type="button"
+                            className={settings.lang === lang ? 'deen-choice is-on' : 'deen-choice'}
+                            onClick={() => update({ lang })}
+                        >
+                            {lang === 'ar' ? 'العربية' : 'English'}
+                        </button>
+                    ))}
+                </div>
+            </Card>
+
+            <Card>
+                <CardTitle hint={settings.cityId === 'current' ? t('من الجهاز') : t('من القائمة')}>{t('المكان')}</CardTitle>
+                <select
+                    className="deen-select"
+                    value={settings.cityId}
+                    onChange={(event) => {
+                        const city = CITIES.find((item) => item.id === event.target.value);
+                        if (city) update({ cityId: city.id, lat: city.lat, lon: city.lon, label: city.name, tz: city.tz });
+                    }}
+                >
+                    {settings.cityId === 'current' ? <option value="current">{settings.label}</option> : null}
+                    {CITIES.map((city) => (
+                        <option key={city.id} value={city.id}>
+                            {city.name}
+                        </option>
+                    ))}
+                </select>
+                <button type="button" className="deen-button is-quiet" disabled={where === 'asking'} onClick={locate}>
+                    {where === 'asking' ? t('بيجيب الموقع') : t('استخدم موقعي الحالي')}
+                </button>
+                {where === 'no' ? <Note>{t('مقدرناش نجيب الموقع. اختار مدينتك من القائمة.')}</Note> : null}
+                <Note>{`${t('التوقيت')}: ${settingsZone(settings)}`}</Note>
+            </Card>
+
+            <Card>
+                <CardTitle>{t('الإشعارات')}</CardTitle>
+                <p className="deen-qibla-lead">
+                    {alerts === 'granted'
+                        ? t('الإشعارات مسموحة على الجهاز.')
+                        : alerts === 'denied'
+                          ? t('الإشعارات مرفوضة من إعدادات المتصفح. تقدر تسمح بيها من هناك.')
+                          : alerts === 'unsupported'
+                            ? t('المتصفح ده مش بيدعم الإشعارات.')
+                            : t('لسه ما طلبتش الإذن.')}
+                </p>
+                {alerts === 'default' ? (
+                    <button type="button" className="deen-button is-quiet" onClick={askAlerts}>
+                        {t('اسمح بالإشعارات')}
+                    </button>
+                ) : null}
+            </Card>
+
+            <Card>
+                <CardTitle hint={APP_VERSION}>{t('عن نسائم')}</CardTitle>
+                <p className="deen-qibla-lead">
+                    {t('نسائم: المصحف والصلاة والأذكار وكتب العلم، بتشتغل من غير نت بعد أول فتح.')}
+                </p>
+                <p className="deen-hadith-meta">{t('المواعيد تُحسب على جهازك من إحداثيات موقعك، فطابقها مع مسجدك.')}</p>
+                {app.ready ? (
+                    <button type="button" className="deen-button" onClick={app.reload}>
+                        {t('في تحديث جديد — حدّث')}
+                    </button>
+                ) : (
+                    <Note>{t('إنت على آخر نسخة.')}</Note>
+                )}
+            </Card>
+        </>
+    );
+}

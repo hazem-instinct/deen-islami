@@ -31,19 +31,61 @@ const ProphetRead = lazy(() => import('./screens/Prophets').then((mod) => ({ def
 const LibraryList = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryList })));
 const LibraryBook = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryBook })));
 const LibraryRead = lazy(() => import('./screens/Library').then((mod) => ({ default: mod.LibraryRead })));
+const Categories = lazy(() => import('./screens/Categories'));
+const SettingsScreen = lazy(() => import('./screens/Settings'));
+import Onboarding from './screens/Onboarding';
 
 
+/** The four places he asked for: home, the Quran, everything else as squares, and settings. */
 const TABS = [
-    { to: '/', label: 'الرئيسية', end: true },
-    { to: '/salah', label: 'الصلاة' },
-    { to: '/quran', label: 'القرآن' },
-    { to: '/ask', label: 'اسأل' },
-    { to: '/hadith', label: 'الحديث' },
-    { to: '/library', label: 'المكتبة' },
-    { to: '/tasbih', label: 'التسبيح' },
-    { to: '/quran/listen', label: 'الاستماع' },
-    { to: '/adhkar', label: 'الأذكار' },
+    { to: '/', label: 'الأساسية', end: true, icon: 'home' },
+    { to: '/quran', label: 'قرآن', icon: 'book' },
+    { to: '/categories', label: 'تصنيفات', icon: 'grid' },
+    { to: '/settings', label: 'إعدادات', icon: 'gear' },
 ];
+
+/** The strip above the app, changing on its own. */
+const DHIKR = ['لا إله إلا الله', 'اللهم صلّ على محمد', 'سبحان الله وبحمده', 'أستغفر الله وأتوب إليه', 'لا حول ولا قوة إلا بالله'];
+
+function TabIcon({ name }: { name: string }) {
+    if (name === 'home') {
+        return (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg>
+        );
+    }
+    if (name === 'book') {
+        return (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path d="M5 4.5h6.2c1 0 1.8.8 1.8 1.8V20H6.8A1.8 1.8 0 0 1 5 18.2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                <path d="M19 4.5h-6.2c-1 0-1.8.8-1.8 1.8V20h6.2A1.8 1.8 0 0 0 19 18.2z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg>
+        );
+    }
+    if (name === 'grid') {
+        return (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                <rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                <rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                <rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
+        );
+    }
+    return (
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path
+                d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
 
 /** The adhan engine is not needed to draw the first screen, so it loads after it. */
 const PrayerAudioEngine = lazy(async () => {
@@ -60,6 +102,18 @@ function Shell() {
     const now = useNow(60000);
     const update = useAppUpdate();
     const { settings } = useSettings();
+    const [onboarded, setOnboarded] = React.useState<boolean>(() => {
+        try {
+            return window.localStorage.getItem('deen.onboarded.v1') === 'true';
+        } catch {
+            return true;
+        }
+    });
+    const [dhikrIndex, setDhikrIndex] = React.useState(0);
+    React.useEffect(() => {
+        const timer = window.setInterval(() => setDhikrIndex((value) => (value + 1) % DHIKR.length), 9000);
+        return () => window.clearInterval(timer);
+    }, []);
     const lang = settings.lang;
     const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
@@ -75,9 +129,22 @@ function Shell() {
         if (theme) theme.setAttribute('content', settings.theme === 'dark' ? '#0f1412' : '#2f6b5e');
     }, [lang, dir, settings.theme]);
 
+    if (!onboarded) {
+        return (
+            <FileCard lang={lang} dir={dir}>
+                <div className={`deen-shell is-${settings.theme}`} data-theme={settings.theme}>
+                    <Onboarding onDone={() => setOnboarded(true)} />
+                </div>
+            </FileCard>
+        );
+    }
+
     return (
         <FileCard lang={lang} dir={dir}>
             <div className={`deen-shell is-${settings.theme}`} data-theme={settings.theme}>
+                <p className="deen-dhikr-strip" aria-live="off">
+                    {t(DHIKR[dhikrIndex])}
+                </p>
                 <header className="deen-head">
                     <div className="deen-brand">
                         <span className="deen-mark" aria-hidden="true">
@@ -99,14 +166,6 @@ function Shell() {
                     <p className="deen-date">{hijriText(now)}</p>
                     <p className="deen-date deen-date-2">{gregorianText(now)}</p>
                 </header>
-
-                <nav className="deen-tabs" aria-label={t('أقسام التطبيق')}>
-                    {TABS.map((tab) => (
-                        <NavLink key={tab.to} to={tab.to} end={tab.end}>
-                            {t(tab.label)}
-                        </NavLink>
-                    ))}
-                </nav>
 
                 <main className="deen-main">
                     <Suspense fallback={null}>
@@ -135,9 +194,20 @@ function Shell() {
                             <Route path="/library" element={<LibraryList />} />
                             <Route path="/library/:id" element={<LibraryBook />} />
                             <Route path="/library/:id/:surah" element={<LibraryRead />} />
+                            <Route path="/categories" element={<Categories />} />
+                            <Route path="/settings" element={<SettingsScreen />} />
                         </Routes>
                     </Suspense>
                 </main>
+
+                <nav className="deen-bottomnav" aria-label={t('أقسام التطبيق')}>
+                    {TABS.map((tab) => (
+                        <NavLink key={tab.to} to={tab.to} end={tab.end} className="deen-bottomnav-item">
+                            <TabIcon name={tab.icon} />
+                            <span>{t(tab.label)}</span>
+                        </NavLink>
+                    ))}
+                </nav>
 
                 {update.ready ? (
                     <div className="deen-update" role="status">

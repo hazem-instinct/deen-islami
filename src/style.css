@@ -3463,3 +3463,259 @@ a.deen-button {
 .deen-source-list dd { margin: 0; color: #4a4642; word-break: break-word; }
 .deen-source-list a { color: #1f6f5c; text-decoration: underline; }
 .deen-bookcard-out { display: inline-block; margin-top: 10px; padding: 8px 14px; border-radius: 12px; border: 1px solid #1f6f5c; color: #1f6f5c; font-size: 13px; font-weight: 700; text-decoration: none; }
+
+/* ===== نسائم — الشكل الجديد: كحلي غامق وأخضر غامق ===== */
+.deen-shell {
+    --deen-navy: #0d1b2a;
+    --deen-navy-2: #14293f;
+    --deen-green: #14532d;
+    --deen-green-2: #1c7a4a;
+    --deen-sand: #f6f2e8;
+    padding-bottom: 86px;
+}
+
+/* the dhikr that changes by itself, above everything */
+.deen-dhikr-strip {
+    margin: 0 0 6px;
+    padding: 9px 14px;
+    border-radius: 0 0 14px 14px;
+    background: linear-gradient(90deg, var(--deen-navy) 0%, var(--deen-green) 100%);
+    color: #f3ead1;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-align: center;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* header: the brand and the date, calm */
+.deen-head {
+    padding: 14px 4px 10px;
+    border-bottom: 1px solid var(--deen-line);
+    background: none;
+}
+
+.deen-shell.is-dark .deen-head { border-bottom-color: rgba(255, 255, 255, 0.08); }
+.deen-shell.is-dark .deen-name { color: #f3ead1; }
+.deen-shell.is-dark .deen-date { color: #b9c6cf; }
+.deen-shell.is-dark .deen-mark { color: #7fd0a3; }
+
+/* the four tabs, at the bottom */
+.deen-bottomnav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--deen-navy);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 -8px 24px rgba(8, 16, 26, 0.28);
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.deen-bottomnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px 4px;
+    border-radius: 12px;
+    color: #9fb3c2;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+
+.deen-bottomnav-item.is-active,
+.deen-bottomnav-item[aria-current='page'] {
+    color: #b7f0cd;
+    background: rgba(28, 122, 74, 0.28);
+}
+
+/* categories: squares */
+.deen-categories { padding: 4px 0 8px; }
+.deen-cat-title { margin: 8px 0 2px; font-size: 20px; color: var(--deen-navy); }
+.deen-shell.is-dark .deen-cat-title { color: #f3ead1; }
+.deen-cat-lead { margin: 0 0 14px; font-size: 13px; line-height: 1.8; color: var(--ds-ink-3); }
+
+.deen-cat-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.deen-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 104px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--deen-line);
+    background: #fff;
+    text-decoration: none;
+    color: var(--deen-navy);
+    box-shadow: 0 1px 0 rgba(13, 27, 42, 0.03);
+}
+
+.deen-shell.is-dark .deen-tile {
+    background: var(--deen-navy-2);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #eef4ef;
+}
+
+.deen-tile-glyph { font-size: 22px; line-height: 1; }
+.deen-tile-name { font-size: 15px; font-weight: 800; }
+.deen-tile-hint { font-size: 11.5px; color: var(--ds-ink-3); line-height: 1.6; }
+.deen-shell.is-dark .deen-tile-hint { color: #93a7b5; }
+
+/* onboarding */
+.deen-welcome {
+    min-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 24px 8px;
+}
+
+.deen-welcome-mark { color: var(--deen-green-2); }
+.deen-shell.is-dark .deen-welcome-mark { color: #7fd0a3; }
+.deen-welcome-name { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 1px; color: var(--deen-navy); }
+.deen-shell.is-dark .deen-welcome-name { color: #f3ead1; }
+.deen-welcome-salah { margin: 18px 0 0; font-size: 30px; font-weight: 800; color: var(--deen-green); }
+.deen-shell.is-dark .deen-welcome-salah { color: #b7f0cd; }
+.deen-welcome-sub { margin: 0; font-size: 14px; color: var(--ds-ink-3); }
+.deen-welcome-title { margin: 0; font-size: 21px; font-weight: 800; color: var(--deen-navy); }
+.deen-shell.is-dark .deen-welcome-title { color: #f3ead1; }
+.deen-welcome-lead { margin: 0 0 12px; font-size: 13.5px; line-height: 1.8; color: var(--ds-ink-3); }
+
+.deen-welcome-next {
+    margin-top: 22px;
+    width: 100%;
+    max-width: 320px;
+    padding: 15px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--deen-green);
+    color: #f4f8f4;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+}
+
+.deen-welcome-skip {
+    margin-top: 4px;
+    background: none;
+    border: 0;
+    color: var(--ds-ink-3);
+    font-size: 13px;
+    font-family: inherit;
+    text-decoration: underline;
+}
+
+.deen-welcome.is-perms { justify-content: flex-start; text-align: start; padding-top: 34px; }
+
+.deen-perm {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 16px;
+    border: 1px solid var(--deen-line);
+    background: #fff;
+    text-align: start;
+}
+
+.deen-shell.is-dark .deen-perm { background: var(--deen-navy-2); border-color: rgba(255, 255, 255, 0.08); }
+.deen-perm-name { margin: 0 0 4px; font-size: 15px; font-weight: 800; }
+.deen-perm-why { margin: 0; font-size: 12px; line-height: 1.75; color: var(--ds-ink-3); }
+.deen-perm-btn {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--deen-green);
+    background: var(--deen-green);
+    color: #f4f8f4;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+}
+.deen-perm-state { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--ds-ink-3); }
+.deen-perm-state.is-ok { color: var(--deen-green-2); }
+
+/* settings */
+.deen-choice-row { display: flex; gap: 8px; margin: 8px 0; }
+.deen-choice {
+    flex: 1;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--deen-line);
+    background: transparent;
+    color: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: inherit;
+}
+.deen-choice.is-on { border-color: var(--deen-green); background: rgba(28, 122, 74, 0.14); color: var(--deen-green); }
+.deen-shell.is-dark .deen-choice.is-on { color: #b7f0cd; border-color: #1c7a4a; }
+.deen-select {
+    width: 100%;
+    margin: 6px 0 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--deen-line);
+    background: #fff;
+    color: inherit;
+    font-family: inherit;
+    font-size: 14px;
+}
+.deen-shell.is-dark .deen-select { background: var(--deen-navy-2); border-color: rgba(255, 255, 255, 0.1); }
+.deen-welcome-salah-2 { margin: -4px 0 0; font-size: 20px; font-weight: 700; color: var(--deen-navy); }
+.deen-shell.is-dark .deen-welcome-salah-2 { color: #d8e6db; }
+/* the shell carries the surface: warm paper when light, navy when dark */
+.file-card { background: transparent; }
+.deen-shell.is-light { background: #f6f2e8; }
+.deen-shell.is-dark { background: #0b1622; color: #e9eef2; }
+html, body { background: #f6f2e8; }
+@media (prefers-color-scheme: dark) { html, body { background: #0b1622; } }
+.deen-shell[data-theme='dark'] .deen-head { background: none; }
+.deen-shell[data-theme='light'] .deen-head { background: none; }
+/* dark theme: cards sit on the navy surface, not on black */
+.deen-shell.is-dark .deen-card,
+.deen-shell[data-theme='dark'] .deen-card {
+    background: #14293f;
+    border-color: rgba(255, 255, 255, 0.09);
+    color: #e9eef2;
+}
+.deen-shell.is-dark .deen-card-title h3,
+.deen-shell[data-theme='dark'] .deen-card-title h3 { color: #f3ead1; }
+/* the entry cards and tool tiles follow the same navy surface in dark */
+.deen-shell.is-dark .deen-listen-entry,
+.deen-shell[data-theme='dark'] .deen-listen-entry,
+.deen-shell.is-dark .deen-tool,
+.deen-shell[data-theme='dark'] .deen-tool {
+    background: #14293f;
+    border-color: rgba(255, 255, 255, 0.09);
+    color: #e9eef2;
+}
+.deen-shell.is-dark .deen-listen-entry-title,
+.deen-shell.is-dark .deen-tool-name,
+.deen-shell[data-theme='dark'] .deen-listen-entry-title,
+.deen-shell[data-theme='dark'] .deen-tool-name { color: #f3ead1; }
