@@ -3,6 +3,7 @@ import { Card, CardTitle, Note, RouteTabs, QURAN_TABS } from '../components/ui';
 import { ar } from '../lib/format';
 import { SURAHS, surahByNumber, surahLabel } from '../data';
 import { useMemorise } from '../lib/store';
+import { t } from '../lib/i18n';
 import { RECITERS, reciterById } from '../data/reciters';
 import { loadAyah } from '../lib/quranAudio';
 import { useRecitation } from '../lib/recite';

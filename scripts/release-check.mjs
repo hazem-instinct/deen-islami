@@ -205,6 +205,63 @@ if (!chromePath) {
             });
             if (leaf < 40) fail(`the mushaf reader did not draw its page (${leaf} characters)`);
             else pass(`mushaf reader drew its page (${leaf} characters)`);
+
+            // Navigation smoke test: every bottom tab and every tile in «تصنيفات» must open a real
+            // screen through the visible UI. This is what would have caught «اسأل» disappearing.
+            for (const tab of ['الرئيسية', 'قرآن', 'تصنيفات', 'إعدادات']) {
+                const clicked = await page.evaluate((label) => {
+                    const item = [...document.querySelectorAll('.deen-bottomnav-item')].find((a) => a.textContent.includes(label));
+                    if (!item) return false;
+                    item.click();
+                    return true;
+                }, tab);
+                if (!clicked) {
+                    fail(`navigation: the «${tab}» tab is missing from the bottom bar`);
+                    continue;
+                }
+                await new Promise((r) => setTimeout(r, 1500));
+                const state = await page.evaluate(() => ({ text: document.body.innerText.trim().length, hash: window.location.hash }));
+                if (state.text < 200) fail(`navigation: the «${tab}» tab did not open a screen (${state.text} characters)`);
+                else pass(`navigation: «${tab}» opens ${state.hash || '#/'}`);
+            }
+
+            await page.evaluate(() => {
+                const back = [...document.querySelectorAll('.deen-bottomnav-item')].find((a) => a.textContent.includes('تصنيفات'));
+                if (back) back.click();
+            });
+            await new Promise((r) => setTimeout(r, 1500));
+            const tiles = await page.evaluate(() =>
+                [...document.querySelectorAll('.deen-tile')].map((tile) => ({
+                    name: (tile.querySelector('.deen-tile-name') || tile).textContent.trim(),
+                    href: tile.getAttribute('href') || '',
+                })),
+            );
+            if (tiles.length === 0) fail('navigation: «تصنيفات» shows no tiles at all');
+            else pass(`navigation: «تصنيفات» lists ${tiles.length} tiles`);
+            for (const tileInfo of tiles) {
+                const name = tileInfo.name;
+                const result = await page.evaluate(async (target) => {
+                    const back = [...document.querySelectorAll('.deen-bottomnav-item')].find((a) => a.textContent.includes('تصنيفات'));
+                    if (back) back.click();
+                    // the grid has to be back before the next tile is looked up
+                    for (let wait = 0; wait < 20; wait += 1) {
+                        if (document.querySelectorAll('.deen-tile').length > 0) break;
+                        await new Promise((r) => setTimeout(r, 250));
+                    }
+                    await new Promise((r) => setTimeout(r, 600));
+                    const tile = [...document.querySelectorAll('.deen-tile')].find((t) => (t.getAttribute('href') || '') === target.href);
+                    if (!tile) return { found: false };
+                    tile.scrollIntoView({ block: 'center' });
+                    const box = tile.getBoundingClientRect();
+                    tile.click();
+                    await new Promise((r) => setTimeout(r, 1400));
+                    return { found: true, visible: box.width > 0 && box.height > 0, hash: window.location.hash, text: document.body.innerText.trim().length };
+                }, tileInfo);
+                if (!result.found) fail(`navigation: the «${name}» tile is not in the grid`);
+                else if (!result.visible) fail(`navigation: the «${name}» tile has no size on screen`);
+                else if (result.text < 150) fail(`navigation: the «${name}» tile opened an empty screen (${result.text} characters)`);
+                else pass(`navigation: «${name}» opens ${result.hash}`);
+            }
         } catch (error) {
             fail(`browser pass threw: ${error.message}`);
         }
