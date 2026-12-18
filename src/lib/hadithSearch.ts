@@ -102,7 +102,10 @@ export async function searchHadith(question: string, limit = 2): Promise<HadithH
         scored.sort((a, b) => Number(b.strong) - Number(a.strong) || b.score - a.score);
         hits.push(...scored.slice(0, 2).map(({ strong: _strong, ...rest }) => rest));
     }
-    hits.sort((a, b) => b.score - a.score);
+    /* The two Sahihs first: for a ruling they are the books a reader expects to see. */
+    const PREFERRED: Record<string, number> = { bukhari: 0, muslim: 1 };
+    const rank = (id: string) => PREFERRED[id] ?? 2;
+    hits.sort((a, b) => rank(a.collectionId) - rank(b.collectionId) || b.score - a.score);
     return hits.slice(0, limit);
 }
 
