@@ -10,6 +10,32 @@ type SurahMeta = { s: number; n: string; c: number; t: number };
 type TafsirFile = { surah: number; name: string; ayahs: { a: number; paras: string[] }[] };
 
 const cacheName = 'deen-tafsir-ibnkathir-v1';
+const TAFSIR_TOTAL = 114;
+
+/** How many of the 114 surahs of tafsir are actually on the device right now. */
+function useTafsirSaved() {
+    const [saved, setSaved] = React.useState<number | null>(null);
+    React.useEffect(() => {
+        let alive = true;
+        const count = async () => {
+            if (typeof caches === 'undefined') return;
+            try {
+                const cache = await caches.open(cacheName);
+                const keys = await cache.keys();
+                if (alive) setSaved(keys.filter((key) => key.url.includes('/assets/tafsir/ibnkathir/')).length);
+            } catch {
+                if (alive) setSaved(null);
+            }
+        };
+        void count();
+        const timer = window.setInterval(() => void count(), 4000);
+        return () => {
+            alive = false;
+            window.clearInterval(timer);
+        };
+    }, []);
+    return saved;
+}
 const PAGE_AYAHS = 20;
 
 /** The shipped surah names carry the Uthmani rasm; a heading reads better without it. */
@@ -35,6 +61,7 @@ export function LibraryList() {
     const [section, setSection] = React.useState<SectionId>('tafsir');
     const [sheet, setSheet] = React.useState(false);
     const books = booksOf(section);
+    const tafsirSaved = useTafsirSaved();
 
     return (
         <>
@@ -42,6 +69,13 @@ export function LibraryList() {
                 <div className="deen-library-head">
                     <h2>{t('المكتبة الإسلامية')}</h2>
                     <p>{t('مجموعة مختارة من أمهات الكتب الإسلامية عبر أبرز العلوم الشرعية.')}</p>
+                    {tafsirSaved !== null ? (
+                        <p className="deen-hadith-meta">
+                            {tafsirSaved >= TAFSIR_TOTAL
+                                ? t('التفسير كله محفوظ على تليفونك، بيقرا من غير نت.')
+                                : `${t('التفسير محفوظ')} ${ar(tafsirSaved)} ${t('من')} ${ar(TAFSIR_TOTAL)} ${t('سورة — بيكمل لوحده والنت شغال.')}`}
+                        </p>
+                    ) : null}
                 </div>
                 <button type="button" className="deen-picker" onClick={() => setSheet(true)} aria-expanded={sheet}>
                     <span>{t(sectionName(section))}</span>

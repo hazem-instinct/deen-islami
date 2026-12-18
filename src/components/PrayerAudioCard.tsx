@@ -3,12 +3,13 @@ import { Card, CardTitle, Note } from '../components/ui';
 import { ar } from '../lib/format';
 import { FIVE, PRAYER_NAMES } from '../lib/prayer';
 import { t } from '../lib/i18n';
-import { ADHANS, adhanById, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
+import { ADHANS, OFFLINE_ADHAN, adhanById, adhanIsFallback, askNotificationPermission, readPrayerAudio, useAudioPreview, writePrayerAudio } from '../lib/prayerAudio';
 
 /** صوت الصلاة: the muezzin, the volume and the per-prayer switches.
  *  Lives on Home now; the choices are the same stored ones the alerts use. */
 export default function PrayerAudioCard() {
     const [audio, setAudio] = React.useState(() => readPrayerAudio());
+    const [fellBack, setFellBack] = React.useState(false);
     const preview = useAudioPreview();
     const save = (next: typeof audio) => {
         setAudio(next);
@@ -76,11 +77,17 @@ export default function PrayerAudioCard() {
                 <button
                     type="button"
                     className={`deen-audio-btn is-quiet${preview.playing ? ' is-playing' : ''}`}
-                    onClick={() => preview.toggle(adhanById(audio.muezzin).url, audio.volume)}
+                    onClick={() => {
+                        preview.toggle(adhanById(audio.muezzin).url, audio.volume, OFFLINE_ADHAN);
+                        window.setTimeout(() => setFellBack(adhanIsFallback()), 1200);
+                    }}
                 >
                     {preview.playing ? t('إيقاف') : t('تجربة الصوت')}
                 </button>
             </div>
+            {fellBack ? (
+                <Note>{t('المؤذن اللي اخترته محتاج نت، فاشتغل الأذان المحفوظ في التطبيق بدلًا منه.')}</Note>
+            ) : null}
             <Note>
                 {t('التذكير قبل الأذان بربع ساعة بصوت الجهاز العربي، والأذان ثم دعاء الشيخ الشعراوي بعد الأذان. الصوت يشتغل والتطبيق مفتوح أو في الخلفية؛ ولو التطبيق مقفول مش هيشتغل، وبيجي إشعار لو الإشعارات مفعّلة.')}
             </Note>

@@ -62,42 +62,25 @@ export type PrayerAudio = {
 const KEY = 'deen.prayerAudio.v1';
 
 export const PRAYER_AUDIO_DEFAULTS: PrayerAudio = {
-    // the bundled recording, so the adhan sounds with no internet at all
-    muezzin: 'offline',
+    muezzin: 'basit',
     remind: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     adhan: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dua: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     volume: 0.8,
 };
 
-const OFFLINE_FLAG = 'deen.adhan.offline.v1';
-
-/** Anyone whose saved muezzin streams from the internet moves to the bundled recording once,
- *  because he asked for the adhan to sound with no connection; switching back is one tap. */
-function migrateToOffline(value: PrayerAudio): PrayerAudio {
-    try {
-        if (localStorage.getItem(OFFLINE_FLAG) === 'true') return value;
-        localStorage.setItem(OFFLINE_FLAG, 'true');
-        const networkOnly = ['basit', 'rifat', 'husary', 'banna'];
-        if (networkOnly.includes(value.muezzin)) return { ...value, muezzin: 'offline' };
-    } catch {
-        /* private mode: the stored choice stays */
-    }
-    return value;
-}
-
 export function readPrayerAudio(): PrayerAudio {
     try {
         const raw = localStorage.getItem(KEY);
         if (!raw) return PRAYER_AUDIO_DEFAULTS;
         const parsed = JSON.parse(raw) as Partial<PrayerAudio>;
-        return migrateToOffline({
+        return {
             muezzin: typeof parsed.muezzin === 'string' ? parsed.muezzin : PRAYER_AUDIO_DEFAULTS.muezzin,
             remind: { ...PRAYER_AUDIO_DEFAULTS.remind, ...(parsed.remind ?? {}) },
             adhan: { ...PRAYER_AUDIO_DEFAULTS.adhan, ...(parsed.adhan ?? {}) },
             dua: { ...PRAYER_AUDIO_DEFAULTS.dua, ...(parsed.dua ?? {}) },
             volume: typeof parsed.volume === 'number' ? parsed.volume : PRAYER_AUDIO_DEFAULTS.volume,
-        });
+        };
     } catch {
         return PRAYER_AUDIO_DEFAULTS;
     }
@@ -144,19 +127,41 @@ export function stopPreview() {
     preview.currentTime = 0;
 }
 
-/** Plays the preview, or stops it if it is already playing. Returns whether it is now playing. */
-export function togglePreview(url: string, volume: number): boolean {
+/** True while the adhan that is playing is the bundled recording rather than his chosen one. */
+let usingFallback = false;
+export const adhanIsFallback = () => usingFallback;
+
+/** Plays the preview, or stops it if it is already playing. Returns whether it is now playing.
+ *  If his chosen recording cannot be reached (no internet), the bundled one plays instead,
+ *  so the adhan still sounds — the card says when that happened. */
+export function togglePreview(url: string, volume: number, fallbackUrl: string = OFFLINE_ADHAN): boolean {
     if (!preview) preview = new Audio();
     const element = preview;
     if (!element.paused) {
         element.pause();
         element.currentTime = 0;
+        usingFallback = false;
         return false;
     }
-    if (element.src !== url) element.src = url;
-    element.volume = volume;
-    element.currentTime = 0;
-    void element.play().catch(() => undefined);
+    const play = (source: string, isFallback: boolean) => {
+        usingFallback = isFallback;
+        if (element.src !== source) element.src = source;
+        element.volume = volume;
+        element.currentTime = 0;
+        void element.play().catch(() => {
+            if (!isFallback && source !== fallbackUrl) play(fallbackUrl, true);
+        });
+    };
+    play(url, false);
+    if (url !== fallbackUrl) {
+        element.addEventListener(
+            'error',
+            () => {
+                if (!usingFallback) play(fallbackUrl, true);
+            },
+            { once: true },
+        );
+    }
     return true;
 }
 
