@@ -1109,7 +1109,7 @@
       "format": "esm"
     },
     "src/screens/Library.tsx": {
-      "bytes": 12602,
+      "bytes": 12666,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1472,10 +1472,10 @@
     }
   },
   "outputs": {
-    "chunk-BFTHBBXS.js": {
+    "chunk-H3KS2ZD3.js": {
       "imports": [
         {
-          "path": "chunk-FW2CPBWE.js",
+          "path": "chunk-FSB5WXJ6.js",
           "kind": "import-statement"
         },
         {
@@ -1744,7 +1744,7 @@
       },
       "bytes": 1068202
     },
-    "chunk-LAFUW7J3.js": {
+    "chunk-HKBR7EC4.js": {
       "imports": [
         {
           "path": "chunk-62342OEK.js",
@@ -1775,13 +1775,13 @@
       "entryPoint": "src/screens/Library.tsx",
       "inputs": {
         "src/screens/Library.tsx": {
-          "bytesInOutput": 9146
+          "bytesInOutput": 9186
         },
         "src/data/library.ts": {
           "bytesInOutput": 30241
         }
       },
-      "bytes": 39696
+      "bytes": 39736
     },
     "chunk-62342OEK.js": {
       "imports": [],
@@ -1834,7 +1834,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-FW2CPBWE.js",
+          "path": "chunk-FSB5WXJ6.js",
           "kind": "import-statement"
         },
         {
@@ -1942,15 +1942,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LAFUW7J3.js",
+          "path": "chunk-HKBR7EC4.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LAFUW7J3.js",
+          "path": "chunk-HKBR7EC4.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LAFUW7J3.js",
+          "path": "chunk-HKBR7EC4.js",
           "kind": "dynamic-import"
         },
         {
@@ -1958,7 +1958,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-BFTHBBXS.js",
+          "path": "chunk-H3KS2ZD3.js",
           "kind": "dynamic-import"
         },
         {
@@ -2007,7 +2007,7 @@
       },
       "bytes": 32894
     },
-    "chunk-FW2CPBWE.js": {
+    "chunk-FSB5WXJ6.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",

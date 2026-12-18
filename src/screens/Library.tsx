@@ -139,7 +139,7 @@ export function LibraryList() {
                                     <p className="deen-bookcard-why">{t(book.why ?? '')}</p>
                                     {book.readAt ? (
                                         <a className="deen-bookcard-out" href={book.readAt.url} target="_blank" rel="noopener noreferrer">
-                                            {t(book.readAt.label)}
+                                            {isOffline() ? `${t(book.readAt.label)} · ${t(OFFLINE_TEXT)}` : t(book.readAt.label)}
                                         </a>
                                     ) : null}
                                 </>
