@@ -364,6 +364,18 @@ export function MushafRead() {
         };
     }, [page, verses.length, tajweed, hifz?.phase]);
 
+    // turning the page moves the reading position with it, so the surah name in the bar and
+    // the saved position describe the page actually on screen
+    React.useEffect(() => {
+        if (!verses.length) return;
+        if (verses.some((verse) => verse.s === spot.s && verse.a === spot.a)) return;
+        const first = verses[0];
+        if (!first) return;
+        setSpot({ s: first.s, a: first.a });
+        update({ surah: first.s, ayah: first.a });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [page, verses]);
+
     const goToPage = (target: number) => {
         if (target < 1 || target > TOTAL_PAGES) return;
         setTurn(target > page ? 'next' : 'prev');

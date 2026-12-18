@@ -740,7 +740,7 @@
       "imports": []
     },
     "src/screens/Mushaf.tsx": {
-      "bytes": 50656,
+      "bytes": 51208,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1439,10 +1439,10 @@
       },
       "bytes": 6500
     },
-    "chunk-NXCMNBYA.js": {
+    "chunk-OIDJB7LL.js": {
       "imports": [
         {
-          "path": "chunk-ZMWYNJPS.js",
+          "path": "chunk-3AGRSJ3T.js",
           "kind": "import-statement"
         },
         {
@@ -1484,7 +1484,7 @@
       },
       "bytes": 7974
     },
-    "chunk-PF2I3FZF.js": {
+    "chunk-3LMYFDVM.js": {
       "imports": [
         {
           "path": "chunk-H7EPB3QY.js",
@@ -1530,13 +1530,13 @@
       "entryPoint": "src/screens/Mushaf.tsx",
       "inputs": {
         "src/screens/Mushaf.tsx": {
-          "bytesInOutput": 31148
+          "bytesInOutput": 31291
         },
         "src/data/quranPages.json": {
           "bytesInOutput": 4652
         }
       },
-      "bytes": 36304
+      "bytes": 36447
     },
     "chunk-C75EGNWD.js": {
       "imports": [
@@ -1846,7 +1846,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-ZMWYNJPS.js",
+          "path": "chunk-3AGRSJ3T.js",
           "kind": "import-statement"
         },
         {
@@ -1910,11 +1910,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PF2I3FZF.js",
+          "path": "chunk-3LMYFDVM.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PF2I3FZF.js",
+          "path": "chunk-3LMYFDVM.js",
           "kind": "dynamic-import"
         },
         {
@@ -1970,7 +1970,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-NXCMNBYA.js",
+          "path": "chunk-OIDJB7LL.js",
           "kind": "dynamic-import"
         },
         {
@@ -2013,7 +2013,7 @@
       },
       "bytes": 27182
     },
-    "chunk-ZMWYNJPS.js": {
+    "chunk-3AGRSJ3T.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
