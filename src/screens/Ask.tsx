@@ -9,6 +9,7 @@ import { OFFLINE_TEXT } from '../lib/net';
 import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
 import { composeAnswer, type Passage } from '../lib/composeAnswer';
+import { explainFromTafsir, loadIbnKathir, type TafsirPassage } from '../lib/explain';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -56,6 +57,7 @@ export default function Ask() {
     const [offline, setOffline] = useState(false);
     const [hadiths, setHadiths] = useState<HadithHit[]>([]);
     const [online, setOnline] = useState<OnlineAyah[]>([]);
+    const [tafsirPassages, setTafsirPassages] = useState<TafsirPassage[]>([]);
 
     /** The tafsir the app already knows how to fetch, used when the backend is unreachable. */
     const loadLocal = async (found: AyahHit[]) => {
@@ -76,6 +78,7 @@ export default function Ask() {
         setAsked(clean);
         setResult(null);
         setOnline([]);
+        setTafsirPassages([]);
         setOffline(false);
         setLoading(false);
         /* What the device holds goes on screen at once. The network only adds to it. */
@@ -88,6 +91,20 @@ export default function Ask() {
         /* No generated text anywhere: the screen shows the device's own matches and, when the
            network is up, what the open Quran source returns. */
         if (typeof navigator !== 'undefined' && navigator.onLine === false) setOffline(true);
+        /* the tafsir that ships with the app explains the verses it finds, with no network */
+        const verses = found.slice(0, 2);
+        void Promise.all(verses.map((hit) => loadIbnKathir(hit.surah, hit.ayah)))
+            .then((list) =>
+                setTafsirPassages(
+                    list
+                        .filter((item): item is TafsirPassage => Boolean(item))
+                        .map((item) => {
+                            const [surahNumber, ayahNumber] = item.ref.split(':').map(Number);
+                            return { ...item, ref: `${surahLabel(surahByNumber(surahNumber).name)} ${ar(surahNumber)}:${ar(ayahNumber)}` };
+                        }),
+                ),
+            )
+            .catch(() => setTafsirPassages([]));
         setLoading(false);
     };
 
@@ -182,9 +199,15 @@ export default function Ask() {
         })),
     ];
     const composed = composeAnswer(passages);
+    const explained = explainFromTafsir(tafsirPassages);
     const anyCards = passages.length > 0;
     const lead = anyCards
-        ? composed.kept.map((sentence) => sentence.text).join(' ')
+        ? explained.kept.length
+            ? `${explained.kept.map((sentence) => sentence.text).join(' ')}\n\n${composed.kept
+                  .slice(0, 2)
+                  .map((sentence) => sentence.text)
+                  .join(' ')}`
+            : composed.kept.map((sentence) => sentence.text).join(' ')
         : offline
           ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
           : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
