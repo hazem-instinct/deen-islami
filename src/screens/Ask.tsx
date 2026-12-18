@@ -192,19 +192,24 @@ export default function Ask() {
         const stamp = `${asked}::${modelKey}`;
         if (modelFor === stamp) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-        setModelFor(stamp);
-        setModelPending(true);
         let alive = true;
-        void askModel(asked, modelPassages)
-            .then((answer) => {
-                if (!alive || !answer) return;
-                setModelAnswer(answer.replace(/\[(\d{1,2})\]/g, (_match, digits: string) => `[${ar(Number(digits))}]`));
-            })
-            .finally(() => {
-                if (alive) setModelPending(false);
-            });
+        /* the sources arrive one after another; wait until they stop coming so the model is asked
+           once with the whole set instead of once per source */
+        const timer = setTimeout(() => {
+            setModelFor(stamp);
+            setModelPending(true);
+            void askModel(asked, modelPassages)
+                .then((answer) => {
+                    if (!alive || !answer) return;
+                    setModelAnswer(answer.replace(/\[(\d{1,2})\]/g, (_match, digits: string) => `[${ar(Number(digits))}]`));
+                })
+                .finally(() => {
+                    if (alive) setModelPending(false);
+                });
+        }, 1200);
         return () => {
             alive = false;
+            clearTimeout(timer);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [asked, modelKey]);

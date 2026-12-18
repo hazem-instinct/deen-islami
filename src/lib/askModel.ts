@@ -7,7 +7,7 @@
  */
 
 const WORKER_URL = 'https://nasayem-ask.hazem-nasayem.workers.dev';
-const TIMEOUT_MS = 12_000;
+const TIMEOUT_MS = 25_000;
 
 export type ModelPassage = { kind: 'quran' | 'hadith'; ref: string; text: string };
 
