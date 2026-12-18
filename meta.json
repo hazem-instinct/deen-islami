@@ -260,13 +260,8 @@
       ],
       "format": "esm"
     },
-    "src/data/quiz.ts": {
-      "bytes": 26729,
-      "imports": [],
-      "format": "esm"
-    },
     "src/screens/Home.tsx": {
-      "bytes": 7926,
+      "bytes": 5972,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -314,9 +309,9 @@
           "original": "../lib/store"
         },
         {
-          "path": "src/data/quiz.ts",
+          "path": "../data/quiz",
           "kind": "import-statement",
-          "original": "../data/quiz"
+          "external": true
         },
         {
           "path": "src/lib/i18n.ts",
@@ -697,6 +692,11 @@
           "original": "../lib/recite"
         }
       ],
+      "format": "esm"
+    },
+    "src/data/quiz.ts": {
+      "bytes": 26729,
+      "imports": [],
       "format": "esm"
     },
     "src/screens/Quiz.tsx": {
@@ -1439,10 +1439,10 @@
       },
       "bytes": 6500
     },
-    "chunk-CZU3MKGO.js": {
+    "chunk-LBECIVXX.js": {
       "imports": [
         {
-          "path": "chunk-L3BV6FVZ.js",
+          "path": "chunk-XBKGGG2X.js",
           "kind": "import-statement"
         },
         {
@@ -1846,7 +1846,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-L3BV6FVZ.js",
+          "path": "chunk-XBKGGG2X.js",
           "kind": "import-statement"
         },
         {
@@ -1867,10 +1867,6 @@
         },
         {
           "path": "chunk-6YAAEC7N.js",
-          "kind": "import-statement"
-        },
-        {
-          "path": "chunk-F6JRKN6A.js",
           "kind": "import-statement"
         },
         {
@@ -1910,7 +1906,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-FTIF5EVD.js",
+          "path": "chunk-W3JLNDYD.js",
           "kind": "dynamic-import"
         },
         {
@@ -1974,7 +1970,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-CZU3MKGO.js",
+          "path": "chunk-LBECIVXX.js",
           "kind": "dynamic-import"
         },
         {
@@ -2000,10 +1996,10 @@
           "bytesInOutput": 12190
         },
         "src/lib/repair.ts": {
-          "bytesInOutput": 3152
+          "bytesInOutput": 3149
         },
         "src/screens/Home.tsx": {
-          "bytesInOutput": 7270
+          "bytesInOutput": 4974
         },
         "src/screens/Onboarding.tsx": {
           "bytesInOutput": 5234
@@ -2015,9 +2011,9 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 29529
+      "bytes": 27182
     },
-    "chunk-L3BV6FVZ.js": {
+    "chunk-XBKGGG2X.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -2512,12 +2508,8 @@
       },
       "bytes": 1153
     },
-    "chunk-FTIF5EVD.js": {
+    "chunk-W3JLNDYD.js": {
       "imports": [
-        {
-          "path": "chunk-F6JRKN6A.js",
-          "kind": "import-statement"
-        },
         {
           "path": "chunk-TM3DE74P.js",
           "kind": "import-statement"
@@ -2542,21 +2534,12 @@
       "inputs": {
         "src/screens/Quiz.tsx": {
           "bytesInOutput": 5159
-        }
-      },
-      "bytes": 5416
-    },
-    "chunk-F6JRKN6A.js": {
-      "imports": [],
-      "exports": [
-        "a"
-      ],
-      "inputs": {
+        },
         "src/data/quiz.ts": {
           "bytesInOutput": 53344
         }
       },
-      "bytes": 53360
+      "bytes": 58720
     },
     "chunk-TM3DE74P.js": {
       "imports": [

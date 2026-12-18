@@ -106,33 +106,6 @@ export default function Home() {
                 </ul>
             </Card>
 
-            <CardTitle hint={t('اضغط للفتح')}>{t('أدوات')}</CardTitle>
-            <div className="deen-tools">
-                <Link to="/qibla" className="deen-tool">
-                    <span className="deen-tool-name">{t('القبلة')}</span>
-                    <span className="deen-tool-value">{ar(bearing)}° {t2('من الشمال', 'from north')}</span>
-                </Link>
-                <Link to="/tasbih" className="deen-tool">
-                    <span className="deen-tool-name">{t('التسبيح')}</span>
-                    <span className="deen-tool-value">{ar(tasbih.value.count)} {t2('تسبيحة', 'counts')}</span>
-                </Link>
-                <Link to="/khatma" className="deen-tool">
-                    <span className="deen-tool-name">{t('الخاتمة')}</span>
-                    <span className="deen-tool-value">{percentText(khatma.value.pages, TOTAL_PAGES)} {t2('من المصحف', 'of the mushaf')}</span>
-                </Link>
-                <Link to="/quran/hifz" className="deen-tool">
-                    <span className="deen-tool-name">{t('التحفيظ')}</span>
-                    <span className="deen-tool-value">{t('اسمع الآية وسجّل صوتك')}</span>
-                </Link>
-                <Link to="/quran/quiz" className="deen-tool">
-                    <span className="deen-tool-name">{t('أسئلة قرآن')}</span>
-                    <span className="deen-tool-value">{ar(LEVELS.reduce((total, level) => total + level.questions.length, 0))} {t2('سؤالًا على ٤ مستويات', 'questions across 4 levels')}</span>
-                </Link>
-                <Link to="/adhkar" className="deen-tool">
-                    <span className="deen-tool-name">{t('الأذكار')}</span>
-                    <span className="deen-tool-value">{t('الصباح والمساء والأدعية')}</span>
-                </Link>
-            </div>
         </>
     );
 }
