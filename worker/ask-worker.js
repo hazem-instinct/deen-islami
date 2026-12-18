@@ -48,7 +48,7 @@ const plain = (text) => text.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u
 
 /* A condition or a ruling that the passages do not state is the one thing worse than no answer:
    a description in a verse must never come back as a condition of a ruling. */
-const CONDITION = /بشرط|شرط/;
+const CONDITION = /بشرط|مشروط|يشترط|لا يجوز إلا|لا يصح إلا|عند خشية|عند خوف|عند عدم|في حال الخوف|مقيد/;
 const RULING = /يجوز|لا يجوز/;
 const RULING_WORD = /جناح|احل|حلل|حرم|كتب|فرض|يجب|اثم|لعن/;
 
@@ -67,7 +67,7 @@ function validate(answer, passages) {
         const refs = [...sentence.matchAll(/\[(\d{1,2})\]/g)].map((match) => Number(match[1]));
         if (refs.length) {
             if (!refs.every((n) => n >= 1 && n <= count)) dropped.push(sentence);
-            else if (CONDITION.test(sentence) && !statesCondition) dropped.push(sentence);
+            else if (CONDITION.test(sentence)) dropped.push(sentence);
             else if (RULING.test(sentence) && !statesRuling) dropped.push(sentence);
             else kept.push(sentence);
         } else if (RISKY.test(sentence)) {
@@ -96,7 +96,9 @@ function prompt(question, passages) {
 - كل معلومة جاية من مقطع لازم ينتهي مكانها برقم المقطع بين قوسين مربعين، زي [1]. مش لازم كل جملة تاخد رقم، بس أي معلومة منسوبة للمقاطع تاخد رقمها.
 - ممنوع أي معلومة عن آية أو حديث أو قول مذهب أو عالم مش موجود في المقاطع.
 - لو المقاطع فيها أكتر من موضوع، اتكلم عن الموضوع الأقرب للسؤال بس، وسيب الموضوع التاني خالص.
-- ممنوع تحوّل وصف في الآية لشرط حكم. لو الآية ذكرت حالة، قول «والآية ذكرت حالة الخوف» ومتقولش «بشرط الخوف».
+- أول جملة: حكم عام من غير أي شرط أو تقييد. ممنوع فيها «بشرط» أو «عند» أو «في حال» أو أي تخصيص.
+- ممنوع تحوّل وصف في الآية لشرط حكم. لو الآية ذكرت حالة، قول في جملة منفصلة: «والآية ذكرت حالة الخوف»، ومتقولش «عند خشية» ولا «بشرط الخوف».
+- لو في المقاطع حديث بيوضح الحكم، ابدأ بيه أو اسنده في الجملة اللي بتقول الحكم.
 - ممنوع تقول «يجوز» أو «لا يجوز» أو تحدد شرط أو ركن في مسألة فيها خلاف، إلا لو الحكم نفسه مذكور في المقطع.
 - لو السؤال فقهي تفصيلي (صلاة مسافر، زكاة، معاملات) والآية مش كفاية، اكتب في آخر الجواب: «الآية بتقول كذا، وتفاصيل الحكم ترجع لأهل العلم». ده أهم من إنك تجاوب حكم.
 - لو المقاطع مش كافية للجواب، اكتب بالحرف في أول سطر: مفيش مصدر كافٍ.

@@ -961,7 +961,7 @@
       "format": "esm"
     },
     "src/lib/hadithSearch.ts": {
-      "bytes": 3288,
+      "bytes": 5160,
       "imports": [
         {
           "path": "src/lib/hadith.ts",
@@ -1539,10 +1539,10 @@
     }
   },
   "outputs": {
-    "chunk-AXDHOANS.js": {
+    "chunk-F5ROJZ2H.js": {
       "imports": [
         {
-          "path": "chunk-3MXLITLA.js",
+          "path": "chunk-3TFX6HBX.js",
           "kind": "import-statement"
         },
         {
@@ -1696,7 +1696,7 @@
       },
       "bytes": 2537
     },
-    "chunk-YJ2NKQVY.js": {
+    "chunk-MFD7CYEB.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1739,7 +1739,7 @@
           "bytesInOutput": 4874
         },
         "src/lib/hadithSearch.ts": {
-          "bytesInOutput": 1295
+          "bytesInOutput": 2743
         },
         "src/lib/askOnline.ts": {
           "bytesInOutput": 954
@@ -1754,7 +1754,7 @@
           "bytesInOutput": 673
         }
       },
-      "bytes": 22617
+      "bytes": 24065
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1920,7 +1920,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-3MXLITLA.js",
+          "path": "chunk-3TFX6HBX.js",
           "kind": "import-statement"
         },
         {
@@ -2004,7 +2004,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-YJ2NKQVY.js",
+          "path": "chunk-MFD7CYEB.js",
           "kind": "dynamic-import"
         },
         {
@@ -2044,7 +2044,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-AXDHOANS.js",
+          "path": "chunk-F5ROJZ2H.js",
           "kind": "dynamic-import"
         },
         {
@@ -2093,7 +2093,7 @@
       },
       "bytes": 33699
     },
-    "chunk-3MXLITLA.js": {
+    "chunk-3TFX6HBX.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
