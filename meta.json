@@ -282,7 +282,7 @@
       "format": "esm"
     },
     "src/components/PrayerAudioCard.tsx": {
-      "bytes": 5240,
+      "bytes": 5093,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1432,10 +1432,10 @@
     }
   },
   "outputs": {
-    "chunk-LUKBKFMD.js": {
+    "chunk-KHRY7RV5.js": {
       "imports": [
         {
-          "path": "chunk-XWUGAMSL.js",
+          "path": "chunk-DQXZQPUX.js",
           "kind": "import-statement"
         },
         {
@@ -1770,7 +1770,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-XWUGAMSL.js",
+          "path": "chunk-DQXZQPUX.js",
           "kind": "import-statement"
         },
         {
@@ -1894,7 +1894,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-LUKBKFMD.js",
+          "path": "chunk-KHRY7RV5.js",
           "kind": "dynamic-import"
         },
         {
@@ -1917,19 +1917,19 @@
           "bytesInOutput": 346
         },
         "src/App.tsx": {
-          "bytesInOutput": 12263
+          "bytesInOutput": 12265
         },
         "src/lib/repair.ts": {
           "bytesInOutput": 3158
         },
         "src/screens/Home.tsx": {
-          "bytesInOutput": 5004
+          "bytesInOutput": 5005
         },
         "src/components/PrayerAudioCard.tsx": {
-          "bytesInOutput": 4352
+          "bytesInOutput": 4372
         },
         "src/screens/Onboarding.tsx": {
-          "bytesInOutput": 5234
+          "bytesInOutput": 5235
         },
         "src/lib/prefetch.ts": {
           "bytesInOutput": 652
@@ -1941,9 +1941,9 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 32370
+      "bytes": 32384
     },
-    "chunk-XWUGAMSL.js": {
+    "chunk-DQXZQPUX.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
