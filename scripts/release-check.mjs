@@ -208,7 +208,7 @@ if (!chromePath) {
 
             // Navigation smoke test: every bottom tab and every tile in «تصنيفات» must open a real
             // screen through the visible UI. This is what would have caught «اسأل» disappearing.
-            for (const tab of ['الرئيسية', 'قرآن', 'تصنيفات', 'إعدادات']) {
+            for (const tab of ['الرئيسية', 'قرآن', 'اسأل', 'تصنيفات', 'إعدادات']) {
                 const clicked = await page.evaluate((label) => {
                     const item = [...document.querySelectorAll('.deen-bottomnav-item')].find((a) => a.textContent.includes(label));
                     if (!item) return false;

@@ -103,11 +103,7 @@ export default function Ask() {
     };
 
     const composer = (
-        <Card>
-            <CardTitle hint={t('من المصادر')}>{t('اسأل')}</CardTitle>
-            <p className="deen-qibla-lead">
-                {t('اكتب سؤالك، وأنا أدوّر في القرآن وتفسيره والحديث وأوريك النص ومصدره. مفيش كلام من عندي.')}
-            </p>
+        <div className="deen-chat-composer">
             <form
                 className="deen-ask-form"
                 onSubmit={(event) => {
@@ -144,17 +140,25 @@ export default function Ask() {
                     ))}
                 </div>
             ) : null}
-        </Card>
+        </div>
     );
 
     if (!asked) {
         return (
-            <>
+            <div className="deen-chat-shell">
+                <div className="deen-chat-thread">
+                    <Card>
+                        <CardTitle hint={t('من المصادر')}>{t('اسأل')}</CardTitle>
+                        <p className="deen-qibla-lead">
+                            {t('اكتب سؤالك، وأنا أدوّر في القرآن وتفسيره والحديث وأوريك النص ومصدره. مفيش كلام من عندي.')}
+                        </p>
+                    </Card>
+                    <Note>
+                        {t('اللي فوق نصوص ومصادرها، مش فتوى. الأحكام في المسائل الشخصية بتختلف بالحال، واسأل شيخ فيها.')}
+                    </Note>
+                </div>
                 {composer}
-                <Note>
-                    {t('اللي فوق نصوص ومصادرها، مش فتوى. الأحكام في المسائل الشخصية بتختلف بالحال، واسأل شيخ فيها.')}
-                </Note>
-            </>
+            </div>
         );
     }
 
@@ -163,7 +167,8 @@ export default function Ask() {
     const nothing = !loading && result !== null && !result.found && local.length === 0;
 
     return (
-        <>
+        <div className="deen-chat-shell">
+            <div className="deen-chat-thread">
             <Card>
                 <p className="deen-chat-question">{asked}</p>
                 {loading ? <p className="deen-chat-wait">{t('بدوّر في المصادر…')}</p> : null}
@@ -261,13 +266,13 @@ export default function Ask() {
                 </Card>
             ) : null}
 
-            {composer}
-
             <Note>
                 {t('ده اللي في المصادر اللي فوق، مش فتوى. ولو المسألة تخصك، اسأل شيخ موثوق.')}
                 <br />
                 {t('مفيش عندي مصدر فتوى معتمد أربطه بيه، فالتطبيق ما بيدّيش فتاوى.')}
             </Note>
-        </>
+            </div>
+            {composer}
+        </div>
     );
 }

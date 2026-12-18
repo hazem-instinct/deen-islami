@@ -3510,9 +3510,9 @@ a.deen-button {
     bottom: 0;
     z-index: 40;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    padding: 8px 2px calc(8px + env(safe-area-inset-bottom, 0px));
     background: var(--deen-navy);
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 -8px 24px rgba(8, 16, 26, 0.28);
@@ -3524,12 +3524,15 @@ a.deen-button {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 6px 2px 4px;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 6px 0 4px;
     border-radius: 12px;
     color: #9fb3c2;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
     text-decoration: none;
     transition: color 0.18s ease, background 0.18s ease;
 }
@@ -3860,3 +3863,32 @@ html, body { background: #f6f2e8; }
 .deen-shell[data-theme='dark'] .deen-bookcard-open { background: #1c7a4a; color: #f4f8f4; }
 .deen-shell.is-dark .deen-bookcard-out,
 .deen-shell[data-theme='dark'] .deen-bookcard-out { border-color: #2f9c63; color: #8fd6a8; }
+
+
+/* ask: a normal chat — the conversation scrolls, the box stays at the bottom */
+.deen-chat-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 150px);
+    padding-bottom: 4px;
+}
+
+.deen-chat-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 auto;
+    padding-bottom: 12px;
+}
+
+.deen-chat-composer {
+    position: sticky;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    margin: 0 -2px;
+    padding: 10px 2px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
+    background: linear-gradient(to top, var(--deen-navy) 70%, rgba(8, 16, 26, 0));
+}
+
+.deen-chat-composer .deen-ask-form { margin-top: 0; }
+.deen-chat-composer .deen-ask-examples { margin-top: 8px; }

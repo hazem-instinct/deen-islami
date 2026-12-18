@@ -37,10 +37,11 @@ import Onboarding from './screens/Onboarding';
 import { prefetchMuyassar, prefetchTafsir } from './lib/prefetch';
 
 
-/** The four places he asked for: home, the Quran, everything else as squares, and settings. */
+/** The five places he asked for: home, the Quran, the ask chat, everything else as squares, and settings. */
 const TABS = [
     { to: '/', label: 'الرئيسية', end: true, icon: 'home' },
     { to: '/quran', label: 'قرآن', icon: 'book' },
+    { to: '/ask', label: 'اسأل', icon: 'ask' },
     { to: '/categories', label: 'تصنيفات', icon: 'grid' },
     { to: '/settings', label: 'إعدادات', icon: 'gear' },
 ];
@@ -53,6 +54,15 @@ function TabIcon({ name }: { name: string }) {
         return (
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                 <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg>
+        );
+    }
+    if (name === 'ask') {
+        return (
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                <path d="M12 4.5a6 6 0 0 0-4.2 10.3L6 20l4-1.4a6 6 0 1 0 2-14.1z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                <path d="M10.1 10.2a1.9 1.9 0 1 1 2.5 1.8c-.5.2-.8.6-.8 1.1v.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M11.75 15.5h.02" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
         );
     }
