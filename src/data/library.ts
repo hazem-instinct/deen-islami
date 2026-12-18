@@ -309,6 +309,15 @@ export const BOOKS: Book[] = [
     },
     // الأخلاق والتزكية
     {
+        id: 'mukhtasar-minhaj',
+        section: 'akhlaq',
+        name: 'مختصر منهاج القاصدين',
+        author: 'ابن قدامة المقدسي (نجم الدين)',
+        desc: 'اختصار «منهاج القاصدين» لابن الجوزي، في أعمال القلوب وتهذيب النفس.',
+        why: 'مش منشور جوه نسائم لأن رخصة النسخة الرقمية مش واضحة.',
+        readAt: { label: 'اقرأه على المكتبة الشاملة', url: 'https://shamela.ws/book/98087' },
+    },
+    {
         id: 'muhlikat',
         section: 'akhlaq',
         name: 'ربع المهلكات',

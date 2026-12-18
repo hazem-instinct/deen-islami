@@ -1053,7 +1053,7 @@
       "format": "esm"
     },
     "src/data/library.ts": {
-      "bytes": 17602,
+      "bytes": 18169,
       "imports": [],
       "format": "esm"
     },
@@ -1568,7 +1568,7 @@
       },
       "bytes": 1068114
     },
-    "chunk-U2JCCVUE.js": {
+    "chunk-A3APQSTC.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1594,10 +1594,10 @@
           "bytesInOutput": 8129
         },
         "src/data/library.ts": {
-          "bytesInOutput": 29120
+          "bytesInOutput": 30241
         }
       },
-      "bytes": 37478
+      "bytes": 38599
     },
     "chunk-HHTMI5FK.js": {
       "imports": [],
@@ -1728,15 +1728,15 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-U2JCCVUE.js",
+          "path": "chunk-A3APQSTC.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-U2JCCVUE.js",
+          "path": "chunk-A3APQSTC.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-U2JCCVUE.js",
+          "path": "chunk-A3APQSTC.js",
           "kind": "dynamic-import"
         },
         {
