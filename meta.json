@@ -1146,7 +1146,7 @@
       "format": "esm"
     },
     "src/screens/Settings.tsx": {
-      "bytes": 9725,
+      "bytes": 11232,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1182,6 +1182,11 @@
           "path": "src/lib/backup.ts",
           "kind": "import-statement",
           "original": "../lib/backup"
+        },
+        {
+          "path": "src/lib/tafsir.ts",
+          "kind": "import-statement",
+          "original": "../lib/tafsir"
         },
         {
           "path": "src/lib/i18n.ts",
@@ -1432,14 +1437,18 @@
     }
   },
   "outputs": {
-    "chunk-PTNXULJC.js": {
+    "chunk-ENNLUMW2.js": {
       "imports": [
         {
-          "path": "chunk-YHHR67XX.js",
+          "path": "chunk-EHC4HS2Z.js",
           "kind": "import-statement"
         },
         {
           "path": "chunk-PAF4527U.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "chunk-LYUCRXBH.js",
           "kind": "import-statement"
         },
         {
@@ -1461,13 +1470,13 @@
       "entryPoint": "src/screens/Settings.tsx",
       "inputs": {
         "src/screens/Settings.tsx": {
-          "bytesInOutput": 8479
+          "bytesInOutput": 10589
         },
         "src/lib/backup.ts": {
           "bytesInOutput": 1607
         }
       },
-      "bytes": 10359
+      "bytes": 12509
     },
     "chunk-SDUOAXVF.js": {
       "imports": [],
@@ -1581,10 +1590,10 @@
       },
       "bytes": 2537
     },
-    "chunk-QN6H36XA.js": {
+    "chunk-325PY6A2.js": {
       "imports": [
         {
-          "path": "chunk-YXQGFOPH.js",
+          "path": "chunk-LYUCRXBH.js",
           "kind": "import-statement"
         },
         {
@@ -1770,7 +1779,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-YHHR67XX.js",
+          "path": "chunk-EHC4HS2Z.js",
           "kind": "import-statement"
         },
         {
@@ -1822,7 +1831,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Q4JKNSQA.js",
+          "path": "chunk-FO4LKLLZ.js",
           "kind": "dynamic-import"
         },
         {
@@ -1834,11 +1843,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Q4JKNSQA.js",
+          "path": "chunk-FO4LKLLZ.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-Q4JKNSQA.js",
+          "path": "chunk-FO4LKLLZ.js",
           "kind": "dynamic-import"
         },
         {
@@ -1854,7 +1863,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-QN6H36XA.js",
+          "path": "chunk-325PY6A2.js",
           "kind": "dynamic-import"
         },
         {
@@ -1894,7 +1903,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-PTNXULJC.js",
+          "path": "chunk-ENNLUMW2.js",
           "kind": "dynamic-import"
         },
         {
@@ -1943,7 +1952,7 @@
       },
       "bytes": 32894
     },
-    "chunk-YHHR67XX.js": {
+    "chunk-EHC4HS2Z.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -2250,10 +2259,10 @@
       },
       "bytes": 4044
     },
-    "chunk-Q4JKNSQA.js": {
+    "chunk-FO4LKLLZ.js": {
       "imports": [
         {
-          "path": "chunk-YXQGFOPH.js",
+          "path": "chunk-LYUCRXBH.js",
           "kind": "import-statement"
         },
         {
@@ -2301,17 +2310,18 @@
       },
       "bytes": 37667
     },
-    "chunk-YXQGFOPH.js": {
+    "chunk-LYUCRXBH.js": {
       "imports": [],
       "exports": [
-        "a"
+        "a",
+        "b"
       ],
       "inputs": {
         "src/lib/tafsir.ts": {
-          "bytesInOutput": 1821
+          "bytesInOutput": 1944
         }
       },
-      "bytes": 1837
+      "bytes": 1967
     },
     "chunk-3EPSLTL2.js": {
       "imports": [
