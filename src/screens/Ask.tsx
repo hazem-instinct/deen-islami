@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardTitle, Note } from '../components/ui';
 import { ar } from '../lib/format';
 import { t } from '../lib/i18n';
@@ -10,6 +10,7 @@ import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
 import { composeAnswer, type Passage } from '../lib/composeAnswer';
 import { loadIbnKathir, writeAnswer, type TafsirPassage } from '../lib/explain';
+import { askModel } from '../lib/askModel';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -48,6 +49,31 @@ type Local = AyahHit & { tafsir?: TafsirResult | 'loading' | 'failed' };
 
 const EXAMPLES = ['الصلاة في السفر', 'الربا', 'بر الوالدين', 'الغيبة', 'الوضوء'];
 
+/** Everything the written answer is allowed to rest on: the cards that are actually on screen. */
+function buildPassages(local: Local[], online: OnlineAyah[], hadiths: HadithHit[]): Passage[] {
+    const mergedQuran = [
+        ...local.map((hit) => ({ surah: hit.surah, ayah: hit.ayah })),
+        ...online
+            .filter((hit) => !local.some((own) => own.surah === hit.surah && own.ayah === hit.ayah))
+            .map((hit) => ({ surah: hit.surah, ayah: hit.ayah })),
+    ];
+    return [
+        ...mergedQuran.slice(0, 4).map((card) => ({
+            kind: 'quran' as const,
+            ref: `${t('سورة')} ${surahLabel(surahByNumber(card.surah).name)} ${ar(card.surah)}:${ar(card.ayah)}`,
+            text: quranAyah(card.surah, card.ayah),
+            link: `https://quran.com/${card.surah}/${card.ayah}`,
+        })),
+        ...hadiths.slice(0, 2).map((hit) => ({
+            kind: 'hadith' as const,
+            ref: `${hit.collectionName} ${ar(hit.number)}`,
+            text: hit.text,
+            link: `https://sunnah.com/${SUNNAH_SLUG[hit.collectionId] ?? hit.collectionId}:${hit.number}`,
+        })),
+    ];
+}
+
+
 export default function Ask() {
     const [question, setQuestion] = useState('');
     const [asked, setAsked] = useState('');
@@ -58,6 +84,9 @@ export default function Ask() {
     const [hadiths, setHadiths] = useState<HadithHit[]>([]);
     const [online, setOnline] = useState<OnlineAyah[]>([]);
     const [tafsirPassages, setTafsirPassages] = useState<TafsirPassage[]>([]);
+    const [modelAnswer, setModelAnswer] = useState('');
+    const [modelFor, setModelFor] = useState('');
+    const [modelPending, setModelPending] = useState(false);
 
     /** The tafsir the app already knows how to fetch, used when the backend is unreachable. */
     const loadLocal = async (found: AyahHit[]) => {
@@ -79,6 +108,9 @@ export default function Ask() {
         setResult(null);
         setOnline([]);
         setTafsirPassages([]);
+        setModelAnswer('');
+        setModelFor('');
+        setModelPending(false);
         setOffline(false);
         setLoading(false);
         /* What the device holds goes on screen at once. The network only adds to it. */
@@ -150,6 +182,33 @@ export default function Ask() {
         </div>
     );
 
+    /* The written answer: the Worker asks the model with these exact passages, and anything it
+       sends back that names none of them was already dropped there. No answer means the screen
+       keeps the sources-only line it has always shown. */
+    const modelPassages = buildPassages(local, online, hadiths);
+    const modelKey = modelPassages.map((passage) => passage.ref).join('|');
+    useEffect(() => {
+        if (!asked || !modelPassages.length) return;
+        const stamp = `${asked}::${modelKey}`;
+        if (modelFor === stamp) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        setModelFor(stamp);
+        setModelPending(true);
+        let alive = true;
+        void askModel(asked, modelPassages)
+            .then((answer) => {
+                if (!alive || !answer) return;
+                setModelAnswer(answer.replace(/\[(\d{1,2})\]/g, (_match, digits: string) => `[${ar(Number(digits))}]`));
+            })
+            .finally(() => {
+                if (alive) setModelPending(false);
+            });
+        return () => {
+            alive = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [asked, modelKey]);
+
     if (!asked) {
         return (
             <div className="deen-chat-shell">
@@ -185,20 +244,7 @@ export default function Ask() {
     const hadithCards = hadiths.slice(0, 2);
 
     /* Everything the answer is allowed to rest on. The answer is written from this list only. */
-    const passages: Passage[] = [
-        ...quranCards.map((card) => ({
-            kind: 'quran' as const,
-            ref: `${t('سورة')} ${surahLabel(surahByNumber(card.surah).name)} ${ar(card.surah)}:${ar(card.ayah)}`,
-            text: quranAyah(card.surah, card.ayah),
-            link: `https://quran.com/${card.surah}/${card.ayah}`,
-        })),
-        ...hadithCards.map((hit) => ({
-            kind: 'hadith' as const,
-            ref: `${hit.collectionName} ${ar(hit.number)}`,
-            text: hit.text,
-            link: `https://sunnah.com/${SUNNAH_SLUG[hit.collectionId] ?? hit.collectionId}:${hit.number}`,
-        })),
-    ];
+    const passages: Passage[] = modelPassages;
     const composed = composeAnswer(passages);
     const explained = writeAnswer(
         tafsirPassages,
@@ -210,7 +256,12 @@ export default function Ask() {
         })),
     );
     const anyCards = passages.length > 0;
-    const lead = anyCards
+    const waiting = modelPending && !modelAnswer && anyCards;
+    const lead = modelAnswer
+        ? modelAnswer
+        : waiting
+          ? ''
+          : anyCards
         ? explained.kept.length
             ? `${explained.kept.map((sentence) => sentence.text).join(' ')}\n\n${composed.kept
                   .slice(0, 2)
@@ -246,6 +297,7 @@ export default function Ask() {
                 <Card>
                     <p className="deen-chat-question">{asked}</p>
                     {loading ? <p className="deen-chat-wait">{t('بدوّر في المصادر…')}</p> : null}
+                    {waiting ? <p className="deen-chat-wait">{t('بكتب الجواب من المصادر اللي تحت…')}</p> : null}
                     {lead ? <p className="deen-answer-lead">{lead}</p> : null}
                     {nothing ? (
                         <p className="deen-qibla-lead">

@@ -992,8 +992,13 @@
       "imports": [],
       "format": "esm"
     },
+    "src/lib/askModel.ts": {
+      "bytes": 1936,
+      "imports": [],
+      "format": "esm"
+    },
     "src/screens/Ask.tsx": {
-      "bytes": 15474,
+      "bytes": 17830,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1054,6 +1059,11 @@
           "path": "src/lib/explain.ts",
           "kind": "import-statement",
           "original": "../lib/explain"
+        },
+        {
+          "path": "src/lib/askModel.ts",
+          "kind": "import-statement",
+          "original": "../lib/askModel"
         }
       ],
       "format": "esm"
@@ -1529,10 +1539,10 @@
     }
   },
   "outputs": {
-    "chunk-DF4C64EX.js": {
+    "chunk-UKL4VBLI.js": {
       "imports": [
         {
-          "path": "chunk-OFKYU7XS.js",
+          "path": "chunk-RJDMHLQ4.js",
           "kind": "import-statement"
         },
         {
@@ -1686,7 +1696,7 @@
       },
       "bytes": 2537
     },
-    "chunk-HSAN3NBJ.js": {
+    "chunk-ZP56LMF7.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1723,7 +1733,7 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 10025
+          "bytesInOutput": 10925
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 3287
@@ -1739,9 +1749,12 @@
         },
         "src/lib/explain.ts": {
           "bytesInOutput": 2005
+        },
+        "src/lib/askModel.ts": {
+          "bytesInOutput": 673
         }
       },
-      "bytes": 19413
+      "bytes": 20988
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1907,7 +1920,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-OFKYU7XS.js",
+          "path": "chunk-RJDMHLQ4.js",
           "kind": "import-statement"
         },
         {
@@ -1991,7 +2004,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-HSAN3NBJ.js",
+          "path": "chunk-ZP56LMF7.js",
           "kind": "dynamic-import"
         },
         {
@@ -2031,7 +2044,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-DF4C64EX.js",
+          "path": "chunk-UKL4VBLI.js",
           "kind": "dynamic-import"
         },
         {
@@ -2080,7 +2093,7 @@
       },
       "bytes": 33699
     },
-    "chunk-OFKYU7XS.js": {
+    "chunk-RJDMHLQ4.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
