@@ -31,7 +31,8 @@ export const DEFAULT_SETTINGS: Settings = {
     asr: 1,
     tz: DEFAULT_CITY.tz,
     lang: 'ar',
-    theme: 'light',
+    // the look he asked for: deep navy with dark green
+    theme: 'dark',
 };
 
 
