@@ -171,16 +171,15 @@ export default function Ask() {
     /* The first line is the answer itself when a source states one; otherwise the screen says
        plainly that it only has the texts. Nothing here is written by the app. */
     const anyCards = local.length > 0 || hadiths.length > 0;
-    /* One state, one sentence: no connection, or a real search that found nothing — never both. */
-    const lead = result && result.answer.length
-        ? result.answer[0].text
-        : anyCards
-          ? offline
-              ? `${t(OFFLINE_TEXT)} — ${t('دي أقرب النصوص اللي عندي على تليفونك.')}`
-              : t('المصادر اللي عندي مالقيتش فيها جواب مباشر للسؤال ده، وده أقرب اللي عندي بالنص.')
-          : offline
-            ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
-            : t('مالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده. البحث في المصادر الموثوقة على النت لسه مش متاح في النسخة دي، فمش هألّف لك جواب.');
+    /* One state, one sentence, and no sentence of the app's own beyond it: the screen shows the
+       sources' wording. Anything the backend wrote is not shown, because it cannot be checked. */
+    const lead = anyCards
+        ? offline
+            ? `${t(OFFLINE_TEXT)} — ${t('دي أقرب النصوص اللي عندي على تليفونك، بالنص والمرجع.')}`
+            : t('دي أقرب النصوص اللي لقيتها للسؤال ده، بالنص والمرجع:')
+        : offline
+          ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
+          : t('مالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده. البحث في المصادر الموثوقة على النت لسه مش متاح في النسخة دي، فمش هألّف لك جواب.');
 
     const quranCards = local.slice(0, 3);
     const hadithCards = hadiths.slice(0, 2);

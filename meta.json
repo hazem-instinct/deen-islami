@@ -972,7 +972,7 @@
       "format": "esm"
     },
     "src/screens/Ask.tsx": {
-      "bytes": 12330,
+      "bytes": 12320,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1493,10 +1493,10 @@
     }
   },
   "outputs": {
-    "chunk-JQLKHGKE.js": {
+    "chunk-5A7L6MBA.js": {
       "imports": [
         {
-          "path": "chunk-K6SCM5SO.js",
+          "path": "chunk-6RTRKAVA.js",
           "kind": "import-statement"
         },
         {
@@ -1650,7 +1650,7 @@
       },
       "bytes": 2537
     },
-    "chunk-YUO5655T.js": {
+    "chunk-PPI6AKLB.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1687,16 +1687,16 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 9218
+          "bytesInOutput": 9126
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 3280
         },
         "src/lib/hadithSearch.ts": {
-          "bytesInOutput": 1290
+          "bytesInOutput": 1289
         }
       },
-      "bytes": 14149
+      "bytes": 14056
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1862,7 +1862,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-K6SCM5SO.js",
+          "path": "chunk-6RTRKAVA.js",
           "kind": "import-statement"
         },
         {
@@ -1946,7 +1946,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-YUO5655T.js",
+          "path": "chunk-PPI6AKLB.js",
           "kind": "dynamic-import"
         },
         {
@@ -1986,7 +1986,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-JQLKHGKE.js",
+          "path": "chunk-5A7L6MBA.js",
           "kind": "dynamic-import"
         },
         {
@@ -2035,7 +2035,7 @@
       },
       "bytes": 33699
     },
-    "chunk-K6SCM5SO.js": {
+    "chunk-6RTRKAVA.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
