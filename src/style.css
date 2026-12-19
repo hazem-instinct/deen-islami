@@ -4040,3 +4040,34 @@ html, body { background: #f6f2e8; }
 .deen-shell[data-theme='dark'] .deen-khatma-line {
     color: #d8cfb8;
 }
+
+/* dark mode text contrast: secondary ink lifted, and every label that sat close to the navy
+   surface raised to at least a readable step. Buttons that sit on the accent get dark ink. */
+html[data-theme='dark'] {
+    --ds-ink-2: #c8c2bc;
+    --ds-ink-3: #aaa39d;
+    --ds-ink-4: #8b847e;
+}
+.deen-shell.is-dark,
+.deen-shell[data-theme='dark'] {
+    --ds-ink-2: #c8c2bc;
+    --ds-ink-3: #aaa39d;
+    --ds-ink-4: #8b847e;
+}
+.deen-shell.is-dark :is(.deen-hint, .deen-note, .deen-next-label, .deen-page-meta, .deen-page-hint, .deen-mushaf-meta, .deen-hadith-meta, .deen-ayah-meta, .deen-bookcard-meta, .deen-ep-meta, .deen-prophet-meta, .deen-field-hint, .deen-field-label, .deen-sheet-sub, .deen-tile-hint, .deen-welcome-sub, .deen-offline-sub, .deen-listen-meta, .deen-listen-entry-sub, .deen-library-note, .deen-sources-label, .deen-story-label, .deen-turn-sub, .deen-hifz-hint, .deen-hifz-sub, .deen-leaf-hint, .deen-muezzin-note, .deen-answer-note, .deen-chat-wait, .deen-ev-label, .deen-audio-col, .deen-audio-pct, .deen-version, .deen-subtabs),
+.deen-shell[data-theme='dark'] :is(.deen-hint, .deen-note, .deen-next-label, .deen-page-meta, .deen-page-hint, .deen-mushaf-meta, .deen-hadith-meta, .deen-ayah-meta, .deen-bookcard-meta, .deen-ep-meta, .deen-prophet-meta, .deen-field-hint, .deen-field-label, .deen-sheet-sub, .deen-tile-hint, .deen-welcome-sub, .deen-offline-sub, .deen-listen-meta, .deen-listen-entry-sub, .deen-library-note, .deen-sources-label, .deen-story-label, .deen-turn-sub, .deen-hifz-hint, .deen-hifz-sub, .deen-leaf-hint, .deen-muezzin-note, .deen-answer-note, .deen-chat-wait, .deen-ev-label, .deen-audio-col, .deen-audio-pct, .deen-version, .deen-subtabs) {
+    color: #cdc7c0;
+}
+/* a filled button on the accent: dark ink reads, white does not */
+.deen-shell.is-dark .deen-today-go,
+.deen-shell[data-theme='dark'] .deen-today-go,
+.deen-shell.is-dark .deen-update-btn,
+.deen-shell[data-theme='dark'] .deen-update-btn,
+.deen-shell.is-dark .deen-button.is-primary,
+.deen-shell[data-theme='dark'] .deen-button.is-primary,
+.deen-shell.is-dark .deen-ask-send,
+.deen-shell[data-theme='dark'] .deen-ask-send {
+    background: var(--deen-accent);
+    color: #07120e;
+    font-weight: 700;
+}
