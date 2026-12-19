@@ -4148,3 +4148,8 @@ html[data-theme='dark'] {
 .deen-shell[data-theme='dark'] .deen-ayah-hit-text {
     color: #f4f1ea;
 }
+
+/* a word search with no surah match: the ayah results are the whole answer, so the surah card folds away */
+.deen-card.is-hidden {
+    display: none;
+}

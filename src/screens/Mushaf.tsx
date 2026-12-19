@@ -54,7 +54,7 @@ export function MushafList() {
                 </Link>
             </Card>
 
-            <Card>
+            <Card className={needle.length >= 2 && matches.length === 0 && ayahHits.length > 0 ? 'is-hidden' : ''}>
                 <CardTitle hint={`${ar(matches.length)} ${t('سورة')}`}>{t('السور')}</CardTitle>
                 <input
                     className="deen-search"
@@ -86,7 +86,9 @@ export function MushafList() {
                         </li>
                     ))}
                 </ul>
-                {matches.length === 0 ? <Note>{t('لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.')}</Note> : null}
+                {matches.length === 0 && !(needle.length >= 2 && ayahHits.length > 0) ? (
+                    <Note>{t('لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.')}</Note>
+                ) : null}
             </Card>
 
             {needle.length >= 2 ? (

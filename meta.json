@@ -658,7 +658,7 @@
       "format": "esm"
     },
     "src/screens/Mushaf.tsx": {
-      "bytes": 56445,
+      "bytes": 56630,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1473,7 +1473,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 99177,
+      "bytes": 99331,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1528,10 +1528,10 @@
     }
   },
   "outputs": {
-    "chunk-CTNJGBG3.js": {
+    "chunk-OPK7UNG4.js": {
       "imports": [
         {
-          "path": "chunk-O45KSTQW.js",
+          "path": "chunk-FL7CEGJ3.js",
           "kind": "import-statement"
         },
         {
@@ -1906,7 +1906,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-O45KSTQW.js",
+          "path": "chunk-FL7CEGJ3.js",
           "kind": "import-statement"
         },
         {
@@ -1958,7 +1958,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-XNBY35P4.js",
+          "path": "chunk-O5LM4IHK.js",
           "kind": "dynamic-import"
         },
         {
@@ -1970,11 +1970,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-XNBY35P4.js",
+          "path": "chunk-O5LM4IHK.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-XNBY35P4.js",
+          "path": "chunk-O5LM4IHK.js",
           "kind": "dynamic-import"
         },
         {
@@ -2030,7 +2030,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-CTNJGBG3.js",
+          "path": "chunk-OPK7UNG4.js",
           "kind": "dynamic-import"
         },
         {
@@ -2079,7 +2079,7 @@
       },
       "bytes": 33694
     },
-    "chunk-O45KSTQW.js": {
+    "chunk-FL7CEGJ3.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -2386,7 +2386,7 @@
       },
       "bytes": 4044
     },
-    "chunk-XNBY35P4.js": {
+    "chunk-O5LM4IHK.js": {
       "imports": [
         {
           "path": "chunk-LYUCRXBH.js",
@@ -2433,13 +2433,13 @@
       "entryPoint": "src/screens/Mushaf.tsx",
       "inputs": {
         "src/screens/Mushaf.tsx": {
-          "bytesInOutput": 34067
+          "bytesInOutput": 34153
         },
         "src/data/quranPages.json": {
           "bytesInOutput": 4652
         }
       },
-      "bytes": 39257
+      "bytes": 39343
     },
     "chunk-LYUCRXBH.js": {
       "imports": [],
@@ -2738,10 +2738,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 73961
+          "bytesInOutput": 73995
         }
       },
-      "bytes": 73962
+      "bytes": 73996
     }
   }
 }
