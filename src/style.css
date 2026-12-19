@@ -1777,6 +1777,13 @@ body.deen-reading .deen-shell {
     padding: 0;
     margin: 0;
 }
+/* the bottom nav (z-index 40) paints over the reader (z-index 30): without this the last row
+   of the reader's tools, «تسميع» among them, sits underneath it and never shows */
+body.deen-reading .deen-reader {
+    box-sizing: border-box;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
 
 .deen-reader {
     position: fixed;

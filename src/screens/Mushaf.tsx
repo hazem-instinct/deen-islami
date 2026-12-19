@@ -879,7 +879,9 @@ export function MushafRead({ mode = 'mushaf' }: { mode?: 'mushaf' | 'khatma' }) 
         tools.push(...khatmaTools);
     }
     if (!hifz && mode !== 'khatma') {
-        tools.push({
+        // right after «بحث»: the bar grows a third row on a phone and the bottom nav covers it,
+        // so the button has to sit in the first row to be seen at all
+        tools.splice(1, 0, {
             label: t('تسميع'),
             icon: 'hifz',
             onClick: () => {
