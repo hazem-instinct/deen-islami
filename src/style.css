@@ -3290,6 +3290,40 @@ a.deen-button {
 .deen-prophets li:first-child { border-top: 0; }
 .deen-prophet-link { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 52px; padding: 14px 2px; text-decoration: none; }
 .deen-prophet-name { font-size: 18px; font-weight: 700; color: #22302c; }
+.deen-shell.is-dark .deen-prophet-name,
+.deen-shell[data-theme='dark'] .deen-prophet-name { color: #eaf2ee; }
+.deen-shell.is-dark .deen-prophet-meta,
+.deen-shell[data-theme='dark'] .deen-prophet-meta { color: #a9bcc9; }
+.deen-shell.is-dark .deen-prophet-text,
+.deen-shell[data-theme='dark'] .deen-prophet-text { color: #e2ece7; }
+.deen-shell.is-dark .deen-series-line,
+.deen-shell[data-theme='dark'] .deen-series-line { color: #e2ece7; }
+.deen-shell.is-dark .deen-sources-label,
+.deen-shell[data-theme='dark'] .deen-sources-label { color: #a9bcc9; }
+.deen-shell.is-dark .deen-source,
+.deen-shell[data-theme='dark'] .deen-source { background: rgba(47, 107, 94, 0.28); color: #b7e6d3; }
+.deen-shell.is-dark .deen-listen-item,
+.deen-shell[data-theme='dark'] .deen-listen-item { background: rgba(255, 255, 255, 0.04); color: #e7efe9; }
+.deen-shell.is-dark .deen-listen-item.is-current,
+.deen-shell[data-theme='dark'] .deen-listen-item.is-current { background: rgba(47, 107, 94, 0.32); color: #ffffff; }
+.deen-shell.is-dark .deen-muezzin-item.is-current .deen-muezzin-note,
+.deen-shell[data-theme='dark'] .deen-muezzin-item.is-current .deen-muezzin-note { color: #f0f8f2; }
+.deen-shell.is-dark .deen-muezzin-note,
+.deen-shell[data-theme='dark'] .deen-muezzin-note { color: #eef7f1; }
+.deen-shell.is-dark .deen-hadith-text,
+.deen-shell[data-theme='dark'] .deen-hadith-text,
+.deen-shell.is-dark .deen-ep-title p,
+.deen-shell[data-theme='dark'] .deen-ep-title p,
+.deen-shell.is-dark .deen-story-para > p,
+.deen-shell[data-theme='dark'] .deen-story-para > p,
+.deen-shell.is-dark .deen-series-line,
+.deen-shell[data-theme='dark'] .deen-series-line { color: #e2ece7; }
+.deen-shell.is-dark .deen-listen-surah,
+.deen-shell[data-theme='dark'] .deen-listen-surah { background: rgba(255, 255, 255, 0.05); color: #e7efe9; }
+.deen-shell.is-dark .deen-listen-surah.is-current,
+.deen-shell[data-theme='dark'] .deen-listen-surah.is-current { background: rgba(47, 107, 94, 0.34); color: #ffffff; }
+.deen-shell.is-dark .deen-listen-surah-count,
+.deen-shell[data-theme='dark'] .deen-listen-surah-count { color: #a9bcc9; }
 .deen-prophet-meta { font-size: 12.5px; color: #6b7a75; }
 .deen-prophet-text { font-size: 17px; line-height: 2.05; color: #1f2b27; margin: 12px 0 14px; }
 .deen-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(47, 107, 94, 0.14); }

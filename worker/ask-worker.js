@@ -251,7 +251,8 @@ function promptGeneral(question, passages) {
 - ممنوع تنسب حديث لكتاب مش موجود في المقاطع.
 - جاوب دايماً من معرفتك. ممنوع تقول «مالقيتش» ولا «مفيش مصدر» ولا «مش متأكد» ولا «مش قادر» ولا «معلش». مفيش في التطبيق حالة اسمها مفيش جواب.
 - لو السؤال عن حكم شرعي (حلال/حرام/واجب/مكروه/جائز) وكان مغطى بالمرجع المتحقَّق تحت، أول سطر جملة كاملة فيها درجة الحكم بنص المرجع، وبعدها الشرح. ممنوع تهوّن حكم أو تشدده من عندك.
-- لو السؤال عن حكم شرعي مش مغطى بالمرجع، ممنوع تجيب حكم من معرفتك، وممنوع تستدل بآية أو حديث من عندك عشان تصدر حكم. اكتب سطرين بس: إن المسألة محتاجة مرجعاً فقهياً متحقَّقاً مش متوفر عندي الآن، والأفضل مراجعتها مع عالم.
+- لو السؤال عن حكم شرعي مش مغطى بالمرجع، جاوب جواباً عاماً مختصراً من معرفتك العامة وبالأدلة المتاحة، وأول سطر يبقى: «جواب عام، مش مسند لمذهب، راجعه مع عالم.» وبعده الجواب. ممنوع تعتذر، وممنوع تقول إن المسألة محتاجة مرجع أو إن المصدر مش متوفر.
+- أسئلة صفة العبادة زي «كيف أصلي»، «كيف أتوضأ»، «كيف أصلي إماماً»، «كيف أصلي قاعداً» مش مسائل خلافية: اشرح خطواتها بالترتيب في نقاط قصيرة، ومن غير أي اعتذار.
 - لو المسألة مغطاة بالمرجع وفيها خلاف بين المذاهب، اذكر إن المرجع على مذهب الحنابلة في جملة واحدة.
 - اكتب عربي فصيح بسيط. ممنوع كلمات مش واضحة أو ملهاش معنى في الجملة، وممنوع أي حرف لاتيني في الجواب.
 - الأحكام الشرعية (حلال/حرام/واجب/ركن/شرط/مبطل) ما تتقالش من معرفتك. المرجع الفقهي المتحقَّق تحت هو المصدر الوحيد للأحكام.
@@ -284,7 +285,7 @@ async function repairFromRef(env, question, passages) {
                                 {
                                     text:
                                         promptGeneral(question, passages) +
-                                        '\n\nتنبيه أخير: السؤال ده مغطى ببند من بنود المرجع اللي فوق. جاوب من نص البند حرفياً، وأول سطر: «عند الحنابلة (زاد المستقنع وشرحه):». ممنوع تعتذر، وممنوع تقول إنك محتاج مرجع أو عالم.',
+                                        '\n\nتنبيه أخير: جاوب السؤال ده بجواب مفيد مختصر من معرفتك العامة وبالأدلة المتاحة عندك، ولو السؤال عن صفة عبادة اشرح خطواتها بالترتيب. ممنوع تعتذر، وممنوع تقول إنك محتاج مرجع أو عالم أو إن المصدر مش متوفر عندي.',
                                 },
                             ],
                         },
@@ -304,6 +305,8 @@ async function repairFromRef(env, question, passages) {
 
 /** Questions that ask for a religious ruling, and the words that state one. */
 const FIQH_Q = /ما\s*حكم|هل\s*يجوز|حلال|حرام|يجوز|جائز|واجب|مكروه|فرض|باطل|مبطل|شرط|ركن|صلاة|وضوء|غسل|تيمم|زكاة|صيام|حج|عمرة|طلاق|نكاح|زواج|بيع|شراء|ربا|قرض|ميراث|نفقة|عدة|ذبح|أضحية|يمين|نذر|حجاب|موسيقى|أغاني|تصوير|احتلام|دعاء/;
+/** A question whose answer is religious guidance: it carries the general-answer label when unsourced. */
+const FIQH_LABEL = /حكم|يجوز|حلال|حرام|واجب|مكروه|فرض|سنة|بدعة|كيف|ازاي|إزاي|اصلي|أصلي|اتوضأ|أتوضأ|صلاة|صوم|زكاة|حج|وضوء|طهارة|دعاء|ذكر/;
 const RULING_WORDS = /حرام|حلال|يحرم|يحل|يجوز|لا يجوز|جائز|واجب|يجب|مكروه|فرض|باطل|فاسد|صحيح|مباح|يباح/;
 /* Which questions each reference entry covers, and the words that prove the answer came from it. */
 const REF_TOPICS = [
@@ -501,14 +504,22 @@ export default {
             if (fromRef && !/الحنابل|الحنفي|المالكي|الشافعي|زاد المستقنع/.test(final)) {
                 final = `عند الحنابلة (زاد المستقنع وشرحه): ${final}`;
             }
-            /* one wording for every uncovered ruling, whatever the model wrote */
-            if (FIQH_Q.test(question) && NEEDS_PAT.test(final)) {
+            /* a fiqh question with no verified text still gets a useful answer, said plainly to be
+               a general one; the refusal is left for the case where nothing can be said at all */
+            if (FIQH_Q.test(question) && NEEDS_PAT.test(final) && !fromRef) {
+                const repaired = await repairFromRef(env, question, passages);
+                if (repaired) {
+                    const checkedAgain = validateGeneral(repaired, passages);
+                    const repairedText = (checkedAgain.kept.length ? checkedAgain.kept : [repaired]).join(' ').trim();
+                    if (repairedText && !NEEDS_PAT.test(repairedText)) final = repairedText;
+                }
+            }
+            if (FIQH_Q.test(question) && NEEDS_PAT.test(final) && !fromRef) {
                 final = NEEDS_REVIEW;
                 needsScholar = true;
             }
-            if (FIQH_Q.test(question) && RULING_WORDS.test(plain(final)) && !fromRef && !/عند الحنابلة|زاد المستقنع/.test(final)) {
-                final = NEEDS_REVIEW;
-                needsScholar = true;
+            if (FIQH_LABEL.test(question) && !fromRef && !needsScholar && !/جواب عام/.test(final)) {
+                final = `جواب عام، مش مسند لمذهب، راجعه مع عالم. ${final}`;
             }
         }
         return json({
