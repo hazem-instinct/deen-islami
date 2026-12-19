@@ -130,8 +130,10 @@ function promptGeneral(question, passages) {
 - ممنوع تنقل نص آية أو حديث حرفياً إلا لو منقول حرفياً من المقاطع اللي تحت.
 - ممنوع تنسب حديث لكتاب مش موجود في المقاطع.
 - لو المقاطع فاضية جاوب برضه من معرفتك، ومتقولش «مفيش مصدر كافٍ».
-- انقل الحكم بلفظه: اللي حرام قول عليه حرام، ومتقولش عنه مكروه، والعكس. ولو مش متأكد من درجة الحكم، قول إنها محتاجة تفصيل من أهل العلم.
-- اكتب عربي فصيح بسيط، ومتستخدمش كلمات مش واضحة أو ملهاش معنى في الجملة.
+- لو السؤال عن حكم (حلال/حرام/واجب/مكروه/جائز)، أول سطر لازم يقول درجة الحكم صريحة، وبعدها الشرح.
+- انقل درجة الحكم بلفظها: حرام يبقى حرام، مكروه يبقى مكروه. ممنوع تهوّن حكم أو تشدده من عندك، وممنوع تقول حكمين متناقضين عن نفس الموضوع في نفس الجواب.
+- لو مش متأكد من درجة الحكم، قول إنها محتاجة تفصيل من أهل العلم بدل ما تخمّن.
+- اكتب عربي فصيح بسيط. ممنوع كلمات مش واضحة أو ملهاش معنى في الجملة.
 
 السؤال: ${question}
 
@@ -148,6 +150,7 @@ function validateGeneral(answer, passages) {
         .filter(Boolean);
     const kept = [];
     const dropped = [];
+    const answerSaysHaram = /حرم|حرام/.test(plain(answer));
     for (const sentence of sentences) {
         const refs = [...sentence.matchAll(/\[(\d{1,2})\]/g)].map((match) => Number(match[1]));
         if (refs.some((n) => n < 1 || n > passages.length)) {
@@ -160,7 +163,7 @@ function validateGeneral(answer, passages) {
             continue;
         }
         /* a lesser ruling than the passages state is the quiet kind of wrong */
-        if (/مكروه/.test(sentence) && /حرم|حرام/.test(sent.join(' '))) {
+        if (/مكروه/.test(sentence) && (answerSaysHaram || /حرم|حرام/.test(sent.join(' ')))) {
             dropped.push(sentence);
             continue;
         }
