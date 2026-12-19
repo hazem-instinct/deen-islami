@@ -255,7 +255,15 @@ export default function Ask() {
     const waiting = modelPending && !modelAnswer && anyCards;
     /* No not-found state: the answer is written from the model's own knowledge, and the cards under
        it are the evidence. The only line left is the honest one for a dead connection. */
-    const lead = modelAnswer ? modelAnswer : '';
+    /* the answer reads as two parts: the ruling in its own line and colour, then the explanation.
+       The first sentence is the heading; everything after it is the body. */
+    const answerParts = (() => {
+        const text = modelAnswer.trim();
+        if (!text) return { head: '', body: '' };
+        const cut = text.search(/[.؟!\n]/);
+        if (cut === -1) return { head: text, body: '' };
+        return { head: text.slice(0, cut + 1).trim(), body: text.slice(cut + 1).trim() };
+    })();
 
     const summary =
         quranCards.length || hadithCards.length
@@ -282,7 +290,12 @@ export default function Ask() {
                     <p className="deen-chat-question">{asked}</p>
                     {loading ? <p className="deen-chat-wait">{t('بدوّر في المصادر…')}</p> : null}
                     {waiting ? <p className="deen-chat-wait">{t('بكتب الجواب من المصادر اللي تحت…')}</p> : null}
-                    {lead ? <p className="deen-answer-lead">{lead}</p> : null}
+                    {answerParts.head ? (
+                        <div className="deen-answer-block">
+                            <p className="deen-answer-head">{answerParts.head}</p>
+                            {answerParts.body ? <p className="deen-answer-body">{answerParts.body}</p> : null}
+                        </div>
+                    ) : null}
                     {modelAnswer ? (
                         <p className="deen-answer-note">{t('ده جواب آلي وممكن يغلط، والأحكام ترجع لأهل العلم.')}</p>
                     ) : null}

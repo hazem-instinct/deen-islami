@@ -987,7 +987,7 @@
       "format": "esm"
     },
     "src/screens/Ask.tsx": {
-      "bytes": 17268,
+      "bytes": 18000,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1473,7 +1473,7 @@
       "imports": []
     },
     "src/style.css": {
-      "bytes": 99331,
+      "bytes": 100323,
       "imports": []
     },
     "src/lib/offline-kit.js": {
@@ -1528,10 +1528,10 @@
     }
   },
   "outputs": {
-    "chunk-OPK7UNG4.js": {
+    "chunk-7LMM6ZGJ.js": {
       "imports": [
         {
-          "path": "chunk-FL7CEGJ3.js",
+          "path": "chunk-LUFAM42B.js",
           "kind": "import-statement"
         },
         {
@@ -1685,7 +1685,7 @@
       },
       "bytes": 2537
     },
-    "chunk-R25D3OV2.js": {
+    "chunk-OE2VHTUO.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1722,7 +1722,7 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 9316
+          "bytesInOutput": 9629
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 4874
@@ -1740,7 +1740,7 @@
           "bytesInOutput": 676
         }
       },
-      "bytes": 19803
+      "bytes": 20116
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1906,7 +1906,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-FL7CEGJ3.js",
+          "path": "chunk-LUFAM42B.js",
           "kind": "import-statement"
         },
         {
@@ -1990,7 +1990,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-R25D3OV2.js",
+          "path": "chunk-OE2VHTUO.js",
           "kind": "dynamic-import"
         },
         {
@@ -2030,7 +2030,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-OPK7UNG4.js",
+          "path": "chunk-7LMM6ZGJ.js",
           "kind": "dynamic-import"
         },
         {
@@ -2079,7 +2079,7 @@
       },
       "bytes": 33694
     },
-    "chunk-FL7CEGJ3.js": {
+    "chunk-LUFAM42B.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -2738,10 +2738,10 @@
       "imports": [],
       "inputs": {
         "src/style.css": {
-          "bytesInOutput": 73995
+          "bytesInOutput": 74710
         }
       },
-      "bytes": 73996
+      "bytes": 74711
     }
   }
 }

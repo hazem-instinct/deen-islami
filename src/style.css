@@ -4153,3 +4153,40 @@ html[data-theme='dark'] {
 .deen-card.is-hidden {
     display: none;
 }
+
+/* the answer in «اسأل»: the ruling on its own line in gold, the explanation under it in soft ink */
+.deen-answer-block {
+    margin: 14px 0 6px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid var(--deen-line, #e6e9e7);
+    background: var(--deen-paper, #fff);
+    border-inline-start: 4px solid #b5944a;
+}
+.deen-answer-head {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.7;
+    color: #7a5a12;
+}
+.deen-answer-body {
+    margin: 8px 0 0;
+    font-size: 17px;
+    line-height: 2;
+    color: #2b2a27;
+}
+.deen-shell.is-dark .deen-answer-block,
+.deen-shell[data-theme='dark'] .deen-answer-block {
+    background: #10202c;
+    border-color: rgba(243, 230, 196, 0.22);
+    border-inline-start-color: #d9b455;
+}
+.deen-shell.is-dark .deen-answer-head,
+.deen-shell[data-theme='dark'] .deen-answer-head {
+    color: #f3e6c4;
+}
+.deen-shell.is-dark .deen-answer-body,
+.deen-shell[data-theme='dark'] .deen-answer-body {
+    color: #e6e2dc;
+}
