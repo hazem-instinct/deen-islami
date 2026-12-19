@@ -3361,7 +3361,9 @@ a.deen-button {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    /* the bottom nav (z-index 40) sits on top of the bar at bottom: 0, so the lesson that is
+       playing was invisible under it: the bar rides above the nav instead */
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
     z-index: 20;
     max-width: 640px;
     margin: 0 auto;
