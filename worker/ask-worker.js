@@ -111,6 +111,15 @@ ${list}`;
 }
 
 
+/** Verified fiqh references. Only what is written here may be stated as a ruling; everything else
+ *  is answered as needing a scholar's review. Source text read word by word from the printed book. */
+const FIQH_REFS = `[١] زاد المستقنع وشرحه الشرح الممتع لابن عثيمين — مذهب الحنابلة — الجزء ٣ صفحة ٣٢٢-٣٢٣
+أركان الصلاة: القيام، والتحريمة (تكبيرة الإحرام)، والفاتحة، والركوع والاعتدال عنه، والسجود على الأعضاء السبعة والاعتدال عنه، والجلوس بين السجدتين، والطمأنينة في الكل، والتشهد الأخير.
+واجبات الصلاة: التكبير غير التحريمة، والتسميع، والتحميد، وتسبيحتا الركوع والسجود، وسؤال المغفرة مرة مرة بين السجدتين، والتشهد الأول وجلسته.
+ويُسن ثلاثاً. وما عدا الشرائط والأركان والواجبات المذكورة سنة.
+التسميع «سمع الله لمن حمده» للإمام والمنفرد، والتحميد «ربنا ولك الحمد» للمأموم، وقيل: يكبر المأموم في رفعه ويقول «ربنا ولك الحمد».
+من ترك شرطاً لغير عذر — غير النية فإنها لا تسقط بحال — أو تعمد ترك ركن أو واجب بطلت صلاته، بخلاف الباقي؛ وما عدا ذلك سنن لا يشرع السجود لتركها.`;
+
 /** The general mode: the model answers like any assistant, and the passages are evidence under
  *  it. Only what could put words in God's mouth is checked — a quoted verse or a hadith attributed
  *  to a book we do not have — because a wrong quotation is the one error a reader cannot see. */
@@ -134,6 +143,12 @@ function promptGeneral(question, passages) {
 - انقل درجة الحكم بلفظها: حرام يبقى حرام، مكروه يبقى مكروه. ممنوع تهوّن حكم أو تشدده من عندك، وممنوع تقول حكمين متناقضين عن نفس الموضوع في نفس الجواب.
 - لو المسألة فيها خلاف بين المذاهب، اذكر الأقوال باختصار في جملة واحدة، وبعد كده قول القول الراجح.
 - اكتب عربي فصيح بسيط. ممنوع كلمات مش واضحة أو ملهاش معنى في الجملة، وممنوع أي حرف لاتيني في الجواب.
+- الأحكام الشرعية (حلال/حرام/واجب/ركن/شرط/مبطل) ما تتقالش من معرفتك. المرجع الفقهي المتحقَّق تحت هو المصدر الوحيد للأحكام.
+- لو السؤال عن حكم في الصلاة (أركان أو واجبات أو سنن أو مبطلات)، جاوب من المرجع حرفياً، وأول سطر يبقى: «عند الحنابلة (زاد المستقنع وشرحه):» وبعده الحكم. رتّب الواجبات أو الأركان في نقاط واضحة، ونقطة لكل بند.
+- لو السؤال عن حكم شرعي مش مغطى بالمرجع، اكتب سطرين بس: إن السؤال محتاج مرجعاً متحقَّقاً مش متوفر عندي، وإنه يراجعه مع عالم. ممنوع تألّف حكم أو تنسبه لمذهب.
+- راجع التهجّي في النصوص الشرعية: «للإمام» مش «للممام»، و«المنفرد» مش «المنفر»، و«التشهد» مش «التشهد». أي كلمة مش متأكد من رسمها اكتبها بالشكل الصحيح المتداول.
+- المرجع الفقهي المتحقَّق:
+${FIQH_REFS}
 
 السؤال: ${question}
 
@@ -288,8 +303,18 @@ export default {
             if (!kept.length && answer) kept = [answer];
         }
         if (!kept.length) return json({ fallback: true, reason: 'unverified' });
+        let final = kept.join(' ');
+        if (general) {
+            /* the reference is not a card on the screen, so a bracketed number would point at nothing */
+            final = final.replace(/\s*\[[\u0660-\u0669]{1,2}\]/g, '').replace(/\s{2,}/g, ' ').trim();
+            /* an answer taken from the verified reference always says whose position it is */
+            const fromRef = /التحريمة|تسبيحتا|سؤال المغفرة|الطمأنينة|التشهد الأول|الأعضاء السبعة/.test(final);
+            if (fromRef && !/الحنابل|الحنفي|المالكي|الشافعي|زاد المستقنع/.test(final)) {
+                final = `عند الحنابلة (زاد المستقنع وشرحه): ${final}`;
+            }
+        }
         return json({
-            answer: kept.join(' '),
+            answer: final,
             dropped: dropped.length,
             passages: passages.length,
             ms: Date.now() - started,
