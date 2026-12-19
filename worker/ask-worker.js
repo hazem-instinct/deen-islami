@@ -177,6 +177,11 @@ function validateGeneral(answer, passages) {
             dropped.push(sentence);
             continue;
         }
+        /* an empty citation «[]» is a reference the model did not finish: drop the sentence */
+        if (/\[\s*\]/.test(sentence)) {
+            dropped.push(sentence);
+            continue;
+        }
         if (/قال رسول الله|قال النبي|روى|رواه/.test(sentence) && !passages.some((passage) => passage.kind === 'hadith')) {
             dropped.push(sentence);
             continue;
