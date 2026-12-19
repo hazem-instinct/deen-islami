@@ -1196,6 +1196,42 @@ body {
     font-weight: 600;
 }
 
+.deen-search-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.deen-search-clear {
+    position: absolute;
+    inset-inline-start: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--deen-line);
+    color: var(--ds-ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.deen-search-row .deen-search {
+    padding-inline-start: 46px;
+    padding-inline-end: 14px;
+}
+
+.deen-hit {
+    background: rgba(212, 175, 55, 0.35);
+    color: inherit;
+    border-radius: 4px;
+    padding: 0 2px;
+}
+
 .deen-search {
     width: 100%;
     min-height: 46px;
@@ -3880,7 +3916,8 @@ html, body { background: #f6f2e8; }
     flex-direction: column;
     gap: 12px;
     flex: 1 1 auto;
-    padding-bottom: 12px;
+    /* room for the sticky composer: it must never sit on top of the last card's text */
+    padding-bottom: 148px;
 }
 
 .deen-chat-composer {

@@ -29,6 +29,36 @@ for (const surah of SURAHS) {
 }
 
 const AYAH_HIT_LIMIT = 60;
+const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/;
+
+/** The ayah as printed, with the word the reader searched for marked where it sits. */
+function highlightAyah(text: string, needle: string) {
+    if (needle.length < 2) return text;
+    const norm = text.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+    const at = norm.indexOf(needle);
+    if (at < 0) return text;
+    let seen = 0;
+    let start = -1;
+    let end = -1;
+    for (let i = 0; i < text.length; i += 1) {
+        if (MARKS.test(text[i])) continue;
+        if (seen === at && start < 0) start = i;
+        if (seen === at + needle.length) {
+            end = i;
+            break;
+        }
+        seen += 1;
+    }
+    if (start < 0) return text;
+    if (end < 0) end = text.length;
+    return (
+        <>
+            {text.slice(0, start)}
+            <mark className="deen-hit">{text.slice(start, end)}</mark>
+            {text.slice(end)}
+        </>
+    );
+}
 
 export function MushafList() {
     const { value } = useMushaf();
@@ -41,6 +71,8 @@ export function MushafList() {
     /* a word of two letters or more also searches the ayah text itself */
     const ayahHits = needle.length >= 2 ? AYAH_INDEX.filter((row) => row.plain.includes(needle)) : [];
     const ayahShown = ayahHits.slice(0, AYAH_HIT_LIMIT);
+    /* the word search takes the screen: the field stays put and the surah list gives way */
+    const wordMode = needle.length >= 2 && ayahHits.length > 0;
 
     return (
         <>
@@ -54,16 +86,31 @@ export function MushafList() {
                 </Link>
             </Card>
 
-            <Card className={needle.length >= 2 && matches.length === 0 && ayahHits.length > 0 ? 'is-hidden' : ''}>
-                <CardTitle hint={`${ar(matches.length)} ${t('سورة')}`}>{t('السور')}</CardTitle>
-                <input
-                    className="deen-search"
-                    type="search"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t('ابحث باسم السورة أو بكلمة في الآيات')}
-                    aria-label={t('ابحث باسم السورة أو بكلمة في الآيات')}
-                />
+            <Card>
+                <CardTitle hint={wordMode ? `${ar(ayahHits.length)} ${t('آية')}` : `${ar(matches.length)} ${t('سورة')}`}>
+                    {t('ابحث في القرآن')}
+                </CardTitle>
+                <div className="deen-search-row">
+                    <input
+                        className="deen-search"
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={t('ابحث باسم السورة أو بكلمة في الآيات')}
+                        aria-label={t('ابحث باسم السورة أو بكلمة في الآيات')}
+                    />
+                    {query ? (
+                        <button
+                            type="button"
+                            className="deen-search-clear"
+                            onClick={() => setQuery('')}
+                            aria-label={t('مسح البحث')}
+                        >
+                            ×
+                        </button>
+                    ) : null}
+                </div>
+                {wordMode ? null : (
                 <ul className="deen-surah-list">
                     {matches.map((surah) => (
                         <li key={surah.n}>
@@ -86,7 +133,8 @@ export function MushafList() {
                         </li>
                     ))}
                 </ul>
-                {matches.length === 0 && !(needle.length >= 2 && ayahHits.length > 0) ? (
+                )}
+                {matches.length === 0 && !wordMode ? (
                     <Note>{t('لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.')}</Note>
                 ) : null}
             </Card>
@@ -112,7 +160,7 @@ export function MushafList() {
                                         <span className="deen-ayah-hit-ref">
                                             {`${t('سورة')} ${surahLabel(surahByNumber(row.s).name)} · ${t('الآية')} ${ar(row.a)}`}
                                         </span>
-                                        <span className="deen-ayah-hit-text">{row.text}</span>
+                                        <span className="deen-ayah-hit-text">{highlightAyah(row.text, needle)}</span>
                                     </Link>
                                 </li>
                             ))}
