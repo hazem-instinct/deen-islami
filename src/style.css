@@ -4435,3 +4435,32 @@ html[data-theme='dark'] {
 .deen-app-download .deen-listen-entry-icon {
     background: var(--deen-accent);
 }
+
+/* --- a screen whose code did not arrive, and the moment before it does --- */
+.deen-loading {
+    margin: 18px 2px;
+    font-size: 13px;
+    color: var(--ds-ink-2);
+}
+
+.deen-screen-fail {
+    margin: 14px 0;
+    padding: 16px;
+    border: 1px solid var(--deen-line);
+    border-radius: 16px;
+    background: var(--deen-card, #fff);
+}
+
+.deen-screen-fail-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ds-ink);
+}
+
+.deen-screen-fail-sub {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ds-ink-2);
+}

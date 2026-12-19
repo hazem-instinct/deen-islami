@@ -1,4 +1,4 @@
-const VERSION = 'v211';
+const VERSION = 'v212';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
@@ -22,6 +22,14 @@ self.addEventListener('install', (event) => {
                 Promise.all(SHELL.map((file) => cache.add(file).catch(() => undefined)))
                     .then(() =>
                         fetch('./chunks.json', { cache: 'no-cache' })
+                            .then((response) => (response.ok ? response.json() : []))
+                            .then((list) => (Array.isArray(list) && list.length ? cache.addAll(list).catch(() => undefined) : undefined))
+                            .catch(() => undefined),
+                    )
+                    // every screen's own chunk too: a tab opened on a dead connection then still
+                    // has its code, instead of showing an empty page under the header
+                    .then(() =>
+                        fetch('./chunks-lazy.json', { cache: 'no-cache' })
                             .then((response) => (response.ok ? response.json() : []))
                             .then((list) => (Array.isArray(list) && list.length ? cache.addAll(list).catch(() => undefined) : undefined))
                             .catch(() => undefined),

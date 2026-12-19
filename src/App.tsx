@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { FileCard, NavLink, Route, Routes } from './shim';
+import { useLocation } from 'react-router-dom';
 import { SettingsProvider, useSettings } from './lib/settings';
 import { gregorianText, hijriText } from './lib/format';
 import { setLang, t, isEnglish } from './lib/i18n';
@@ -50,6 +51,36 @@ const TABS = [
 
 /** The strip above the app, changing on its own. */
 const DHIKR = ['لا إله إلا الله', 'اللهم صلّ على محمد', 'سبحان الله وبحمده', 'أستغفر الله وأتوب إليه', 'لا حول ولا قوة إلا بالله'];
+
+/** A screen whose own code fails to arrive leaves an empty page: the shell and the footer with
+ *  nothing between them, and the tabs look dead because every screen they open is missing too.
+ *  This says what happened and offers a reload that skips the service worker's copy. */
+class ScreenBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    render() {
+        if (!this.state.failed) return this.props.children;
+        return (
+            <div className="deen-screen-fail" role="alert">
+                <p className="deen-screen-fail-title">{t('القسم ده ما فتحش')}</p>
+                <p className="deen-screen-fail-sub">
+                    {t('غالبًا النت قطع وهو بينزل. جرّب تاني، ولو فضل كده اقفل التطبيق وافتحه من جديد.')}
+                </p>
+                <button
+                    type="button"
+                    className="deen-button"
+                    onClick={() => {
+                        window.location.replace(`${window.location.pathname}?fresh=${Date.now()}${window.location.hash}`);
+                    }}
+                >
+                    {t('حاول تاني')}
+                </button>
+            </div>
+        );
+    }
+}
 
 function TabIcon({ name }: { name: string }) {
     if (name === 'home') {
@@ -113,6 +144,7 @@ const PrayerAudioEngine = lazy(async () => {
 
 function Shell() {
     const now = useNow(60000);
+    const location = useLocation();
     const update = useAppUpdate();
     const { settings } = useSettings();
     const [onboarded, setOnboarded] = React.useState<boolean>(() => {
@@ -198,7 +230,8 @@ function Shell() {
                     <Suspense fallback={null}>
                         <PrayerAudioEngine />
                     </Suspense>
-                    <Suspense fallback={null}>
+                    <ScreenBoundary key={location.pathname}>
+                    <Suspense fallback={<p className="deen-loading">{t('بحمّل…')}</p>}>
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/salah" element={<Prayer />} />
@@ -226,6 +259,7 @@ function Shell() {
                             <Route path="/settings" element={<SettingsScreen />} />
                         </Routes>
                     </Suspense>
+                    </ScreenBoundary>
                 </main>
 
                 <nav className="deen-bottomnav" aria-label={t('أقسام التطبيق')}>
