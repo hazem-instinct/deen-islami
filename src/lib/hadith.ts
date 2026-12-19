@@ -278,7 +278,27 @@ async function load(id: string): Promise<Loaded | null> {
     try {
         const cache = await caches.open(CACHE);
         const hit = await cache.match(key(id));
-        if (!hit) return null;
+        if (!hit) {
+            /* nothing on the device yet: take the copy that ships with the app, so a bundle that
+               carries the collections reads them with no connection at all */
+            if (collectionById(id)?.file) return null;
+            try {
+                const response = await fetch(local(id));
+                if (!response.ok) return null;
+                const hadiths = slim(await response.json());
+                if (!hadiths.length) return null;
+                const loaded: Loaded = { hadiths, norm: hadiths.map((hadith) => normalise(hadith.text)) };
+                memo.set(id, loaded);
+                const body = JSON.stringify({ hadiths, source: collectionById(id)?.source ?? null });
+                await cache.put(key(id), new Response(body, { headers: { 'Content-Type': 'application/json' } }));
+                const map = storedMap();
+                map[id] = { count: hadiths.length, at: Date.now() };
+                writeMap(map);
+                return loaded;
+            } catch {
+                return null;
+            }
+        }
         const data = (await hit.json()) as { hadiths?: Hadith[]; norm?: string[] };
         if (!Array.isArray(data.hadiths)) return null;
         const loaded: Loaded = {

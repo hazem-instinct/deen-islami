@@ -16,7 +16,19 @@ export async function readWholeMuyassar(s: number, a: number): Promise<TafsirRes
     if (typeof caches === 'undefined') return null;
     try {
         const cache = await caches.open(MUYASSAR_CACHE);
-        const hit = await cache.match(MUYASSAR_URL);
+        let hit = await cache.match(MUYASSAR_URL);
+        if (!hit) {
+            /* the copy that ships with the app: an install that carries the bundle reads the
+               tafsir of any ayah with no connection at all */
+            try {
+                const response = await fetch('./assets/tafsir/muyassar.json');
+                if (!response.ok) return null;
+                await cache.put(MUYASSAR_URL, response.clone());
+                hit = await cache.match(MUYASSAR_URL);
+            } catch {
+                return null;
+            }
+        }
         if (!hit) return null;
         const data = (await hit.json()) as MuyassarFile;
         const surah = data.data?.surahs?.find((item) => item.number === s);

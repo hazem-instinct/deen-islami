@@ -1,4 +1,4 @@
-const VERSION = 'v215';
+const VERSION = 'v216';
 const CACHE = `nasayem-${VERSION}`;
 // Kept across updates: what he has already listened to and read stays on the device.
 const KEEP = ['deen-audio-'];
