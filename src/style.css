@@ -4368,3 +4368,59 @@ html[data-theme='dark'] {
 
 .deen-shell.is-dark .deen-pill-dot,
 .deen-shell[data-theme='dark'] .deen-pill-dot { background: #46586a; }
+
+/* --- the first download: one quiet card, no button --- */
+.deen-kit {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--deen-line);
+    border-radius: 16px;
+    background: var(--deen-accent-soft);
+}
+
+.deen-kit-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.deen-kit-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ds-ink);
+}
+
+.deen-kit-pct {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--deen-accent);
+}
+
+.deen-kit-bar {
+    margin: 8px 0 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(127, 208, 163, 0.18);
+    overflow: hidden;
+}
+
+.deen-kit-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--deen-accent);
+    transition: width 240ms linear;
+}
+
+.deen-kit-sub {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--ds-ink-2);
+}
+
+.deen-kit.is-waiting .deen-kit-title {
+    color: var(--deen-accent);
+}

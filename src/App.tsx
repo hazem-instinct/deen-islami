@@ -34,7 +34,9 @@ const LibraryRead = lazy(() => import('./screens/Library').then((mod) => ({ defa
 const Categories = lazy(() => import('./screens/Categories'));
 const SettingsScreen = lazy(() => import('./screens/Settings'));
 import Onboarding from './screens/Onboarding';
-import { prefetchMuyassar, prefetchTafsir } from './lib/prefetch';
+import { prefetchMuyassar } from './lib/prefetch';
+import { publishTodayTimes } from './lib/androidBridge';
+import { startAutoOffline } from './lib/autoOffline';
 
 
 /** The five places he asked for: home, the Quran, the ask chat, everything else as squares, and settings. */
@@ -122,9 +124,18 @@ function Shell() {
     });
     const [dhikrIndex, setDhikrIndex] = React.useState(0);
     React.useEffect(() => {
-        prefetchTafsir();
+        /* the first download runs by itself, and carries on where it stopped on the next open */
+        startAutoOffline();
+        window.addEventListener('online', startAutoOffline);
         prefetchMuyassar();
+        return () => window.removeEventListener('online', startAutoOffline);
     }, []);
+
+    /* every open, and every time the city or the calculation changes: hand the day's times to the
+       Android wrapper so its widget can draw them */
+    React.useEffect(() => {
+        publishTodayTimes(now, settings);
+    }, [now, settings]);
 
     React.useEffect(() => {
         const timer = window.setInterval(() => setDhikrIndex((value) => (value + 1) % DHIKR.length), 9000);

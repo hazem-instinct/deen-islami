@@ -25,6 +25,8 @@ import {
     type Hit,
 } from '../lib/hadith';
 import { OFFLINE_TEXT, isOffline, offlineOr } from '../lib/net';
+import { CORE_BOOKS, kitState } from '../lib/autoOffline';
+import KitProgress from '../components/KitProgress';
 
 const PAGE = 40;
 const RESULTS = 20;
@@ -109,7 +111,7 @@ export function HadithList() {
             <Card>
                 <CardTitle hint={ready ? t('محفوظ') : `${TOTAL_MB} ${t('ميجا')}`}>{t('الأحاديث')}</CardTitle>
                 <p className="deen-qibla-lead">
-                    {t('سبعة كتب، ٣٦ ألف حديث، بتنزّل مرة واحدة وتفضل على تليفونك. البحث بيدوّر في كل الكتب، ويشتغل من غير نت.')}
+                    {t('سبعة كتب، ٣٦ ألف حديث. الصحيحان والموطأ بينزلوا لوحدهم مع التفسير أول مرة، والباقي تنزّله بزر. بعد كده البحث بيشتغل من غير نت.')}
                 </p>
                 <p className="deen-hadith-meta">
                     {ar(ready ? Object.values(stored).reduce((sum, item) => sum + item.count, 0) : TOTAL_COUNT)} {t('حديث')} · {TOTAL_MB} {t('ميجا')}
@@ -132,13 +134,21 @@ export function HadithList() {
                 ) : (
                     <div className="deen-hadith-row-actions">
                         <button type="button" className="deen-button" disabled={!!working} onClick={() => void start()}>
-                            {working ? `${t('بينزّل')} ${working}` : failed ? t('حاول تاني') : t('نزّل الكل')}
+                            {working
+                                ? `${t('بينزّل')} ${working}`
+                                : failed
+                                  ? t('حاول تاني')
+                                  : done > 0
+                                    ? t('نزّل الباقي')
+                                    : t('نزّل الكل')}
                         </button>
                     </div>
                 )}
                 <Note>{t(SOURCE_NOTE)}</Note>
                 <Note>{t(NUMBER_NOTE)}</Note>
             </Card>
+
+            <KitProgress />
 
             {done > 0 ? (
                 <Card>
@@ -323,14 +333,22 @@ export function HadithRead() {
                 {failed || isOffline() ? (
                     <p className="deen-hadith-fail">{offlineOr(null, t('التنزيل ما كملش، جرّب تاني'))}</p>
                 ) : null}
-                <div className="deen-hadith-row-actions">
-                    <button type="button" className="deen-button" disabled={fetching} onClick={() => void fetch()}>
-                        {fetching ? t('بينزّل') : failed ? t('حاول تاني') : t('نزّل الكتاب')}
-                    </button>
-                    <Link to="/hadith" className="deen-button is-quiet">
-                        {t('رجوع للأحاديث')}
-                    </Link>
-                </div>
+                {CORE_BOOKS.includes(collection.id) && !failed ? (
+                    <p className="deen-hadith-meta">
+                        {kitState().phase === 'done'
+                            ? t('الكتاب بينزل مع التطبيق، جرّب تفتحه تاني بعد لحظة.')
+                            : t('الكتاب ده بينزل لوحده مع التفسير، مش محتاج تدوس حاجة.')}
+                    </p>
+                ) : (
+                    <div className="deen-hadith-row-actions">
+                        <button type="button" className="deen-button" disabled={fetching} onClick={() => void fetch()}>
+                            {fetching ? t('بينزّل') : failed ? t('حاول تاني') : t('نزّل الكتاب')}
+                        </button>
+                        <Link to="/hadith" className="deen-button is-quiet">
+                            {t('رجوع للأحاديث')}
+                        </Link>
+                    </div>
+                )}
             </Card>
         );
     }
