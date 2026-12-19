@@ -4071,3 +4071,32 @@ html[data-theme='dark'] {
     color: #07120e;
     font-weight: 700;
 }
+
+/* dark mode fields: what he types has to be readable. The ask box was white with inherited
+   light ink, so the words he typed vanished. Every field gets dark paper, light ink,
+   a readable placeholder and a visible caret. */
+html[data-theme='dark'] {
+    --deen-input: #10202c;
+}
+.deen-shell.is-dark,
+.deen-shell[data-theme='dark'] {
+    --deen-input: #10202c;
+}
+.deen-shell.is-dark :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select),
+.deen-shell[data-theme='dark'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select) {
+    background: #10202c;
+    color: #f4f1ea;
+    border-color: rgba(243, 230, 196, 0.32);
+    caret-color: #8fc4b4;
+}
+.deen-shell.is-dark :is(input, textarea)::placeholder,
+.deen-shell[data-theme='dark'] :is(input, textarea)::placeholder {
+    color: #9fabb2;
+    opacity: 1;
+}
+.deen-shell.is-dark .deen-ask-input:focus,
+.deen-shell[data-theme='dark'] .deen-ask-input:focus {
+    outline: 2px solid #8fc4b4;
+    outline-offset: 1px;
+    border-color: rgba(143, 196, 180, 0.65);
+}
