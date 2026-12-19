@@ -318,7 +318,7 @@
       "format": "esm"
     },
     "src/screens/Home.tsx": {
-      "bytes": 7068,
+      "bytes": 7144,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1601,10 +1601,10 @@
     }
   },
   "outputs": {
-    "chunk-NCKOMLFV.js": {
+    "chunk-ADAWX52J.js": {
       "imports": [
         {
-          "path": "chunk-HGPXXF2K.js",
+          "path": "chunk-IBZXQ62L.js",
           "kind": "import-statement"
         },
         {
@@ -1960,7 +1960,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-HGPXXF2K.js",
+          "path": "chunk-IBZXQ62L.js",
           "kind": "import-statement"
         },
         {
@@ -2092,7 +2092,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-NCKOMLFV.js",
+          "path": "chunk-ADAWX52J.js",
           "kind": "dynamic-import"
         },
         {
@@ -2121,7 +2121,7 @@
           "bytesInOutput": 3158
         },
         "src/screens/Home.tsx": {
-          "bytesInOutput": 6217
+          "bytesInOutput": 6429
         },
         "src/components/PrayerAudioCard.tsx": {
           "bytesInOutput": 4538
@@ -2142,9 +2142,9 @@
           "bytesInOutput": 0
         }
       },
-      "bytes": 35085
+      "bytes": 35297
     },
-    "chunk-HGPXXF2K.js": {
+    "chunk-IBZXQ62L.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
