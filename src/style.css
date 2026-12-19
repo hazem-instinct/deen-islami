@@ -4260,3 +4260,104 @@ html[data-theme='dark'] {
 .deen-shell[data-theme='dark'] .deen-answer-body {
     color: #e6e2dc;
 }
+
+/* ---- dark mode: every hardcoded text colour that sits on a dark surface ---- */
+.deen-shell.is-dark .deen-hadith-name,
+.deen-shell[data-theme='dark'] .deen-hadith-name,
+.deen-shell.is-dark .deen-boot-fail,
+.deen-shell[data-theme='dark'] .deen-boot-fail,
+.deen-shell.is-dark .deen-playbar-title,
+.deen-shell[data-theme='dark'] .deen-playbar-title,
+.deen-shell.is-dark .deen-hadith-filter,
+.deen-shell[data-theme='dark'] .deen-hadith-filter { color: #e6efe9; }
+
+.deen-shell.is-dark .deen-boot-fail p,
+.deen-shell[data-theme='dark'] .deen-boot-fail p,
+.deen-shell.is-dark .deen-src-lead,
+.deen-shell[data-theme='dark'] .deen-src-lead,
+.deen-shell.is-dark .deen-series-src,
+.deen-shell[data-theme='dark'] .deen-series-src,
+.deen-shell.is-dark .deen-ep-progress em,
+.deen-shell[data-theme='dark'] .deen-ep-progress em,
+.deen-shell.is-dark .deen-ask-tafsir.is-muted,
+.deen-shell[data-theme='dark'] .deen-ask-tafsir.is-muted,
+.deen-shell.is-dark .deen-source-line,
+.deen-shell[data-theme='dark'] .deen-source-line,
+.deen-shell.is-dark .deen-source-list dd,
+.deen-shell[data-theme='dark'] .deen-source-list dd { color: #b9c9c3; }
+
+.deen-shell.is-dark .deen-hadith-number,
+.deen-shell[data-theme='dark'] .deen-hadith-number,
+.deen-shell.is-dark .deen-grade.is-sahihayn,
+.deen-shell[data-theme='dark'] .deen-grade.is-sahihayn,
+.deen-shell.is-dark .deen-ask-ref,
+.deen-shell[data-theme='dark'] .deen-ask-ref,
+.deen-shell.is-dark .deen-chat-head,
+.deen-shell[data-theme='dark'] .deen-chat-head,
+.deen-shell.is-dark .deen-src-name,
+.deen-shell[data-theme='dark'] .deen-src-name,
+.deen-shell.is-dark .deen-ep-n,
+.deen-shell[data-theme='dark'] .deen-ep-n,
+.deen-shell.is-dark .deen-source-list a,
+.deen-shell[data-theme='dark'] .deen-source-list a { color: #8fd8bd; }
+
+.deen-shell.is-dark .deen-grade.is-sound,
+.deen-shell[data-theme='dark'] .deen-grade.is-sound,
+.deen-shell.is-dark .deen-ep-badge,
+.deen-shell[data-theme='dark'] .deen-ep-badge { color: #9fe6c6; }
+
+.deen-shell.is-dark .deen-grade,
+.deen-shell[data-theme='dark'] .deen-grade,
+.deen-shell.is-dark .deen-source-list dt,
+.deen-shell[data-theme='dark'] .deen-source-list dt,
+.deen-shell.is-dark .deen-hadith-bab,
+.deen-shell[data-theme='dark'] .deen-hadith-bab,
+.deen-shell.is-dark .deen-ayah-rosette,
+.deen-shell[data-theme='dark'] .deen-ayah-rosette,
+.deen-shell.is-dark .deen-listen-dl.is-partial,
+.deen-shell[data-theme='dark'] .deen-listen-dl.is-partial { color: #e8c56a; }
+
+.deen-shell.is-dark .deen-word.is-wrong,
+.deen-shell[data-theme='dark'] .deen-word.is-wrong,
+.deen-shell.is-dark .deen-listen-error,
+.deen-shell[data-theme='dark'] .deen-listen-error,
+.deen-shell.is-dark .deen-listen-dl.is-danger,
+.deen-shell[data-theme='dark'] .deen-listen-dl.is-danger,
+.deen-shell.is-dark .deen-ep-fail,
+.deen-shell[data-theme='dark'] .deen-ep-fail { color: #f2a99b; }
+
+.deen-shell.is-dark .deen-compass-pill.is-denied,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-denied,
+.deen-shell.is-dark .deen-compass-pill.is-unavailable,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-unavailable,
+.deen-shell.is-dark .deen-compass-pill.is-relative,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-relative { color: #dcb69c; }
+
+/* ---- dark mode: light surfaces that had no dark variant ---- */
+.deen-shell.is-dark .deen-listen-row,
+.deen-shell[data-theme='dark'] .deen-listen-row { background: transparent; }
+
+.deen-shell.is-dark .deen-bar,
+.deen-shell[data-theme='dark'] .deen-bar,
+.deen-shell.is-dark .deen-compass-pill.is-denied,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-denied,
+.deen-shell.is-dark .deen-compass-pill.is-unavailable,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-unavailable,
+.deen-shell.is-dark .deen-compass-pill.is-relative,
+.deen-shell[data-theme='dark'] .deen-compass-pill.is-relative,
+.deen-shell.is-dark .deen-dhikr.is-done,
+.deen-shell[data-theme='dark'] .deen-dhikr.is-done,
+.deen-shell.is-dark .deen-ask-chip:hover,
+.deen-shell[data-theme='dark'] .deen-ask-chip:hover { background: rgba(255, 255, 255, 0.07); }
+
+.deen-shell.is-dark .deen-reciter-flag,
+.deen-shell[data-theme='dark'] .deen-reciter-flag { background: rgba(47, 107, 94, 0.34); color: #eaf7f0; }
+
+.deen-shell.is-dark .deen-word.is-missed,
+.deen-shell[data-theme='dark'] .deen-word.is-missed { background: rgba(232, 197, 106, 0.24); color: #f6e6bd; }
+
+.deen-shell.is-dark .deen-listen-dl.is-partial,
+.deen-shell[data-theme='dark'] .deen-listen-dl.is-partial { background: rgba(232, 197, 106, 0.2); }
+
+.deen-shell.is-dark .deen-pill-dot,
+.deen-shell[data-theme='dark'] .deen-pill-dot { background: #46586a; }
