@@ -3916,13 +3916,12 @@ html, body { background: #f6f2e8; }
     flex-direction: column;
     gap: 12px;
     flex: 1 1 auto;
-    /* room for the sticky composer: it must never sit on top of the last card's text */
-    padding-bottom: 148px;
+    padding-bottom: 24px;
 }
 
 .deen-chat-composer {
-    position: sticky;
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    /* the composer sits after the answer, not on top of it: a floating bar would cover the text */
+    position: static;
     z-index: 20;
     margin: 0 -2px;
     padding: 10px 2px calc(10px + env(safe-area-inset-bottom, 0px) * 0);
