@@ -4424,3 +4424,14 @@ html[data-theme='dark'] {
 .deen-kit.is-waiting .deen-kit-title {
     color: var(--deen-accent);
 }
+
+/* the Android app: the one line on the home screen that leads to the file itself */
+.deen-app-download {
+    border-color: var(--deen-line);
+    background: var(--deen-card, #fff);
+    color: var(--ds-ink);
+}
+
+.deen-app-download .deen-listen-entry-icon {
+    background: var(--deen-accent);
+}
