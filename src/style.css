@@ -3993,3 +3993,50 @@ html, body { background: #f6f2e8; }
 
 .deen-summary p { margin: 0; font-size: 14.5px; line-height: 1.85; color: #e8f6ee; }
 .deen-summary-title { font-size: 12.5px; font-weight: 800; color: #b7f0cd; margin-bottom: 4px !important; }
+
+/* dark mode numbers: every number gets a surface of its own, so it never sits on the page colour.
+   Gold ink on a gold-tinted chip, and the next prayer in solid accent with dark ink on it. */
+.deen-shell.is-dark .deen-time-value,
+.deen-shell[data-theme='dark'] .deen-time-value {
+    background: rgba(243, 230, 196, 0.14);
+    border: 1px solid rgba(243, 230, 196, 0.4);
+    color: #f8f0dc;
+    border-radius: 8px;
+    padding: 2px 10px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.deen-shell.is-dark .deen-times li.is-next .deen-time-value,
+.deen-shell[data-theme='dark'] .deen-times li.is-next .deen-time-value {
+    background: var(--deen-accent);
+    border-color: var(--deen-accent);
+    color: #08130f;
+}
+.deen-shell.is-dark .deen-counter,
+.deen-shell[data-theme='dark'] .deen-counter {
+    background: radial-gradient(circle at 50% 35%, #1d3a52, #14293a 72%);
+    border: 2px solid rgba(243, 230, 196, 0.45);
+}
+.deen-shell.is-dark .deen-counter-number,
+.deen-shell[data-theme='dark'] .deen-counter-number {
+    color: #f8f0dc;
+}
+.deen-shell.is-dark .deen-counter-of,
+.deen-shell[data-theme='dark'] .deen-counter-of,
+.deen-shell.is-dark .deen-counter-rounds,
+.deen-shell[data-theme='dark'] .deen-counter-rounds {
+    color: #cfc4a6;
+}
+.deen-shell.is-dark .deen-top-page,
+.deen-shell[data-theme='dark'] .deen-top-page {
+    background: #f3e6c4;
+    color: #1b1a12;
+    border: 1px solid #b5944a;
+    border-radius: 7px;
+    padding: 1px 9px;
+    font-weight: 700;
+}
+.deen-shell.is-dark .deen-khatma-line,
+.deen-shell[data-theme='dark'] .deen-khatma-line {
+    color: #d8cfb8;
+}
