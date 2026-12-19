@@ -20,6 +20,16 @@ const normalize = (text: string) =>
         .replace(/ى/g, 'ي')
         .trim();
 
+/** Every ayah with its plain form, built once: a word search over the whole Quran stays instant. */
+const AYAH_INDEX: { s: number; a: number; text: string; plain: string }[] = [];
+for (const surah of SURAHS) {
+    surah.ayahs.forEach((text, index) => {
+        AYAH_INDEX.push({ s: surah.n, a: index + 1, text, plain: normalize(text) });
+    });
+}
+
+const AYAH_HIT_LIMIT = 60;
+
 export function MushafList() {
     const { value } = useMushaf();
     const [query, setQuery] = useState('');
@@ -28,6 +38,9 @@ export function MushafList() {
     const matches = needle
         ? SURAHS.filter((surah) => normalize(surahLabel(surah.name)).includes(needle) || String(surah.n) === needle)
         : SURAHS;
+    /* a word of two letters or more also searches the ayah text itself */
+    const ayahHits = needle.length >= 2 ? AYAH_INDEX.filter((row) => row.plain.includes(needle)) : [];
+    const ayahShown = ayahHits.slice(0, AYAH_HIT_LIMIT);
 
     return (
         <>
@@ -48,8 +61,8 @@ export function MushafList() {
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t('ابحث باسم السورة أو رقمها')}
-                    aria-label={t('ابحث باسم السورة أو رقمها')}
+                    placeholder={t('ابحث باسم السورة أو بكلمة في الآيات')}
+                    aria-label={t('ابحث باسم السورة أو بكلمة في الآيات')}
                 />
                 <ul className="deen-surah-list">
                     {matches.map((surah) => (
@@ -75,6 +88,41 @@ export function MushafList() {
                 </ul>
                 {matches.length === 0 ? <Note>{t('لا توجد سورة بهذا الاسم. جرّب جزءًا من الاسم أو رقم السورة.')}</Note> : null}
             </Card>
+
+            {needle.length >= 2 ? (
+                <Card>
+                    <CardTitle hint={`${ar(ayahHits.length)} ${t('آية')}`}>{t('بحث في الآيات')}</CardTitle>
+                    {ayahShown.length ? (
+                        <ul className="deen-ayah-hits">
+                            {ayahShown.map((row) => (
+                                <li key={`${row.s}:${row.a}`}>
+                                    <Link
+                                        to="/quran/mushaf/read"
+                                        className="deen-ayah-hit"
+                                        onClick={() => {
+                                            try {
+                                                window.sessionStorage.setItem('deen-open-page', String(pageOfVerse(row.s, row.a)));
+                                            } catch {
+                                                /* no session storage: the reader opens where it was */
+                                            }
+                                        }}
+                                    >
+                                        <span className="deen-ayah-hit-ref">
+                                            {`${t('سورة')} ${surahLabel(surahByNumber(row.s).name)} · ${t('الآية')} ${ar(row.a)}`}
+                                        </span>
+                                        <span className="deen-ayah-hit-text">{row.text}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <Note>{t('مفيش آية فيها الكلمة دي. جرّب كلمة أقصر، أو شيل «ال» من أولها.')}</Note>
+                    )}
+                    {ayahHits.length > AYAH_HIT_LIMIT ? (
+                        <Note>{`${t('أول')} ${ar(AYAH_HIT_LIMIT)} ${t('نتيجة من')} ${ar(ayahHits.length)}`}</Note>
+                    ) : null}
+                </Card>
+            ) : null}
         </>
     );
 }

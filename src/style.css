@@ -4100,3 +4100,51 @@ html[data-theme='dark'] {
     outline-offset: 1px;
     border-color: rgba(143, 196, 180, 0.65);
 }
+
+/* word search in the ayahs: each result is a tappable row that opens its page in the mushaf */
+.deen-ayah-hits {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+}
+.deen-ayah-hit {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border: 1px solid var(--deen-line, #e6e9e7);
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+}
+.deen-ayah-hit:active {
+    border-color: var(--deen-accent);
+}
+.deen-ayah-hit-ref {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--deen-accent);
+}
+.deen-ayah-hit-text {
+    font-size: 19px;
+    line-height: 1.9;
+    font-family: 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', system-ui, sans-serif;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.deen-shell.is-dark .deen-ayah-hit,
+.deen-shell[data-theme='dark'] .deen-ayah-hit {
+    background: #10202c;
+    border-color: rgba(243, 230, 196, 0.22);
+}
+.deen-shell.is-dark .deen-ayah-hit-ref,
+.deen-shell[data-theme='dark'] .deen-ayah-hit-ref {
+    color: #8fc4b4;
+}
+.deen-shell.is-dark .deen-ayah-hit-text,
+.deen-shell[data-theme='dark'] .deen-ayah-hit-text {
+    color: #f4f1ea;
+}
