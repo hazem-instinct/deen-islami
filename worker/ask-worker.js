@@ -130,6 +130,8 @@ function promptGeneral(question, passages) {
 - ممنوع تنقل نص آية أو حديث حرفياً إلا لو منقول حرفياً من المقاطع اللي تحت.
 - ممنوع تنسب حديث لكتاب مش موجود في المقاطع.
 - لو المقاطع فاضية جاوب برضه من معرفتك، ومتقولش «مفيش مصدر كافٍ».
+- انقل الحكم بلفظه: اللي حرام قول عليه حرام، ومتقولش عنه مكروه، والعكس. ولو مش متأكد من درجة الحكم، قول إنها محتاجة تفصيل من أهل العلم.
+- اكتب عربي فصيح بسيط، ومتستخدمش كلمات مش واضحة أو ملهاش معنى في الجملة.
 
 السؤال: ${question}
 
@@ -154,6 +156,11 @@ function validateGeneral(answer, passages) {
         }
         const quoted = [...sentence.matchAll(/\uFD3F([^\uFD3E]{5,})\uFD3E/g)].map((match) => plain(match[1]).trim());
         if (quoted.some((quote) => !sent.some((passage) => passage.includes(quote)))) {
+            dropped.push(sentence);
+            continue;
+        }
+        /* a lesser ruling than the passages state is the quiet kind of wrong */
+        if (/مكروه/.test(sentence) && /حرم|حرام/.test(sent.join(' '))) {
             dropped.push(sentence);
             continue;
         }
