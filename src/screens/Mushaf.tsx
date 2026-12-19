@@ -717,7 +717,9 @@ export function MushafRead({ mode = 'mushaf' }: { mode?: 'mushaf' | 'khatma' }) 
             label: t('انتقال إلى صفحة الخاتمة'),
             icon: 'khatma',
             onClick: () => {
-                goToPage(Math.min(TOTAL_PAGES, Math.max(1, khatma.value.pages)));
+                // the saved mark first: «حفظ علامة الخاتمة» then «انتقال» must come back to it
+                const target = bookmark ?? khatma.value.pages;
+                goToPage(Math.min(TOTAL_PAGES, Math.max(1, target)));
                 setSheet(null);
             },
         },
