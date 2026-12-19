@@ -6,7 +6,7 @@
  * caller keeps its own sources-only line. Nothing here invents a source.
  */
 
-const WORKER_URL = 'https://nasayem-ask.hazem-nasayem.workers.dev';
+const WORKER_URL = 'https://nasayem-ask.hazem-nasayem.workers.dev/?mode=general';
 const TIMEOUT_MS = 25_000;
 
 export type ModelPassage = { kind: 'quran' | 'hadith'; ref: string; text: string };

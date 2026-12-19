@@ -3975,6 +3975,15 @@ html, body { background: #f6f2e8; }
     margin: 0;
 }
 
+.deen-answer-note {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #b9c7d4;
+    margin: 10px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid rgba(160, 190, 215, 0.18);
+}
+
 .deen-summary {
     border-radius: 14px;
     padding: 11px 14px;

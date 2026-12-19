@@ -288,6 +288,9 @@ export default function Ask() {
                     {loading ? <p className="deen-chat-wait">{t('بدوّر في المصادر…')}</p> : null}
                     {waiting ? <p className="deen-chat-wait">{t('بكتب الجواب من المصادر اللي تحت…')}</p> : null}
                     {lead ? <p className="deen-answer-lead">{lead}</p> : null}
+                    {modelAnswer ? (
+                        <p className="deen-answer-note">{t('ده جواب آلي وممكن يغلط، والأحكام ترجع لأهل العلم.')}</p>
+                    ) : null}
                     {nothing ? (
                         <p className="deen-qibla-lead">
                             {t('المصادر اللي عندي ما لقيت فيها جواب واضح للسؤال ده. اسأل شيخ موثوق، ومتقبلش جواب من غير مصدر.')}

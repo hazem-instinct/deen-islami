@@ -110,10 +110,69 @@ function prompt(question, passages) {
 ${list}`;
 }
 
+
+/** The general mode: the model answers like any assistant, and the passages are evidence under
+ *  it. Only what could put words in God's mouth is checked — a quoted verse or a hadith attributed
+ *  to a book we do not have — because a wrong quotation is the one error a reader cannot see. */
+function promptGeneral(question, passages) {
+    const list = passages.length
+        ? passages
+              .map((passage, index) => `[${index + 1}] (${passage.kind === 'quran' ? 'قرآن' : 'حديث'} — ${passage.ref})\n${passage.text}`)
+              .join('\n\n')
+        : '(مفيش مقاطع مسترجَعة للسؤال ده)';
+    return `أنت مساعد داخل تطبيق إسلامي اسمه نسائم. جاوب سؤال المستخدم بالعربي المصري البسيط زي أي مساعد ذكي.
+
+الطريقة:
+- أول سطر: جواب مباشر على السؤال، من غير تحية ولا مقدمة.
+- بعد كده اشرح في ٢ إلى ٤ جمل قصيرة.
+- جاوب من معرفتك. لو المقاطع تحت فيها حاجة تنفع دليل، أشِر لرقمها [1] في آخر الجملة اللي بتستشهد بيها.
+- ممنوع تكتب رقم مقطع مش موجود في القائمة.
+- ممنوع تنقل نص آية أو حديث حرفياً إلا لو منقول حرفياً من المقاطع اللي تحت.
+- ممنوع تنسب حديث لكتاب مش موجود في المقاطع.
+- لو المقاطع فاضية جاوب برضه من معرفتك، ومتقولش «مفيش مصدر كافٍ».
+
+السؤال: ${question}
+
+المقاطع:
+${list}`;
+}
+
+/** Drops a sentence that quotes scripture we cannot show, or names a book we do not have. */
+function validateGeneral(answer, passages) {
+    const sent = passages.map((passage) => plain(passage.text));
+    const sentences = answer
+        .split(/(?<=[.!؟])\s+/)
+        .map((sentence) => sentence.trim())
+        .filter(Boolean);
+    const kept = [];
+    const dropped = [];
+    for (const sentence of sentences) {
+        const refs = [...sentence.matchAll(/\[(\d{1,2})\]/g)].map((match) => Number(match[1]));
+        if (refs.some((n) => n < 1 || n > passages.length)) {
+            dropped.push(sentence);
+            continue;
+        }
+        const quoted = [...sentence.matchAll(/\uFD3F([^\uFD3E]{5,})\uFD3E/g)].map((match) => plain(match[1]).trim());
+        if (quoted.some((quote) => !sent.some((passage) => passage.includes(quote)))) {
+            dropped.push(sentence);
+            continue;
+        }
+        if (/قال رسول الله|قال النبي|روى|رواه/.test(sentence) && !passages.some((passage) => passage.kind === 'hadith')) {
+            dropped.push(sentence);
+            continue;
+        }
+        kept.push(sentence);
+    }
+    return { kept, dropped };
+}
+
 export default {
     async fetch(request, env) {
         if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
         if (request.method !== 'POST') return json({ error: 'method' }, 405);
+        /* ?mode=general is the answer-from-knowledge mode; anything else keeps the strict one the
+           app ships today, so an app that sends no mode behaves exactly as before. */
+        const general = new URL(request.url).searchParams.get('mode') === 'general';
         if (!env.GEMINI_API_KEY) return json({ error: 'no-key' }, 500);
 
         const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
@@ -135,7 +194,7 @@ export default {
             }))
             .filter((passage) => passage.text.length > 20);
         if (!question) return json({ error: 'no-question' }, 400);
-        if (!passages.length) return json({ fallback: true, reason: 'no-passages' });
+        if (!passages.length && !general) return json({ fallback: true, reason: 'no-passages' });
 
         const started = Date.now();
         let response;
@@ -146,8 +205,10 @@ export default {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ role: 'user', parts: [{ text: prompt(question, passages) }] }],
-                        generationConfig: { temperature: 0.35, maxOutputTokens: 320 },
+                        contents: [{ role: 'user', parts: [{ text: general ? promptGeneral(question, passages) : prompt(question, passages) }] }],
+                        generationConfig: general
+                            ? { temperature: 0.4, maxOutputTokens: 420 }
+                            : { temperature: 0.35, maxOutputTokens: 320 },
                     }),
                 },
             );
@@ -160,9 +221,10 @@ export default {
         }
         const data = await response.json();
         const answer = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join(' ').trim();
-        if (!answer || answer.includes('مفيش مصدر كافٍ')) return json({ fallback: true, reason: 'no-answer' });
+        if (!answer) return json({ fallback: true, reason: 'no-answer' });
+        if (!general && answer.includes('مفيش مصدر كافٍ')) return json({ fallback: true, reason: 'no-answer' });
 
-        const { kept, dropped } = validate(answer, passages);
+        const { kept, dropped } = general ? validateGeneral(answer, passages) : validate(answer, passages);
         if (!kept.length) return json({ fallback: true, reason: 'unverified' });
         return json({
             answer: kept.join(' '),
