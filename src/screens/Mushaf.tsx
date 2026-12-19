@@ -29,28 +29,30 @@ for (const surah of SURAHS) {
 }
 
 const AYAH_HIT_LIMIT = 60;
-const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/;
 
-/** The ayah as printed, with the word the reader searched for marked where it sits. */
+/** The ayah as printed, with the word the reader searched for marked where it sits.
+ *  The needle is normalised the same way the index is, so أ/ا and ى/ي still find the word. */
 function highlightAyah(text: string, needle: string) {
     if (needle.length < 2) return text;
-    const norm = text.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+    let norm = '';
+    const where: number[] = [];
+    for (let i = 0; i < text.length; i += 1) {
+        const ch = text[i];
+        let out = ch;
+        if (/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/.test(ch)) out = '';
+        else if (/[ٱأإآ]/.test(ch)) out = 'ا';
+        else if (ch === 'ة') out = 'ه';
+        else if (ch === 'ى') out = 'ي';
+        for (let k = 0; k < out.length; k += 1) {
+            norm += out[k];
+            where.push(i);
+        }
+    }
     const at = norm.indexOf(needle);
     if (at < 0) return text;
-    let seen = 0;
-    let start = -1;
-    let end = -1;
-    for (let i = 0; i < text.length; i += 1) {
-        if (MARKS.test(text[i])) continue;
-        if (seen === at && start < 0) start = i;
-        if (seen === at + needle.length) {
-            end = i;
-            break;
-        }
-        seen += 1;
-    }
-    if (start < 0) return text;
-    if (end < 0) end = text.length;
+    const start = where[at];
+    const endAt = at + needle.length;
+    const end = endAt < where.length ? where[endAt] : text.length;
     return (
         <>
             {text.slice(0, start)}

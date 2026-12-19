@@ -658,7 +658,7 @@
       "format": "esm"
     },
     "src/screens/Mushaf.tsx": {
-      "bytes": 58327,
+      "bytes": 58492,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1528,10 +1528,10 @@
     }
   },
   "outputs": {
-    "chunk-S62URXNJ.js": {
+    "chunk-PQ6QOD73.js": {
       "imports": [
         {
-          "path": "chunk-LFFPUZYS.js",
+          "path": "chunk-VFBVMAAI.js",
           "kind": "import-statement"
         },
         {
@@ -1906,7 +1906,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-LFFPUZYS.js",
+          "path": "chunk-VFBVMAAI.js",
           "kind": "import-statement"
         },
         {
@@ -1958,7 +1958,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-2WWHTSEC.js",
+          "path": "chunk-TM6QPDRZ.js",
           "kind": "dynamic-import"
         },
         {
@@ -1970,11 +1970,11 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-2WWHTSEC.js",
+          "path": "chunk-TM6QPDRZ.js",
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-2WWHTSEC.js",
+          "path": "chunk-TM6QPDRZ.js",
           "kind": "dynamic-import"
         },
         {
@@ -2030,7 +2030,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-S62URXNJ.js",
+          "path": "chunk-PQ6QOD73.js",
           "kind": "dynamic-import"
         },
         {
@@ -2079,7 +2079,7 @@
       },
       "bytes": 33694
     },
-    "chunk-LFFPUZYS.js": {
+    "chunk-VFBVMAAI.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",
@@ -2386,7 +2386,7 @@
       },
       "bytes": 4044
     },
-    "chunk-2WWHTSEC.js": {
+    "chunk-TM6QPDRZ.js": {
       "imports": [
         {
           "path": "chunk-LYUCRXBH.js",
@@ -2433,13 +2433,13 @@
       "entryPoint": "src/screens/Mushaf.tsx",
       "inputs": {
         "src/screens/Mushaf.tsx": {
-          "bytesInOutput": 34936
+          "bytesInOutput": 34959
         },
         "src/data/quranPages.json": {
           "bytesInOutput": 4652
         }
       },
-      "bytes": 40126
+      "bytes": 40149
     },
     "chunk-LYUCRXBH.js": {
       "imports": [],
