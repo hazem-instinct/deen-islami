@@ -80,6 +80,9 @@ const CACHE = 'deen-hadith-v1';
 const key = (id: string) => new Request(`https://nasayem.local/hadith/${id}-${collectionById(id)?.count ?? 0}.json`);
 const KEY = 'deen.hadith.v1';
 
+/* the copy that ships with the app: the seven collections live in the repo, so a bundle that
+   carries the site carries the hadiths too, and nothing here needs a connection */
+const local = (id: string) => new URL(`assets/hadith/${id}.json`, document.baseURI).href;
 const primary = (id: string) => `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@df57907be35291c91ad6a6691180e22ca9920784/editions/ara-${id}.min.json`;
 const spare = (id: string) => `https://raw.githubusercontent.com/fawazahmed0/hadith-api/df57907be35291c91ad6a6691180e22ca9920784/editions/ara-${id}.min.json`;
 
@@ -137,7 +140,7 @@ const slim = (raw: unknown): Hadith[] => {
 export async function download(id: string): Promise<Meta> {
     let lastError: unknown = null;
     const own = collectionById(id)?.file;
-    const sources = own ? [new URL(own, document.baseURI).href] : [primary(id), spare(id)];
+    const sources = own ? [new URL(own, document.baseURI).href] : [local(id), primary(id), spare(id)];
     for (const url of sources) {
         try {
             const response = await fetch(url, { cache: 'no-store' });
