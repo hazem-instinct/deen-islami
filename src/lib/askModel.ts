@@ -12,7 +12,9 @@ const TIMEOUT_MS = 25_000;
 export type ModelPassage = { kind: 'quran' | 'hadith'; ref: string; text: string };
 
 export async function askModel(question: string, passages: ModelPassage[]): Promise<string | null> {
-    if (!question.trim() || !passages.length) return null;
+    /* no passages is not a reason to stay silent: the answer comes from the model's knowledge,
+       and the passages are only the evidence under it. */
+    if (!question.trim()) return null;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
