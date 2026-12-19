@@ -961,7 +961,7 @@
       "format": "esm"
     },
     "src/lib/hadithSearch.ts": {
-      "bytes": 5160,
+      "bytes": 5422,
       "imports": [
         {
           "path": "src/lib/hadith.ts",
@@ -976,17 +976,6 @@
       "imports": [],
       "format": "esm"
     },
-    "src/lib/composeAnswer.ts": {
-      "bytes": 2336,
-      "imports": [
-        {
-          "path": "src/lib/format.ts",
-          "kind": "import-statement",
-          "original": "./format"
-        }
-      ],
-      "format": "esm"
-    },
     "src/lib/explain.ts": {
       "bytes": 3935,
       "imports": [],
@@ -998,7 +987,7 @@
       "format": "esm"
     },
     "src/screens/Ask.tsx": {
-      "bytes": 18126,
+      "bytes": 17602,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -1051,9 +1040,9 @@
           "original": "../lib/askOnline"
         },
         {
-          "path": "src/lib/composeAnswer.ts",
+          "path": "../lib/composeAnswer",
           "kind": "import-statement",
-          "original": "../lib/composeAnswer"
+          "external": true
         },
         {
           "path": "src/lib/explain.ts",
@@ -1539,10 +1528,10 @@
     }
   },
   "outputs": {
-    "chunk-F5ROJZ2H.js": {
+    "chunk-WSE5PDNS.js": {
       "imports": [
         {
-          "path": "chunk-3TFX6HBX.js",
+          "path": "chunk-RJWY7VP7.js",
           "kind": "import-statement"
         },
         {
@@ -1696,7 +1685,7 @@
       },
       "bytes": 2537
     },
-    "chunk-MFD7CYEB.js": {
+    "chunk-YB4BPXOB.js": {
       "imports": [
         {
           "path": "chunk-HHTMI5FK.js",
@@ -1733,28 +1722,25 @@
       "entryPoint": "src/screens/Ask.tsx",
       "inputs": {
         "src/screens/Ask.tsx": {
-          "bytesInOutput": 10967
+          "bytesInOutput": 11134
         },
         "src/lib/ask.ts": {
           "bytesInOutput": 4874
         },
         "src/lib/hadithSearch.ts": {
-          "bytesInOutput": 2743
+          "bytesInOutput": 2845
         },
         "src/lib/askOnline.ts": {
           "bytesInOutput": 954
         },
-        "src/lib/composeAnswer.ts": {
-          "bytesInOutput": 1483
-        },
         "src/lib/explain.ts": {
-          "bytesInOutput": 2005
+          "bytesInOutput": 772
         },
         "src/lib/askModel.ts": {
           "bytesInOutput": 673
         }
       },
-      "bytes": 24065
+      "bytes": 21618
     },
     "chunk-3MEBYOOH.js": {
       "imports": [
@@ -1920,7 +1906,7 @@
     "main.js": {
       "imports": [
         {
-          "path": "chunk-3TFX6HBX.js",
+          "path": "chunk-RJWY7VP7.js",
           "kind": "import-statement"
         },
         {
@@ -2004,7 +1990,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-MFD7CYEB.js",
+          "path": "chunk-YB4BPXOB.js",
           "kind": "dynamic-import"
         },
         {
@@ -2044,7 +2030,7 @@
           "kind": "dynamic-import"
         },
         {
-          "path": "chunk-F5ROJZ2H.js",
+          "path": "chunk-WSE5PDNS.js",
           "kind": "dynamic-import"
         },
         {
@@ -2093,7 +2079,7 @@
       },
       "bytes": 33699
     },
-    "chunk-3TFX6HBX.js": {
+    "chunk-RJWY7VP7.js": {
       "imports": [
         {
           "path": "chunk-UYYDY55J.js",

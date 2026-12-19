@@ -8,8 +8,8 @@ import { ayahText as quranAyah, surahByNumber, surahLabel } from '../data';
 import { OFFLINE_TEXT } from '../lib/net';
 import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
-import { composeAnswer, type Passage } from '../lib/composeAnswer';
-import { loadIbnKathir, writeAnswer, type TafsirPassage } from '../lib/explain';
+import { type Passage } from '../lib/composeAnswer';
+import { loadIbnKathir, type TafsirPassage } from '../lib/explain';
 import { askModel } from '../lib/askModel';
 
 /**
@@ -250,16 +250,6 @@ export default function Ask() {
 
     /* Everything the answer is allowed to rest on. The answer is written from this list only. */
     const passages: Passage[] = modelPassages;
-    const composed = composeAnswer(passages);
-    const explained = writeAnswer(
-        tafsirPassages,
-        hadithCards.map((hit) => ({
-            work: hit.collectionName,
-            ref: `${ar(hit.number)}`,
-            text: (hit.text || '').slice(0, 240),
-            link: `https://sunnah.com/${SUNNAH_SLUG[hit.collectionId] ?? hit.collectionId}:${hit.number}`,
-        })),
-    );
     const anyCards = passages.length > 0;
     const waiting = modelPending && !modelAnswer && anyCards;
     const lead = modelAnswer
@@ -267,16 +257,10 @@ export default function Ask() {
         : waiting
           ? ''
           : anyCards
-        ? explained.kept.length
-            ? `${explained.kept.map((sentence) => sentence.text).join(' ')}\n\n${composed.kept
-                  .slice(0, 2)
-                  .map((sentence) => sentence.text)
-                  .join(' ')}`
-            : composed.kept.map((sentence) => sentence.text).join(' ')
-        : offline
-          ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
-          : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
-
+            ? t('مقدرتش أجهّز شرح دلوقتي. دي الآيات اللي بتتكلم عن الموضوع، ولو عايز تفاصيل أكتر اسأل تاني بعد شوية.')
+            : offline
+              ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
+              : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
 
     const summary =
         quranCards.length || hadithCards.length
