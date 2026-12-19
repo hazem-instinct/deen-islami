@@ -188,7 +188,8 @@ export default function Ask() {
     const modelPassages = buildPassages(local, online, hadiths);
     const modelKey = modelPassages.map((passage) => passage.ref).join('|');
     useEffect(() => {
-        if (!asked || !modelPassages.length) return;
+        /* ask even with no retrieved passage: the answer comes from the model, the cards are evidence */
+        if (!asked) return;
         const stamp = `${asked}::${modelKey}`;
         if (modelFor === stamp) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
