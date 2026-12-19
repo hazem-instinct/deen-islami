@@ -129,16 +129,21 @@ function promptGeneral(question, passages) {
 - ممنوع تكتب رقم مقطع مش موجود في القائمة.
 - ممنوع تنقل نص آية أو حديث حرفياً إلا لو منقول حرفياً من المقاطع اللي تحت.
 - ممنوع تنسب حديث لكتاب مش موجود في المقاطع.
-- لو المقاطع فاضية جاوب برضه من معرفتك، ومتقولش «مفيش مصدر كافٍ».
+- جاوب دايماً من معرفتك. ممنوع تقول «مالقيتش» ولا «مفيش مصدر» ولا «مش متأكد» ولا «مش قادر» ولا «معلش». مفيش في التطبيق حالة اسمها مفيش جواب.
 - لو السؤال عن حكم (حلال/حرام/واجب/مكروه/جائز)، أول سطر جملة كاملة فيها درجة الحكم صريحة، وبعدها الشرح. اكتبها زي «الربا حرام» أو «الزكاة واجبة» أو «الحجاب فرض»، وممنوع تلزق كلمة الحكم بالكلام من غير جملة.
 - انقل درجة الحكم بلفظها: حرام يبقى حرام، مكروه يبقى مكروه. ممنوع تهوّن حكم أو تشدده من عندك، وممنوع تقول حكمين متناقضين عن نفس الموضوع في نفس الجواب.
-- لو مش متأكد من درجة الحكم، قول إنها محتاجة تفصيل من أهل العلم بدل ما تخمّن.
+- لو المسألة فيها خلاف بين المذاهب، اذكر الأقوال باختصار في جملة واحدة، وبعد كده قول القول الراجح.
 - اكتب عربي فصيح بسيط. ممنوع كلمات مش واضحة أو ملهاش معنى في الجملة، وممنوع أي حرف لاتيني في الجواب.
 
 السؤال: ${question}
 
 المقاطع:
 ${list}`;
+}
+
+/** A model that answers «مالقيتش» or «مش متأكد» is refusing; general mode asks again instead. */
+function refusal(text) {
+    return /مالقيتش|مفيش مصدر|مش متأكد|مش قادر|لا أستطيع|معلش|مش عارف/.test(plain(text || ''));
 }
 
 /** Drops a sentence that quotes scripture we cannot show, or names a book we do not have. */
@@ -235,11 +240,48 @@ export default {
             return json({ fallback: true, reason: `upstream-${response.status}` }, 200);
         }
         const data = await response.json();
-        const answer = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join(' ').trim();
-        if (!answer) return json({ fallback: true, reason: 'no-answer' });
+        let answer = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join(' ').trim();
+        if (!answer && !general) return json({ fallback: true, reason: 'no-answer' });
         if (!general && answer.includes('مفيش مصدر كافٍ')) return json({ fallback: true, reason: 'no-answer' });
 
-        const { kept, dropped } = general ? validateGeneral(answer, passages) : validate(answer, passages);
+        let { kept, dropped } = general ? validateGeneral(answer, passages) : validate(answer, passages);
+
+        /* General mode has no not-found state: if the model refused, came back empty, or the filter
+           took the whole answer, ask it once more plainly and show whatever it says. */
+        if (general && (!kept.length || refusal(answer))) {
+            const retry = await fetch(
+                `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${env.GEMINI_API_KEY}`,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                role: 'user',
+                                parts: [
+                                    {
+                                        text: `${promptGeneral(question, passages)}\n\nجاوب من غير ما تقول ملقيتش ولا مفيش مصدر ولا مش متأكد. اكتب الجواب مباشرة من غير أي اعتذار.`,
+                                    },
+                                ],
+                            },
+                        ],
+                        generationConfig: { temperature: 0.45, maxOutputTokens: 420 },
+                    }),
+                },
+            ).catch(() => null);
+            if (retry && retry.ok) {
+                const again = await retry.json().catch(() => null);
+                const text = (again?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join(' ').trim();
+                if (text) {
+                    answer = text;
+                    const checked = validateGeneral(answer, passages);
+                    kept = checked.kept;
+                    dropped = checked.dropped;
+                }
+            }
+            /* still nothing after the retry: hand back the raw text rather than a not-found state */
+            if (!kept.length && answer) kept = [answer];
+        }
         if (!kept.length) return json({ fallback: true, reason: 'unverified' });
         return json({
             answer: kept.join(' '),

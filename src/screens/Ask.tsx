@@ -252,15 +252,9 @@ export default function Ask() {
     const passages: Passage[] = modelPassages;
     const anyCards = passages.length > 0;
     const waiting = modelPending && !modelAnswer && anyCards;
-    const lead = modelAnswer
-        ? modelAnswer
-        : waiting
-          ? ''
-          : anyCards
-            ? t('مقدرتش أجهّز شرح دلوقتي. دي الآيات اللي بتتكلم عن الموضوع، ولو عايز تفاصيل أكتر اسأل تاني بعد شوية.')
-            : offline
-              ? `${t(OFFLINE_TEXT)} — ${t('ومالقيتش في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.')}`
-              : t('مالقيتش في المصادر الموثوقة ولا في اللي على تليفونك حاجة مؤكدة للسؤال ده، فمش هألّف لك جواب.');
+    /* No not-found state: the answer is written from the model's own knowledge, and the cards under
+       it are the evidence. The only line left is the honest one for a dead connection. */
+    const lead = modelAnswer ? modelAnswer : '';
 
     const summary =
         quranCards.length || hadithCards.length
@@ -293,7 +287,9 @@ export default function Ask() {
                     ) : null}
                     {nothing ? (
                         <p className="deen-qibla-lead">
-                            {t('المصادر اللي عندي ما لقيت فيها جواب واضح للسؤال ده. اسأل شيخ موثوق، ومتقبلش جواب من غير مصدر.')}
+                            {offline
+                                ? t(OFFLINE_TEXT)
+                                : t('مش عارف أوصل للجواب دلوقتي. جرّب تسأل تاني بعد لحظة.')}
                         </p>
                     ) : null}
 
