@@ -6,9 +6,11 @@
  *  الموطأ ١٫٨ — ٢٦ ميجا في المرة الأولى. الباقي بيفضل بزر «نزّل» لحد ما حازم يوافق على
  *  الزيادة فوق حد الـ٣٠ ميجا اللي هو حاطه. */
 import { useEffect, useState } from 'react';
-import { collectionById, download, storedMap } from './hadith';
+import { READABLE, collectionById, download, storedMap } from './hadith';
 
-export const CORE_BOOKS = ['bukhari', 'muslim', 'malik'];
+/* everything the app can read: the seven collections and the ten single books. حازم فتح المساحة
+   في ١٩ ديسمبر، فمفيش سبب يخلّي أي كتاب يستنى زر. */
+export const CORE_BOOKS = READABLE.map((book) => book.id);
 const TAFSIR_CACHE = 'deen-tafsir-ibnkathir-v1';
 const TAFSIR_FLAG = 'deen.prefetch.tafsir.v1';
 const DONE_KEY = 'deen.autokit.v1';

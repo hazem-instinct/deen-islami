@@ -111,7 +111,7 @@ export function HadithList() {
             <Card>
                 <CardTitle hint={ready ? t('محفوظ') : `${TOTAL_MB} ${t('ميجا')}`}>{t('الأحاديث')}</CardTitle>
                 <p className="deen-qibla-lead">
-                    {t('سبعة كتب، ٣٦ ألف حديث. الصحيحان والموطأ بينزلوا لوحدهم مع التفسير أول مرة، والباقي تنزّله بزر. بعد كده البحث بيشتغل من غير نت.')}
+                    {t('سبعة كتب، ٣٦ ألف حديث. كل الكتب بتنزل لوحدها أول مرة مع التفسير، وبعد كده البحث بيشتغل من غير نت خالص.')}
                 </p>
                 <p className="deen-hadith-meta">
                     {ar(ready ? Object.values(stored).reduce((sum, item) => sum + item.count, 0) : TOTAL_COUNT)} {t('حديث')} · {TOTAL_MB} {t('ميجا')}

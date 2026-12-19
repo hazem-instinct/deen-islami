@@ -13,7 +13,7 @@ export default function KitProgress() {
                 <p className="deen-kit-title">{t('التنزيل هيكمل أول ما يرجع النت')}</p>
                 <p className="deen-kit-sub">
                     {t2(
-                        'التفسير وكتب الحديث الأساسية بتنزل مرة واحدة، وبعدها بتقرا من غير نت. اللي نزل خلاص محفوظ.',
+                        'التفسير والكتب كلها بتنزل مرة واحدة، وبعدها بتقرا من غير نت. اللي نزل خلاص محفوظ.',
                         'The tafsir and the main hadith books download once, then read with no connection. What is already here stays.',
                     )}
                 </p>
@@ -31,8 +31,8 @@ export default function KitProgress() {
             </div>
             <p className="deen-kit-sub">
                 {t2(
-                    'مرة واحدة بس: ٢٦ ميجا للتفسير والصحيحين والموطأ، وبعدها كل حاجة بتقرا من غير نت.',
-                    'Once only: 26 MB for the tafsir, the two Sahihs and the Muwatta, then everything reads offline.',
+                    'مرة واحدة بس: حوالي ٨٥ ميجا (التفسير و١٧ كتاب). يفضّل يكون على واي فاي، ولو النت قطع بيكمّل من مكانه.',
+                    'Once only: about 85 MB (the tafsir and 17 books), best on Wi-Fi. If the connection drops it carries on from where it stopped.',
                 )}
             </p>
         </section>
