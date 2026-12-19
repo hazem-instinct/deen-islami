@@ -10,7 +10,7 @@ import { searchHadith, SUNNAH_SLUG, type HadithHit } from '../lib/hadithSearch';
 import { searchQuranOnline, type OnlineAyah } from '../lib/askOnline';
 import { type Passage } from '../lib/composeAnswer';
 import { loadIbnKathir, type TafsirPassage } from '../lib/explain';
-import { askModel } from '../lib/askModel';
+import { askModel, type SchoolAnswer } from '../lib/askModel';
 
 /**
  * The chat screen. The app matches the question against the Quran text it ships with, then
@@ -85,6 +85,9 @@ export default function Ask() {
     const [online, setOnline] = useState<OnlineAyah[]>([]);
     const [tafsirPassages, setTafsirPassages] = useState<TafsirPassage[]>([]);
     const [modelAnswer, setModelAnswer] = useState('');
+    const [modelSchools, setModelSchools] = useState<SchoolAnswer[]>([]);
+    const [modelSummary, setModelSummary] = useState('');
+    const [modelNeedsScholar, setModelNeedsScholar] = useState(false);
     const [modelFor, setModelFor] = useState('');
     const [modelPending, setModelPending] = useState(false);
 
@@ -109,6 +112,9 @@ export default function Ask() {
         setOnline([]);
         setTafsirPassages([]);
         setModelAnswer('');
+        setModelSchools([]);
+        setModelSummary('');
+        setModelNeedsScholar(false);
         setModelFor('');
         setModelPending(false);
         setOffline(false);
@@ -200,9 +206,13 @@ export default function Ask() {
             setModelFor(stamp);
             setModelPending(true);
             void askModel(asked, modelPassages)
-                .then((answer) => {
-                    if (!alive || !answer) return;
-                    setModelAnswer(answer.replace(/\[(\d{1,2})\]/g, (_match, digits: string) => `[${ar(Number(digits))}]`));
+                .then((result) => {
+                    if (!alive) return;
+                    setModelNeedsScholar(result.needsScholar);
+                    setModelSchools(result.schools);
+                    setModelSummary(result.summary);
+                    if (!result.text) return;
+                    setModelAnswer(result.text.replace(/\[(\d{1,2})\]/g, (_match, digits: string) => `[${ar(Number(digits))}]`));
                 })
                 .finally(() => {
                     if (alive) setModelPending(false);
@@ -257,6 +267,10 @@ export default function Ask() {
        it are the evidence. The only line left is the honest one for a dead connection. */
     /* the answer reads as two parts: the ruling in its own line and colour, then the explanation.
        The first sentence is the heading; everything after it is the body. */
+    /* the four schools carry their own references, so the generic cards would only add noise;
+       a ruling the app has no reference for shows no cards at all */
+    const hideCards = modelSchools.length > 0 || (modelNeedsScholar && Boolean(modelAnswer));
+
     const answerParts = (() => {
         const text = modelAnswer.trim();
         if (!text) return { head: '', body: '' };
@@ -309,7 +323,37 @@ export default function Ask() {
 
                 </Card>
 
-                {quranCards.map((item) => (
+                {modelSchools.length ? (
+                    <div className="deen-schools">
+                        {modelSchools.map((row) => (
+                            <div className="deen-ev" key={row.school}>
+                                <div className="deen-ev-top">
+                                    <span className="deen-ev-label">{row.school}</span>
+                                </div>
+                                <p className="deen-ev-text">{row.text}</p>
+                                <div className="deen-ev-links">
+                                    {row.url ? (
+                                        <a href={row.url} target="_blank" rel="noopener noreferrer">
+                                            {row.ref}
+                                        </a>
+                                    ) : (
+                                        <span>{row.ref}</span>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                        {modelSummary ? (
+                            <div className="deen-ev">
+                                <div className="deen-ev-top">
+                                    <span className="deen-ev-label">{t('الخلاصة')}</span>
+                                </div>
+                                <p className="deen-ev-text">{modelSummary}</p>
+                            </div>
+                        ) : null}
+                    </div>
+                ) : null}
+
+                {hideCards ? null : quranCards.map((item) => (
                     <div className="deen-ev" key={`q-${item.surah}:${item.ayah}`}>
                         <div className="deen-ev-top">
                             <span className="deen-ev-label">{t('قرآن')}</span>
@@ -332,7 +376,7 @@ export default function Ask() {
                     </div>
                 ))}
 
-                {hadithCards.map((hit) => (
+                {hideCards ? null : hadithCards.map((hit) => (
                     <div className="deen-ev" key={`h-${hit.collectionId}-${hit.number}`}>
                         <div className="deen-ev-top">
                             <span className="deen-ev-label">{t('حديث')}</span>
@@ -353,7 +397,7 @@ export default function Ask() {
                     </div>
                 ))}
 
-                {passages.length ? (
+                {!hideCards && passages.length ? (
                     <div className="deen-ev" key="sources">
                         <div className="deen-ev-top">
                             <span className="deen-ev-label">{t('المصادر')}</span>
@@ -368,7 +412,7 @@ export default function Ask() {
                     </div>
                 ) : null}
 
-                {summary ? (
+                {!modelSchools.length && summary ? (
                     <div className="deen-summary">
                         <p className="deen-summary-title">{t('الخلاصة')}</p>
                         <p>{summary}</p>

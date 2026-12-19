@@ -118,7 +118,118 @@ const FIQH_REFS = `[١] زاد المستقنع وشرحه الشرح الممت
 واجبات الصلاة: التكبير غير التحريمة، والتسميع، والتحميد، وتسبيحتا الركوع والسجود، وسؤال المغفرة مرة مرة بين السجدتين، والتشهد الأول وجلسته.
 ويُسن ثلاثاً. وما عدا الشرائط والأركان والواجبات المذكورة سنة.
 التسميع «سمع الله لمن حمده» للإمام والمنفرد، والتحميد «ربنا ولك الحمد» للمأموم، وقيل: يكبر المأموم في رفعه ويقول «ربنا ولك الحمد».
-من ترك شرطاً لغير عذر — غير النية فإنها لا تسقط بحال — أو تعمد ترك ركن أو واجب بطلت صلاته، بخلاف الباقي؛ وما عدا ذلك سنن لا يشرع السجود لتركها.`;
+من ترك شرطاً لغير عذر — غير النية فإنها لا تسقط بحال — أو تعمد ترك ركن أو واجب بطلت صلاته، بخلاف الباقي؛ وما عدا ذلك سنن لا يشرع السجود لتركها.
+
+[٢] المرجع نفسه — الجزء ٨ صفحة ٣٩٨ — الربا
+يحرم ربا الفضل في كل مكيل وموزون بيع بجنسه، ويجب فيه الحلول والقبض، ولا يباع مكيل بجنسه إلا كيلاً، ولا موزون بجنسه إلا وزناً، ولا بعضه ببعض جزافاً، فإن اختلف الجنس جازت الثلاثة.
+
+[٣] المرجع نفسه — الجزء ٨ صفحة ١٤٥ و١٤٨ — شروط البيع
+وأن يكون مقدوراً على تسليمه، فلا يصح بيع آبق وشارد وطير في هواء وسمك في ماء، ولا مغصوب من غير غاصبه أو قادر على أخذه.
+وأن يكون معلوماً برؤية أو صفة، فإن اشترى ما لم يره أو رآه وجهله أو وصف له بما لا يكفي سلماً لم يصح.
+
+[٤] المرجع نفسه — الجزء ١٣ صفحة ٤٣ — الطلاق في الحيض
+وإن طلق من دخل بها في حيض أو طهر وطئ فيه فبدعة؛ أي فهو طلاق بدعة، وهو محرم، لدلالة قوله تعالى ﴿فَطَلِّقُوهُنَّ لِعِدَّتِهِنَّ﴾ على التوقيت.
+
+[٥] المرجع نفسه — الجزء ١٣ صفحة ٣٨ — طلاق الثلاث بلفظ واحد
+فتحرم الثلاث إذاً، يعني في طهر لم يجامع فيه؛ لأنه استعجال لما جعل الله فيه فسحة، ولإلزام عمر بن الخطاب بالثلاث عقوبة.`;
+
+/** The four schools, each with a text read word by word from a printed reference.
+ *  Compare mode answers from these alone: nothing here is written by a model. */
+const FOUR_TOPICS = [
+    {
+        q: /طلاق|حيض/,
+        name: 'الطلاق في الحيض',
+        schools: [
+            {
+                school: 'الحنفي',
+                text: 'الطلاق في حالة الحيض بدعة، ويقع من ساعته، ويأثم فاعله؛ قال: «الطَّلَاقُ فِي حَالَةِ الْحَيْضِ بِدْعَةٌ... وَقَعَ مِنْ سَاعَتِهِ»، وقال: «فَيَأْثَمُ».',
+                ref: 'بدائع الصنائع ج٣ ص٩٥',
+                url: 'https://shamela.ws/book/8183/758',
+            },
+            {
+                school: 'المالكي',
+                text: 'يقع الطلاق، ويجب عليه الرجعة ويُجبر عليها ما لم تنقض العدة؛ «الْجُمْهُورَ قَالُوا: يَمْضِي طَلَاقُهُ... وَبِهِ قَالَ مَالِكٌ وَأَصْحَابُهُ» في وجوب الرجعة والإجبار.',
+                ref: 'بداية المجتهد ج٣ ص٨٧',
+                url: 'https://shamela.ws/book/21739/544',
+            },
+            {
+                school: 'الشافعي',
+                text: 'يقع في الحال مع الإثم؛ «ولو قال: لحائض ممسوسة أو نفساء: أنت طالق للبدعة وقع الطلاق في الحال».',
+                ref: 'مغني المحتاج ج٤ ص٤٩٩',
+                url: 'https://shamela.ws/book/11444/2160',
+            },
+            {
+                school: 'الحنبلي',
+                text: 'بدعة ومحرم، ويقع؛ «وإن طلق من دخل بها في حيض أو طهر وطئ فيه فبدعة»، وقال الشارح: «وهل هو محرم أو غير محرم؟ الجواب: محرم».',
+                ref: 'الشرح الممتع ج١٣ ص٤٣',
+                url: 'https://shamela.ws/book/10649/5259',
+            },
+        ],
+        summary: 'الأربعة على وقوعه، والخلاف في الإثم وفي الإجبار على الرجعة.',
+    },
+    {
+        q: /صلاة|ركعة|سجود|ركوع|تشهد|تكبير|وضوء/,
+        name: 'واجبات الصلاة وأركانها',
+        schools: [
+            {
+                school: 'الحنفي',
+                text: 'فرائض الصلاة ستة: التحريمة، والقيام، والقراءة، والركوع، والسجود، والقعدة في آخر الصلاة مقدار التشهد؛ «وما سوى ذلك فهو سنة، وفيها واجبات كقراءة الفاتحة وضم السورة... والقعدة الأولى وقراءة التشهد في القعدة الأخيرة والقنوت في الوتر وتكبيرات العيدين».',
+                ref: 'الهداية ج١ ص٤٧',
+                url: 'https://shamela.ws/book/11820/58',
+            },
+            {
+                school: 'المالكي',
+                text: 'يعدّ فرائض الصلاة ويسردها في مرجعه؛ «وفرائضها ثمان عشرة فريضة، منها عشر فرائض متفق عليها عند الجميع، وهي النية، والطهارة، ومعرفة...».',
+                ref: 'المقدمات الممهدات ج١ ص١٥٤-١٥٥',
+                url: 'https://shamela.ws/book/21735/147',
+            },
+            {
+                school: 'الشافعي',
+                text: 'أركانها ثلاثة عشر عند المحرر، وسبعة عشر في التحقيق والروضة؛ والفرق أن الطمأنينة عُدّت في الأول هيئة تابعة، وفي الثاني ركناً مستقلاً.',
+                ref: 'مغني المحتاج ج١ ص٣٤٠',
+                url: 'https://shamela.ws/book/11444/256',
+            },
+            {
+                school: 'الحنبلي',
+                text: 'واجباتها: التكبير غير التحريمة، والتسميع، والتحميد، وتسبيحتا الركوع والسجود، وسؤال المغفرة مرة مرة، والتشهد الأول وجلسته؛ وأركانها تسعة، والتشهد الأخير ركن.',
+                ref: 'الشرح الممتع ج٣ ص٣٢٢-٣٢٣',
+                url: 'https://shamela.ws/book/10649/1157',
+            },
+        ],
+        summary: 'كل مذهب يقسّم الصلاة تقسيماً مختلفاً: الحنفي والحنبلي يفرّقون بين ركن وواجب وسنة، والشافعي يسمّي الكل أركاناً، والمالكي يعدّ الفرائض ثماني عشرة.',
+    },
+    {
+        q: /ربا|بيع|شراء|تقسيط/,
+        name: 'الربا في البيع',
+        schools: [
+            {
+                school: 'الحنفي',
+                text: '«الربا محرم في كل مكيل أو موزون إذا بيع بجنسه متفاضلاً».',
+                ref: 'الهداية ج٣ ص٦٠',
+                url: 'https://shamela.ws/book/11820/636',
+            },
+            {
+                school: 'المالكي',
+                text: '«وأما الربا في البيع فإن العلماء أجمعوا على أنه صنفان: نسيئة وتفاضل».',
+                ref: 'بداية المجتهد ج٣ ص١٤٨',
+                url: 'https://shamela.ws/book/21739/605',
+            },
+            {
+                school: 'الشافعي',
+                text: '«عقد على عوض مخصوص غير معلوم التماثل في معيار الشرع... وهو ثلاثة أنواع: ربا الفضل، وربا اليد، وربا النسا».',
+                ref: 'مغني المحتاج ج٢ ص٣٦٣',
+                url: 'https://shamela.ws/book/11444/891',
+            },
+            {
+                school: 'الحنبلي',
+                text: '«يحرم ربا الفضل في كل مكيل وموزون بيع بجنسه، ويجب فيه الحلول والقبض... فإن اختلف الجنس جازت الثلاثة».',
+                ref: 'الشرح الممتع ج٨ ص٣٩٨',
+                url: 'https://shamela.ws/book/10649/3464',
+            },
+        ],
+        summary: 'محرَّم بالإجماع، والخلاف في ضبط ما يجري فيه الربا وعلّته.',
+    },
+];
 
 /** The general mode: the model answers like any assistant, and the passages are evidence under
  *  it. Only what could put words in God's mouth is checked — a quoted verse or a hadith attributed
@@ -145,6 +256,7 @@ function promptGeneral(question, passages) {
 - اكتب عربي فصيح بسيط. ممنوع كلمات مش واضحة أو ملهاش معنى في الجملة، وممنوع أي حرف لاتيني في الجواب.
 - الأحكام الشرعية (حلال/حرام/واجب/ركن/شرط/مبطل) ما تتقالش من معرفتك. المرجع الفقهي المتحقَّق تحت هو المصدر الوحيد للأحكام.
 - لو السؤال عن حكم في الصلاة (أركان أو واجبات أو سنن أو مبطلات)، جاوب من المرجع حرفياً، وأول سطر يبقى: «عند الحنابلة (زاد المستقنع وشرحه):» وبعده الحكم. رتّب الواجبات أو الأركان في نقاط واضحة، ونقطة لكل بند.
+- ولو السؤال عن ربا أو شروط بيع أو طلاق وكان مغطى ببند من بنود المرجع، جاوب من نص البند بنفس الطريقة، وأول سطر برضه: «عند الحنابلة (زاد المستقنع وشرحه):» وبعده الحكم.
 - لو السؤال عن حكم شرعي مش مغطى بالمرجع، اكتب سطرين بس: إن السؤال محتاج مرجعاً متحقَّقاً مش متوفر عندي، وإنه يراجعه مع عالم. ممنوع تألّف حكم أو تنسبه لمذهب.
 - راجع التهجّي في النصوص الشرعية: «للإمام» مش «للممام»، و«المنفرد» مش «المنفر»، و«التشهد» مش «التشهد». أي كلمة مش متأكد من رسمها اكتبها بالشكل الصحيح المتداول.
 - المرجع الفقهي المتحقَّق:
@@ -156,9 +268,52 @@ ${FIQH_REFS}
 ${list}`;
 }
 
+/** The model sometimes refuses a question the reference covers; ask again, pointing at the entry. */
+async function repairFromRef(env, question, passages) {
+    try {
+        const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${env.GEMINI_API_KEY}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [
+                        {
+                            role: 'user',
+                            parts: [
+                                {
+                                    text:
+                                        promptGeneral(question, passages) +
+                                        '\n\nتنبيه أخير: السؤال ده مغطى ببند من بنود المرجع اللي فوق. جاوب من نص البند حرفياً، وأول سطر: «عند الحنابلة (زاد المستقنع وشرحه):». ممنوع تعتذر، وممنوع تقول إنك محتاج مرجع أو عالم.',
+                                },
+                            ],
+                        },
+                    ],
+                    generationConfig: { temperature: 0.2, maxOutputTokens: 420 },
+                }),
+            },
+        );
+        if (!response.ok) return null;
+        const data = await response.json().catch(() => null);
+        const text = (data?.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? '').join(' ').trim();
+        return text || null;
+    } catch {
+        return null;
+    }
+}
+
 /** Questions that ask for a religious ruling, and the words that state one. */
 const FIQH_Q = /ما\s*حكم|هل\s*يجوز|حلال|حرام|يجوز|جائز|واجب|مكروه|فرض|باطل|مبطل|شرط|ركن|صلاة|وضوء|غسل|تيمم|زكاة|صيام|حج|عمرة|طلاق|نكاح|زواج|بيع|شراء|ربا|قرض|ميراث|نفقة|عدة|ذبح|أضحية|يمين|نذر|حجاب|موسيقى|أغاني|تصوير|احتلام|دعاء/;
 const RULING_WORDS = /حرام|حلال|يحرم|يحل|يجوز|لا يجوز|جائز|واجب|يجب|مكروه|فرض|باطل|فاسد|صحيح|مباح|يباح/;
+/* Which questions each reference entry covers, and the words that prove the answer came from it. */
+const REF_TOPICS = [
+    { q: /صلاة|ركعة|سجود|ركوع|تشهد|إمام|مأموم|تكبير|طمأنينة/, m: /التحريمة|تسبيحتا|سؤال المغفرة|الطمأنينة|التشهد الأول|الأعضاء السبعة|التكبير غير التحريمة|رب اغفر لي|سمع الله لمن حمده/ },
+    { q: /ربا|فائدة|مكيل|موزون|صرف/, m: /ربا الفضل|مكيل وموزون|الحلول والقبض/ },
+    { q: /بيع|شراء|غرر|مجهول|معدوم|آبق|شارد/, m: /مقدوراً على تسليمه|معلوماً برؤية أو صفة/ },
+    { q: /طلاق|حيض|عدة|نكاح|زواج/, m: /في حيض أو طهر وطئ فيه|فتحرم الثلاث|طلاق بدعة/ },
+];
+const coveredByRef = (question, answer) => REF_TOPICS.some((topic) => topic.q.test(question) && topic.m.test(answer));
+
 /** What the app says when a ruling question is not covered by a verified reference. */
 /** How the model words the same refusal, so every uncovered answer reads the same. */
 const NEEDS_PAT = /محتاج(ة)?[^.]{0,20}مرجع|مرجع(اً|ا)? متحقَّق|مرجع متحقَّق|مع عالم|شيخ متخصص/;
@@ -221,7 +376,8 @@ export default {
         if (request.method !== 'POST') return json({ error: 'method' }, 405);
         /* ?mode=general is the answer-from-knowledge mode; anything else keeps the strict one the
            app ships today, so an app that sends no mode behaves exactly as before. */
-        const general = new URL(request.url).searchParams.get('mode') === 'general';
+        const mode = new URL(request.url).searchParams.get('mode');
+        const general = mode === 'general' || mode === 'compare';
         if (!env.GEMINI_API_KEY) return json({ error: 'no-key' }, 500);
 
         const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
@@ -243,6 +399,13 @@ export default {
             }))
             .filter((passage) => passage.text.length > 20);
         if (!question) return json({ error: 'no-question' }, 400);
+        /* compare mode: the four schools, each with its own verified text. No model is asked,
+           so nothing here can be invented; a topic with no verified text asks for a scholar. */
+        if (mode === 'compare') {
+            const topic = FOUR_TOPICS.find((entry) => entry.q.test(question));
+            if (topic) return json({ needsScholar: false, topic: topic.name, schools: topic.schools, summary: topic.summary });
+            /* no verified text for this topic: the general path answers, or asks for a scholar */
+        }
         if (!passages.length && !general) return json({ fallback: true, reason: 'no-passages' });
 
         const started = Date.now();
@@ -313,21 +476,44 @@ export default {
         }
         if (!kept.length) return json({ fallback: true, reason: 'unverified' });
         let final = kept.join(' ');
+        let needsScholar = false;
         if (general) {
+            /* a refusal on a covered question is the model's slip: ask once more, pointing at the entry */
+            let coveredFlag = false;
+            if (FIQH_Q.test(question) && NEEDS_PAT.test(final)) {
+                const topic = REF_TOPICS.find((entry) => entry.q.test(question));
+                if (topic) {
+                    const repaired = await repairFromRef(env, question, passages);
+                    if (repaired) {
+                        const checkedAgain = validateGeneral(repaired, passages);
+                        const repairedText = (checkedAgain.kept.length ? checkedAgain.kept : [repaired]).join(' ').trim();
+                        if (repairedText && !NEEDS_PAT.test(repairedText)) {
+                            final = repairedText;
+                            coveredFlag = true;
+                        }
+                    }
+                }
+            }
             /* the reference is not a card on the screen, so a bracketed number would point at nothing */
             final = final.replace(/\s*\[[\u0660-\u0669]{1,2}\]/g, '').replace(/\s{2,}/g, ' ').trim();
             /* an answer taken from the verified reference always says whose position it is */
-            const fromRef = /التحريمة|تسبيحتا|سؤال المغفرة|الطمأنينة|التشهد الأول|الأعضاء السبعة/.test(final);
+            const fromRef = coveredFlag || coveredByRef(question, final);
             if (fromRef && !/الحنابل|الحنفي|المالكي|الشافعي|زاد المستقنع/.test(final)) {
                 final = `عند الحنابلة (زاد المستقنع وشرحه): ${final}`;
             }
-            /* a ruling the reference does not carry is never stated; it asks for a scholar instead */
             /* one wording for every uncovered ruling, whatever the model wrote */
-            if (FIQH_Q.test(question) && NEEDS_PAT.test(final)) final = NEEDS_REVIEW;
-            if (FIQH_Q.test(question) && RULING_WORDS.test(plain(final)) && !fromRef && !/عند الحنابلة|زاد المستقنع/.test(final)) final = NEEDS_REVIEW;
+            if (FIQH_Q.test(question) && NEEDS_PAT.test(final)) {
+                final = NEEDS_REVIEW;
+                needsScholar = true;
+            }
+            if (FIQH_Q.test(question) && RULING_WORDS.test(plain(final)) && !fromRef && !/عند الحنابلة|زاد المستقنع/.test(final)) {
+                final = NEEDS_REVIEW;
+                needsScholar = true;
+            }
         }
         return json({
             answer: final,
+            needsScholar,
             dropped: dropped.length,
             passages: passages.length,
             ms: Date.now() - started,

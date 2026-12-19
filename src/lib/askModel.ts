@@ -6,16 +6,21 @@
  * caller keeps its own sources-only line. Nothing here invents a source.
  */
 
-const WORKER_URL = 'https://nasayem-ask.hazem-nasayem.workers.dev/?mode=general';
+const WORKER_URL = 'https://nasayem-ask.hazem-nasayem.workers.dev/?mode=compare';
 const TIMEOUT_MS = 25_000;
 
 export type ModelPassage = { kind: 'quran' | 'hadith'; ref: string; text: string };
 
-export async function askModel(question: string, passages: ModelPassage[]): Promise<string | null> {
+export type SchoolAnswer = { school: string; text: string; ref: string; url: string };
+export type AskResult = { text: string | null; needsScholar: boolean; schools: SchoolAnswer[]; summary: string };
+
+const NOTHING: AskResult = { text: null, needsScholar: false, schools: [], summary: '' };
+
+export async function askModel(question: string, passages: ModelPassage[]): Promise<AskResult> {
     /* no passages is not a reason to stay silent: the answer comes from the model's knowledge,
        and the passages are only the evidence under it. */
-    if (!question.trim()) return null;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+    if (!question.trim()) return NOTHING;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return NOTHING;
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
     try {
@@ -32,12 +37,33 @@ export async function askModel(question: string, passages: ModelPassage[]): Prom
             }),
             signal: controller?.signal,
         });
-        if (!response.ok) return null;
-        const data = (await response.json()) as { answer?: string; fallback?: boolean };
+        if (!response.ok) return NOTHING;
+        const data = (await response.json()) as {
+            answer?: string;
+            fallback?: boolean;
+            needsScholar?: boolean;
+            schools?: SchoolAnswer[];
+            summary?: string;
+        };
         const answer = (data.answer ?? '').trim();
-        return answer.length > 20 ? answer : null;
+        const schools = Array.isArray(data.schools)
+            ? data.schools.filter((row) => row && row.school && row.text).map((row) => ({
+                  school: String(row.school),
+                  text: String(row.text),
+                  ref: String(row.ref ?? ''),
+                  url: String(row.url ?? ''),
+              }))
+            : [];
+        /* the Worker says the ruling is not covered by a verified reference: the answer then stands
+           alone, with no cards under it that would look like the evidence for it */
+        return {
+            text: answer.length > 20 ? answer : null,
+            needsScholar: data.needsScholar === true,
+            schools,
+            summary: String(data.summary ?? ''),
+        };
     } catch {
-        return null;
+        return NOTHING;
     } finally {
         if (timer) clearTimeout(timer);
     }
